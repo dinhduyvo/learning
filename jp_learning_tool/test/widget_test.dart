@@ -38,12 +38,12 @@ void main() {
     final n5Lessons = await curriculumRepo.getLessonsByLevel('N5');
     final n4Lessons = await curriculumRepo.getLessonsByLevel('N4');
 
-    expect(n5Lessons.length, 2);
-    expect(n4Lessons.length, 1);
+    expect(n5Lessons.length, 25);
+    expect(n4Lessons.length, 25);
 
     final detail = await curriculumRepo.getLessonDetail('n5_01');
     expect(detail, isNotNull);
-    expect(detail!.vocab.length, 3);
+    expect(detail!.vocab.length, 4);
     expect(detail.grammar.length, 2);
     expect(detail.kanji.length, 2);
   });
