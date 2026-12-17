@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/db/app_database.dart';
+import '../../core/theme/app_theme.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/study_repository.dart';
+import 'widgets/vocab_flashcard_sheet.dart';
 
 class LessonDetailScreen extends StatefulWidget {
   final String userId;
@@ -55,8 +58,29 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     setState(() => _status = nextStatus);
   }
 
+  void _openFlashcards(LessonDetailData detail) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => VocabFlashcardSheet(
+        userId: widget.userId,
+        lessonTitle: detail.lesson.title,
+        vocab: detail.vocab,
+        studyRepository: widget.studyRepository,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -69,11 +93,18 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       );
     }
 
+    final isCompleted = _status == 'completed';
+    final completedColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(detail.lesson.title),
+          title: Text(
+            detail.lesson.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           bottom: TabBar(
             tabs: [
               Tab(text: 'Từ vựng (${detail.vocab.length})'),
@@ -82,92 +113,564 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             ],
           ),
         ),
-        body: TabBarView(
-          children: [
-            ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: detail.vocab.length,
-              itemBuilder: (_, index) {
-                final v = detail.vocab[index];
-                return Card(
-                  child: ListTile(
-                    title: Text('${v.word} (${v.reading})'),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(v.meaning),
-                        if (v.exampleJp.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text('${v.exampleJp} — ${v.exampleVi}'),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 860),
+            child: TabBarView(
+              children: [
+                // TAB 1: VOCABULARY
+                ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                  itemCount: detail.vocab.length + 1,
+                  itemBuilder: (_, index) {
+                    if (index == 0) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _LessonSummaryBanner(detail: detail),
+                          if (detail.vocab.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            _FlashcardLaunchCard(
+                              count: detail.vocab.length,
+                              onTap: () => _openFlashcards(detail),
+                            ),
+                          ],
+                          const SizedBox(height: 14),
                         ],
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-            ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: detail.grammar.length,
-              itemBuilder: (_, index) {
-                final g = detail.grammar[index];
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          g.pattern,
-                          style: Theme.of(context).textTheme.titleMedium,
+                      );
+                    }
+                    final v = detail.vocab[index - 1];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _VocabCard(item: v),
+                    );
+                  },
+                ),
+
+                // TAB 2: GRAMMAR
+                detail.grammar.isEmpty
+                    ? const _EmptyTabState(
+                        icon: Icons.auto_stories_outlined,
+                        message: 'Chưa có điểm ngữ pháp cho bài này.',
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                        itemCount: detail.grammar.length,
+                        itemBuilder: (_, index) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: _GrammarCard(point: detail.grammar[index]),
+                          );
+                        },
+                      ),
+
+                // TAB 3: KANJI GRID
+                detail.kanji.isEmpty
+                    ? const _EmptyTabState(
+                        icon: Icons.translate_rounded,
+                        message: 'Bài này chưa có Kanji mới.',
+                      )
+                    : GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                        gridDelegate:
+                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 260,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 0.84,
                         ),
-                        const SizedBox(height: 6),
-                        Text(g.explanation),
-                        if (g.exampleJp.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text('${g.exampleJp}\n${g.exampleVi}'),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+                        itemCount: detail.kanji.length,
+                        itemBuilder: (_, index) {
+                          return _KanjiGridCard(kanji: detail.kanji[index]);
+                        },
+                      ),
+              ],
             ),
-            ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: detail.kanji.length,
-              itemBuilder: (_, index) {
-                final k = detail.kanji[index];
-                return Card(
-                  child: ListTile(
-                    leading: CircleAvatar(child: Text(k.character)),
-                    title: Text(k.meaning),
-                    subtitle: Text(
-                      'On: ${k.onyomi} | Kun: ${k.kunyomi} | ${k.strokes} nét',
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
+          ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: FilledButton.icon(
-              onPressed: () => _updateStatus(
-                _status == 'completed' ? 'in_progress' : 'completed',
-              ),
-              icon: Icon(
-                _status == 'completed' ? Icons.check_circle : Icons.done_all,
-              ),
-              label: Text(
-                _status == 'completed'
-                    ? 'Đã hoàn thành (Chạm để học lại)'
-                    : 'Đánh dấu hoàn thành bài',
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: theme.scaffoldBackgroundColor,
+            border: Border(top: BorderSide(color: colors.outline)),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 860),
+                  child: Row(
+                    children: [
+                      if (detail.vocab.isNotEmpty) ...[
+                        OutlinedButton.icon(
+                          onPressed: () => _openFlashcards(detail),
+                          icon: const Icon(Icons.style_outlined, size: 18),
+                          label: const Text('Flashcard'),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: FilledButton.icon(
+                          style: isCompleted
+                              ? FilledButton.styleFrom(
+                                  backgroundColor: completedColor,
+                                  foregroundColor: Colors.white,
+                                )
+                              : null,
+                          onPressed: () => _updateStatus(
+                            isCompleted ? 'in_progress' : 'completed',
+                          ),
+                          icon: Icon(
+                            isCompleted
+                                ? Icons.check_circle_rounded
+                                : Icons.done_all_rounded,
+                          ),
+                          label: Text(
+                            isCompleted
+                                ? 'Đã hoàn thành (Chạm để học lại)'
+                                : 'Đánh dấu hoàn thành bài',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LessonSummaryBanner extends StatelessWidget {
+  final LessonDetailData detail;
+
+  const _LessonSummaryBanner({required this.detail});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '${detail.lesson.level} • Bài ${detail.lesson.lessonNumber}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: colors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (detail.lesson.description.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                detail.lesson.description,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FlashcardLaunchCard extends StatelessWidget {
+  final int count;
+  final VoidCallback onTap;
+
+  const _FlashcardLaunchCard({required this.count, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              colors.primary.withValues(alpha: 0.12),
+              colors.secondary.withValues(alpha: 0.10),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: colors.primary.withValues(alpha: 0.30)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: colors.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.style_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Luyện Flashcard SRS ($count từ)',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  Text(
+                    'Lật thẻ ghi nhớ & lên lịch ôn tập thông minh',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.play_arrow_rounded, color: colors.primary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VocabCard extends StatelessWidget {
+  final VocabItem item;
+
+  const _VocabCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    runSpacing: 6,
+                    children: [
+                      Text(
+                        item.word,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (item.reading.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.primary.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            item.reading,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: colors.primary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (item.partOfSpeech.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.outline.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      item.partOfSpeech,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              item.meaning,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (item.exampleJp.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border(
+                    left: BorderSide(color: colors.primary, width: 3),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.exampleJp,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (item.exampleVi.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        item.exampleVi,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GrammarCard extends StatelessWidget {
+  final GrammarPoint point;
+
+  const _GrammarCard({required this.point});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                point.pattern,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              point.explanation,
+              style: theme.textTheme.bodyMedium,
+            ),
+            if (point.exampleJp.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                decoration: BoxDecoration(
+                  color: colors.secondary.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border(
+                    left: BorderSide(color: colors.secondary, width: 3),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      point.exampleJp,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (point.exampleVi.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        point.exampleVi,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KanjiGridCard extends StatelessWidget {
+  final KanjiItem kanji;
+
+  const _KanjiGridCard({required this.kanji});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: colors.outline.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    '${kanji.strokes} nét',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            // Genkouyoushi-inspired Kanji frame
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: colors.primary.withValues(alpha: 0.25),
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                kanji.character,
+                style: TextStyle(
+                  fontSize: 38,
+                  fontWeight: FontWeight.w800,
+                  color: colors.onSurface,
+                  height: 1.0,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              kanji.meaning,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const Spacer(),
+            if (kanji.onyomi.isNotEmpty)
+              Text(
+                'On: ${kanji.onyomi}',
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            if (kanji.kunyomi.isNotEmpty)
+              Text(
+                'Kun: ${kanji.kunyomi}',
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyTabState extends StatelessWidget {
+  final IconData icon;
+  final String message;
+
+  const _EmptyTabState({required this.icon, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 42, color: theme.textTheme.bodySmall?.color),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              style: theme.textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
       ),
     );

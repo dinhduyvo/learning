@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/db/app_database.dart';
 import 'core/db/seed_loader.dart';
 import 'core/session/session_service.dart';
+import 'core/theme/app_theme.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/curriculum/home_screen.dart';
 import 'repositories/auth_repository.dart';
@@ -51,6 +52,7 @@ class JpLearningApp extends StatefulWidget {
 
 class _JpLearningAppState extends State<JpLearningApp> {
   User? _currentUser;
+  ThemeMode _themeMode = ThemeMode.system;
 
   @override
   void initState() {
@@ -58,18 +60,30 @@ class _JpLearningAppState extends State<JpLearningApp> {
     _currentUser = widget.initialUser;
   }
 
+  void _toggleTheme() {
+    setState(() {
+      if (_themeMode == ThemeMode.dark) {
+        _themeMode = ThemeMode.light;
+      } else {
+        _themeMode = ThemeMode.dark;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'JP Learning Tool',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        useMaterial3: true,
-      ),
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: _themeMode,
       home: _currentUser == null
           ? AuthScreen(
               authRepository: widget.authRepository,
               onAuthenticated: (user) => setState(() => _currentUser = user),
+              themeMode: _themeMode,
+              onToggleTheme: _toggleTheme,
             )
           : HomeScreen(
               user: _currentUser!,
@@ -77,6 +91,8 @@ class _JpLearningAppState extends State<JpLearningApp> {
               curriculumRepository: widget.curriculumRepository,
               studyRepository: widget.studyRepository,
               onLoggedOut: () => setState(() => _currentUser = null),
+              themeMode: _themeMode,
+              onToggleTheme: _toggleTheme,
             ),
     );
   }
