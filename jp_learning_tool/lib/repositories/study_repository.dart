@@ -126,4 +126,34 @@ class StudyRepository {
         .get();
     return rows.length;
   }
+
+  /// Returns all due Kanji items for [userId] ordered by earliest due date.
+  Future<List<KanjiItem>> getDueKanjiItems(String userId) async {
+    final now = DateTime.now();
+    final query = _db.select(_db.kanjiItems).join([
+      innerJoin(
+        _db.srsCards,
+        _db.srsCards.itemId.equalsExp(_db.kanjiItems.id),
+      ),
+    ])
+      ..where(_db.srsCards.userId.equals(userId) &
+          _db.srsCards.itemType.equals('kanji') &
+          _db.srsCards.nextReviewAt.isSmallerOrEqualValue(now))
+      ..orderBy([OrderingTerm.asc(_db.srsCards.nextReviewAt)]);
+
+    final rows = await query.get();
+    return rows.map((row) => row.readTable(_db.kanjiItems)).toList();
+  }
+
+  /// Returns the count of due Kanji SRS cards for [userId].
+  Future<int> getDueKanjiCount(String userId) async {
+    final now = DateTime.now();
+    final rows = await (_db.select(_db.srsCards)
+          ..where((c) =>
+              c.userId.equals(userId) &
+              c.itemType.equals('kanji') &
+              c.nextReviewAt.isSmallerOrEqualValue(now)))
+        .get();
+    return rows.length;
+  }
 }

@@ -1,0 +1,787 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/db/app_database.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../repositories/study_repository.dart';
+
+/// Modal bottom sheet for offline freehand Kanji writing practice with SM-2 SRS.
+class KanjiWritingSheet extends StatefulWidget {
+  final String userId;
+  final String title;
+  final List<KanjiItem> kanji;
+  final StudyRepository studyRepository;
+
+  const KanjiWritingSheet({
+    super.key,
+    required this.userId,
+    required this.title,
+    required this.kanji,
+    required this.studyRepository,
+  });
+
+  @override
+  State<KanjiWritingSheet> createState() => _KanjiWritingSheetState();
+}
+
+class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
+  int _currentIndex = 0;
+  final List<List<Offset>> _strokes = [];
+  bool _showHint = false;
+  bool _isRevealed = false;
+  bool _isFinished = false;
+  bool _isSubmitting = false;
+  String? _errorMessage;
+  int _reviewedCount = 0;
+
+  void _startStroke(Offset normalizedPoint) {
+    if (_isRevealed) return;
+    setState(() {
+      _strokes.add([normalizedPoint]);
+    });
+  }
+
+  void _appendStrokePoint(Offset normalizedPoint) {
+    if (_isRevealed || _strokes.isEmpty) return;
+    setState(() {
+      _strokes.last.add(normalizedPoint);
+    });
+  }
+
+  void _undoStroke() {
+    if (_strokes.isEmpty) return;
+    setState(() {
+      _strokes.removeLast();
+    });
+  }
+
+  void _clearCanvas() {
+    if (_strokes.isEmpty) return;
+    setState(() {
+      _strokes.clear();
+    });
+  }
+
+  void _revealAnswer() {
+    setState(() {
+      _isRevealed = true;
+      _errorMessage = null;
+    });
+  }
+
+  Future<void> _rateCard(int quality) async {
+    if (_isSubmitting) return;
+    final item = widget.kanji[_currentIndex];
+
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await widget.studyRepository.recordSrsReview(
+        userId: widget.userId,
+        itemType: 'kanji',
+        itemId: item.id,
+        quality: quality,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isSubmitting = false;
+        _errorMessage = 'Không thể lưu kết quả ôn tập. Vui lòng thử lại.';
+      });
+      return;
+    }
+
+    if (!mounted) return;
+    _reviewedCount++;
+    if (_currentIndex + 1 >= widget.kanji.length) {
+      setState(() {
+        _isSubmitting = false;
+        _isFinished = true;
+      });
+    } else {
+      setState(() {
+        _currentIndex++;
+        _strokes.clear();
+        _isRevealed = false;
+        _isSubmitting = false;
+      });
+    }
+  }
+
+  void _restart() {
+    setState(() {
+      _currentIndex = 0;
+      _strokes.clear();
+      _isRevealed = false;
+      _isFinished = false;
+      _isSubmitting = false;
+      _errorMessage = null;
+      _reviewedCount = 0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Drag handle
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.outline,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // Header
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Luyện viết Kanji (SRS)',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        widget.title,
+                        style: theme.textTheme.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Đóng',
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            if (widget.kanji.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 32),
+                child: Text(
+                  'Không có chữ Kanji nào để luyện tập.',
+                  style: theme.textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+              )
+            else if (_isFinished)
+              _CompletionSummary(
+                reviewedCount: _reviewedCount,
+                isDark: isDark,
+                onRestart: _restart,
+                onClose: () => Navigator.of(context).pop(),
+              )
+            else ...[
+              // Progress indicator
+              Row(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: (_currentIndex + 1) / widget.kanji.length,
+                        minHeight: 6,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '${_currentIndex + 1} / ${widget.kanji.length}',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              // Prompt Card
+              _KanjiPromptCard(kanji: widget.kanji[_currentIndex]),
+              const SizedBox(height: 16),
+
+              // Drawing Canvas (+ Reference Kanji when revealed)
+              Center(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 14,
+                  runSpacing: 14,
+                  children: [
+                    _GenkouyoushiCanvas(
+                      character: widget.kanji[_currentIndex].character,
+                      strokes: _strokes,
+                      showHint: _showHint,
+                      enabled: !_isRevealed,
+                      onStrokeStart: _startStroke,
+                      onStrokeUpdate: _appendStrokePoint,
+                    ),
+                    if (_isRevealed)
+                      _KanjiAnswerCard(
+                        character: widget.kanji[_currentIndex].character,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Canvas toolbar
+              if (!_isRevealed) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _strokes.isNotEmpty ? _undoStroke : null,
+                      icon: const Icon(Icons.undo_rounded, size: 18),
+                      label: const Text('Hoàn tác'),
+                    ),
+                    const SizedBox(width: 8),
+                    OutlinedButton.icon(
+                      onPressed: _strokes.isNotEmpty ? _clearCanvas : null,
+                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      label: const Text('Xóa'),
+                    ),
+                    const SizedBox(width: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => setState(() => _showHint = !_showHint),
+                      icon: Icon(
+                        _showHint
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 18,
+                      ),
+                      label: Text(_showHint ? 'Ẩn gợi ý' : 'Gợi ý'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _revealAnswer,
+                  icon: const Icon(Icons.visibility_rounded),
+                  label: const Text('Xem đáp án'),
+                ),
+              ] else ...[
+                if (_errorMessage != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colors.error.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: colors.error.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: Text(
+                      _errorMessage!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                Text(
+                  'Tự đánh giá mức độ ghi nhớ?',
+                  style: theme.textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _KanjiSrsRatingButton(
+                        label: 'Quên',
+                        color: colors.error,
+                        onTap: _isSubmitting ? null : () => _rateCard(1),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _KanjiSrsRatingButton(
+                        label: 'Khó',
+                        color:
+                            isDark ? AppPalette.amberSoft : AppPalette.amber,
+                        onTap: _isSubmitting ? null : () => _rateCard(3),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _KanjiSrsRatingButton(
+                        label: 'Tốt',
+                        color: colors.primary,
+                        onTap: _isSubmitting ? null : () => _rateCard(4),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _KanjiSrsRatingButton(
+                        label: 'Dễ',
+                        color:
+                            isDark ? AppPalette.matchaSoft : AppPalette.matcha,
+                        onTap: _isSubmitting ? null : () => _rateCard(5),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KanjiPromptCard extends StatelessWidget {
+  final KanjiItem kanji;
+
+  const _KanjiPromptCard({required this.kanji});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    kanji.meaning,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: colors.primary,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: colors.outline.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '${kanji.strokes} nét',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (kanji.onyomi.isNotEmpty || kanji.kunyomi.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 12,
+                runSpacing: 4,
+                children: [
+                  if (kanji.onyomi.isNotEmpty)
+                    Text(
+                      'On: ${kanji.onyomi}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  if (kanji.kunyomi.isNotEmpty)
+                    Text(
+                      'Kun: ${kanji.kunyomi}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GenkouyoushiCanvas extends StatelessWidget {
+  final String character;
+  final List<List<Offset>> strokes;
+  final bool showHint;
+  final bool enabled;
+  final ValueChanged<Offset> onStrokeStart;
+  final ValueChanged<Offset> onStrokeUpdate;
+
+  const _GenkouyoushiCanvas({
+    required this.character,
+    required this.strokes,
+    required this.showHint,
+    required this.enabled,
+    required this.onStrokeStart,
+    required this.onStrokeUpdate,
+  });
+
+  Offset _normalize(Offset localPosition, Size size) {
+    final dx = (localPosition.dx / size.width).clamp(0.0, 1.0);
+    final dy = (localPosition.dy / size.height).clamp(0.0, 1.0);
+    return Offset(dx, dy);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final bgColor = isDark ? AppPalette.darkSurfaceMuted : AppPalette.lightSurface;
+
+    return SizedBox(
+      width: 210,
+      height: 210,
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: colors.primary.withValues(alpha: 0.35),
+                width: 1.5,
+              ),
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final size = Size(constraints.maxWidth, constraints.maxHeight);
+                return Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: enabled
+                      ? (event) =>
+                          onStrokeStart(_normalize(event.localPosition, size))
+                      : null,
+                  onPointerMove: enabled
+                      ? (event) =>
+                          onStrokeUpdate(_normalize(event.localPosition, size))
+                      : null,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Layer 1: Genkouyoushi grid
+                      CustomPaint(
+                        painter: _GenkouyoushiGridPainter(
+                          gridColor: colors.outline.withValues(alpha: 0.7),
+                        ),
+                      ),
+                      // Layer 2: Optional trace hint (and future Phase 2 stroke-order overlay)
+                      if (showHint)
+                        IgnorePointer(
+                          child: Center(
+                            child: Text(
+                              character,
+                              style: TextStyle(
+                                fontSize: 136,
+                                fontWeight: FontWeight.w500,
+                                color: colors.primary.withValues(alpha: 0.16),
+                                height: 1.0,
+                              ),
+                            ),
+                          ),
+                        ),
+                      // Layer 3: Learner strokes
+                      CustomPaint(
+                        painter: _StrokePainter(
+                          strokes: strokes,
+                          strokeColor: colors.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KanjiAnswerCard extends StatelessWidget {
+  final String character;
+
+  const _KanjiAnswerCard({required this.character});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Container(
+      width: 210,
+      height: 210,
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colors.primary.withValues(alpha: 0.35),
+          width: 1.5,
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _GenkouyoushiGridPainter(
+                gridColor: colors.primary.withValues(alpha: 0.16),
+              ),
+            ),
+          ),
+          Center(
+            child: Text(
+              character,
+              style: TextStyle(
+                fontSize: 136,
+                fontWeight: FontWeight.w700,
+                color: colors.onSurface,
+                height: 1.0,
+              ),
+            ),
+          ),
+          Positioned(
+            top: 8,
+            left: 10,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                'Đáp án',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GenkouyoushiGridPainter extends CustomPainter {
+  final Color gridColor;
+
+  const _GenkouyoushiGridPainter({required this.gridColor});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = gridColor
+      ..strokeWidth = 1.0
+      ..style = PaintingStyle.stroke;
+
+    final midX = size.width / 2;
+    final midY = size.height / 2;
+
+    _drawDashedLine(canvas, Offset(midX, 0), Offset(midX, size.height), paint);
+    _drawDashedLine(canvas, Offset(0, midY), Offset(size.width, midY), paint);
+  }
+
+  void _drawDashedLine(Canvas canvas, Offset start, Offset end, Paint paint) {
+    const dashLength = 5.0;
+    const dashGap = 4.0;
+    final delta = end - start;
+    final distance = delta.distance;
+    if (distance == 0) return;
+
+    final direction = delta / distance;
+    var current = 0.0;
+    while (current < distance) {
+      final segEnd = (current + dashLength).clamp(0.0, distance);
+      canvas.drawLine(
+        start + direction * current,
+        start + direction * segEnd,
+        paint,
+      );
+      current += dashLength + dashGap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GenkouyoushiGridPainter oldDelegate) {
+    return oldDelegate.gridColor != gridColor;
+  }
+}
+
+class _StrokePainter extends CustomPainter {
+  final List<List<Offset>> strokes;
+  final Color strokeColor;
+
+  const _StrokePainter({
+    required this.strokes,
+    required this.strokeColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = strokeColor
+      ..strokeWidth = 6.0
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    for (final stroke in strokes) {
+      if (stroke.isEmpty) continue;
+      if (stroke.length == 1) {
+        final pt = Offset(stroke[0].dx * size.width, stroke[0].dy * size.height);
+        canvas.drawCircle(pt, paint.strokeWidth / 2, paint..style = PaintingStyle.fill);
+        paint.style = PaintingStyle.stroke;
+        continue;
+      }
+
+      final path = Path()
+        ..moveTo(stroke[0].dx * size.width, stroke[0].dy * size.height);
+      for (var i = 1; i < stroke.length; i++) {
+        path.lineTo(stroke[i].dx * size.width, stroke[i].dy * size.height);
+      }
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StrokePainter oldDelegate) => true;
+}
+
+class _CompletionSummary extends StatelessWidget {
+  final int reviewedCount;
+  final bool isDark;
+  final VoidCallback onRestart;
+  final VoidCallback onClose;
+
+  const _CompletionSummary({
+    required this.reviewedCount,
+    required this.isDark,
+    required this.onRestart,
+    required this.onClose,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accent = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+
+    return Container(
+      padding: const EdgeInsets.all(28),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.celebration_rounded,
+            size: 48,
+            color: accent,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Hoàn thành phiên ôn viết!',
+            style: theme.textTheme.titleLarge,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Bạn đã ghi nhận $reviewedCount chữ Kanji vào lịch ôn tập SRS.',
+            style: theme.textTheme.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onRestart,
+                  child: const Text('Ôn lại'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: onClose,
+                  child: const Text('Xong'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KanjiSrsRatingButton extends StatelessWidget {
+  final String label;
+  final Color color;
+  final VoidCallback? onTap;
+
+  const _KanjiSrsRatingButton({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.45)),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: TextStyle(
+            color: color,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    );
+  }
+}

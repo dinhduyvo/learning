@@ -4,6 +4,7 @@ import '../../core/db/app_database.dart';
 import '../../core/theme/app_theme.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/study_repository.dart';
+import 'widgets/kanji_writing_sheet.dart';
 import 'widgets/vocab_flashcard_sheet.dart';
 
 class LessonDetailScreen extends StatefulWidget {
@@ -70,6 +71,23 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         userId: widget.userId,
         lessonTitle: detail.lesson.title,
         vocab: detail.vocab,
+        studyRepository: widget.studyRepository,
+      ),
+    );
+  }
+
+  void _openKanjiWriting(LessonDetailData detail) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => KanjiWritingSheet(
+        userId: widget.userId,
+        title: detail.lesson.title,
+        kanji: detail.kanji,
         studyRepository: widget.studyRepository,
       ),
     );
@@ -170,19 +188,36 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                         icon: Icons.translate_rounded,
                         message: 'Bài này chưa có Kanji mới.',
                       )
-                    : GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-                        gridDelegate:
-                            const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 260,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 0.84,
-                        ),
-                        itemCount: detail.kanji.length,
-                        itemBuilder: (_, index) {
-                          return _KanjiGridCard(kanji: detail.kanji[index]);
-                        },
+                    : CustomScrollView(
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                            sliver: SliverToBoxAdapter(
+                              child: _KanjiWritingLaunchCard(
+                                count: detail.kanji.length,
+                                onTap: () => _openKanjiWriting(detail),
+                              ),
+                            ),
+                          ),
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                            sliver: SliverGrid(
+                              gridDelegate:
+                                  const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 260,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.84,
+                              ),
+                              delegate: SliverChildBuilderDelegate(
+                                (_, index) => _KanjiGridCard(
+                                  kanji: detail.kanji[index],
+                                ),
+                                childCount: detail.kanji.length,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
               ],
             ),
@@ -349,6 +384,73 @@ class _FlashcardLaunchCard extends StatelessWidget {
                   ),
                   Text(
                     'Lật thẻ ghi nhớ & lên lịch ôn tập thông minh',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.play_arrow_rounded, color: colors.primary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KanjiWritingLaunchCard extends StatelessWidget {
+  final int count;
+  final VoidCallback onTap;
+
+  const _KanjiWritingLaunchCard({required this.count, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              colors.primary.withValues(alpha: 0.12),
+              colors.secondary.withValues(alpha: 0.10),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: colors.primary.withValues(alpha: 0.30)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: colors.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.draw_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Luyện viết Kanji SRS ($count chữ)',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  Text(
+                    'Tập viết trên ô Genkouyoushi & ôn tập SRS',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],

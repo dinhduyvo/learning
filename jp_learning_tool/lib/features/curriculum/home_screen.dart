@@ -6,6 +6,7 @@ import '../../repositories/auth_repository.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/study_repository.dart';
 import 'lesson_detail_screen.dart';
+import 'widgets/kanji_writing_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   final User user;
@@ -40,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Lesson> _lessons = const [];
   Map<String, LessonProgressData> _progress = const {};
   int _dueSrsCount = 0;
+  List<KanjiItem> _dueKanji = const [];
   bool _loading = true;
 
   @override
@@ -63,14 +65,37 @@ class _HomeScreenState extends State<HomeScreen> {
         await widget.studyRepository.getProgressMap(widget.user.id);
     final dueCount =
         await widget.studyRepository.getDueSrsCount(widget.user.id);
+    final dueKanji =
+        await widget.studyRepository.getDueKanjiItems(widget.user.id);
 
     if (!mounted) return;
     setState(() {
       _lessons = lessons;
       _progress = progress;
       _dueSrsCount = dueCount;
+      _dueKanji = dueKanji;
       _loading = false;
     });
+  }
+
+  Future<void> _openDueKanjiReview() async {
+    if (_dueKanji.isEmpty) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => KanjiWritingSheet(
+        userId: widget.user.id,
+        title: 'Ôn tập Kanji đến hạn',
+        kanji: _dueKanji,
+        studyRepository: widget.studyRepository,
+      ),
+    );
+    if (!mounted) return;
+    await _loadData();
   }
 
   Future<void> _logout() async {
@@ -179,6 +204,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   totalCount: totalCount,
                   dueSrsCount: _dueSrsCount,
                   completionRatio: completionRatio,
+                ),
+                const SizedBox(height: 12),
+
+                // Due Kanji Writing Review CTA
+                _DueKanjiReviewCard(
+                  dueCount: _dueKanji.length,
+                  onTap: _dueKanji.isNotEmpty ? _openDueKanjiReview : null,
                 ),
                 const SizedBox(height: 16),
 
@@ -498,6 +530,78 @@ class _ProgressHeroCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DueKanjiReviewCard extends StatelessWidget {
+  final int dueCount;
+  final VoidCallback? onTap;
+
+  const _DueKanjiReviewCard({
+    required this.dueCount,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final hasDue = dueCount > 0;
+    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: (hasDue ? colors.secondary : doneColor)
+                      .withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  hasDue ? Icons.draw_rounded : Icons.check_circle_outline,
+                  color: hasDue ? colors.secondary : doneColor,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      hasDue
+                          ? 'Ôn viết Kanji ($dueCount chữ đến hạn)'
+                          : 'Ôn viết Kanji',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      hasDue
+                          ? 'Tập viết Kanji đến hạn theo lịch SRS'
+                          : 'Đã ôn hết Kanji đến hạn',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              if (hasDue)
+                Icon(Icons.play_arrow_rounded, color: colors.secondary)
+              else
+                Icon(Icons.done_rounded, color: doneColor),
+            ],
+          ),
+        ),
       ),
     );
   }
