@@ -1,0 +1,108 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:flutter/services.dart' show rootBundle;
+
+import 'app_database.dart';
+
+/// Loads bundled curriculum JSON into the local Drift database when seed version changes.
+class SeedLoader {
+  static const _seedVersionKey = 'seed_version';
+  static const _defaultAssetPath = 'assets/data/curriculum_seed.json';
+
+  final AppDatabase _db;
+
+  SeedLoader(this._db);
+
+  Future<void> seedFromAssetIfNeeded({
+    String assetPath = _defaultAssetPath,
+  }) async {
+    final jsonString = await rootBundle.loadString(assetPath);
+    await seedFromJsonString(jsonString);
+  }
+
+  Future<void> seedFromJsonString(String jsonString) async {
+    final data = jsonDecode(jsonString) as Map<String, dynamic>;
+    final version = data['version']?.toString() ?? '1';
+
+    final existingMeta = await (_db.select(_db.appMetadata)
+          ..where((t) => t.key.equals(_seedVersionKey)))
+        .getSingleOrNull();
+
+    if (existingMeta != null && existingMeta.value == version) {
+      return;
+    }
+
+    final lessonsJson = (data['lessons'] as List<dynamic>? ?? const []);
+
+    await _db.transaction(() async {
+      for (final rawLesson in lessonsJson) {
+        final lesson = rawLesson as Map<String, dynamic>;
+        final lessonId = lesson['id'] as String;
+
+        await _db.into(_db.lessons).insertOnConflictUpdate(
+              LessonsCompanion.insert(
+                id: lessonId,
+                level: lesson['level'] as String,
+                lessonNumber: lesson['lessonNumber'] as int,
+                title: lesson['title'] as String,
+                description: Value((lesson['description'] as String?) ?? ''),
+              ),
+            );
+
+        for (final rawVocab in (lesson['vocab'] as List<dynamic>? ?? const [])) {
+          final v = rawVocab as Map<String, dynamic>;
+          await _db.into(_db.vocabItems).insertOnConflictUpdate(
+                VocabItemsCompanion.insert(
+                  id: v['id'] as String,
+                  lessonId: lessonId,
+                  word: v['word'] as String,
+                  reading: v['reading'] as String,
+                  meaning: v['meaning'] as String,
+                  partOfSpeech: Value((v['partOfSpeech'] as String?) ?? ''),
+                  exampleJp: Value((v['exampleJp'] as String?) ?? ''),
+                  exampleVi: Value((v['exampleVi'] as String?) ?? ''),
+                ),
+              );
+        }
+
+        for (final rawGrammar
+            in (lesson['grammar'] as List<dynamic>? ?? const [])) {
+          final g = rawGrammar as Map<String, dynamic>;
+          await _db.into(_db.grammarPoints).insertOnConflictUpdate(
+                GrammarPointsCompanion.insert(
+                  id: g['id'] as String,
+                  lessonId: lessonId,
+                  pattern: g['pattern'] as String,
+                  explanation: g['explanation'] as String,
+                  exampleJp: Value((g['exampleJp'] as String?) ?? ''),
+                  exampleVi: Value((g['exampleVi'] as String?) ?? ''),
+                ),
+              );
+        }
+
+        for (final rawKanji in (lesson['kanji'] as List<dynamic>? ?? const [])) {
+          final k = rawKanji as Map<String, dynamic>;
+          await _db.into(_db.kanjiItems).insertOnConflictUpdate(
+                KanjiItemsCompanion.insert(
+                  id: k['id'] as String,
+                  lessonId: lessonId,
+                  character: k['character'] as String,
+                  onyomi: Value((k['onyomi'] as String?) ?? ''),
+                  kunyomi: Value((k['kunyomi'] as String?) ?? ''),
+                  meaning: k['meaning'] as String,
+                  strokes: Value((k['strokes'] as int?) ?? 0),
+                ),
+              );
+        }
+      }
+
+      await _db.into(_db.appMetadata).insertOnConflictUpdate(
+            AppMetadataCompanion.insert(
+              key: _seedVersionKey,
+              value: version,
+            ),
+          );
+    });
+  }
+}

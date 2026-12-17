@@ -1,0 +1,118 @@
+import 'package:drift/drift.dart';
+
+/// Local user accounts for multi-profile offline study (sync-ready with UUIDs).
+class Users extends Table {
+  TextColumn get id => text()();
+  TextColumn get username => text().unique()();
+  TextColumn get passwordHash => text()();
+  TextColumn get salt => text()();
+  TextColumn get displayName => text()();
+  TextColumn get targetLevel => text().withDefault(const Constant('N5'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Curriculum lessons covering N5 (1-25) and N4 (26-50).
+class Lessons extends Table {
+  TextColumn get id => text()();
+  TextColumn get level => text()(); // 'N5' | 'N4'
+  IntColumn get lessonNumber => integer()();
+  TextColumn get title => text()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Vocabulary entries belonging to a lesson.
+class VocabItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get lessonId => text().references(Lessons, #id)();
+  TextColumn get word => text()();
+  TextColumn get reading => text()();
+  TextColumn get meaning => text()();
+  TextColumn get partOfSpeech => text().withDefault(const Constant(''))();
+  TextColumn get exampleJp => text().withDefault(const Constant(''))();
+  TextColumn get exampleVi => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Grammar patterns belonging to a lesson.
+class GrammarPoints extends Table {
+  TextColumn get id => text()();
+  TextColumn get lessonId => text().references(Lessons, #id)();
+  TextColumn get pattern => text()();
+  TextColumn get explanation => text()();
+  TextColumn get exampleJp => text().withDefault(const Constant(''))();
+  TextColumn get exampleVi => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Kanji characters introduced in a lesson.
+class KanjiItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get lessonId => text().references(Lessons, #id)();
+  TextColumn get character => text()();
+  TextColumn get onyomi => text().withDefault(const Constant(''))();
+  TextColumn get kunyomi => text().withDefault(const Constant(''))();
+  TextColumn get meaning => text()();
+  IntColumn get strokes => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Per-user progress for each lesson.
+class LessonProgress extends Table {
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(Users, #id)();
+  TextColumn get lessonId => text().references(Lessons, #id)();
+  TextColumn get status =>
+      text().withDefault(const Constant('not_started'))(); // not_started | in_progress | completed
+  IntColumn get quizScore => integer().nullable()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {userId, lessonId},
+      ];
+}
+
+/// Spaced repetition review state per user and study item.
+class SrsCards extends Table {
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(Users, #id)();
+  TextColumn get itemType => text()(); // 'vocab' | 'grammar' | 'kanji'
+  TextColumn get itemId => text()();
+  RealColumn get easeFactor => real().withDefault(const Constant(2.5))();
+  IntColumn get intervalDays => integer().withDefault(const Constant(0))();
+  IntColumn get repetitions => integer().withDefault(const Constant(0))();
+  DateTimeColumn get nextReviewAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {userId, itemType, itemId},
+      ];
+}
+
+/// Key-value metadata (e.g., seed_version).
+class AppMetadata extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}

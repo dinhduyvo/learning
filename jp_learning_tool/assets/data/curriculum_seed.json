@@ -1,0 +1,167 @@
+{
+  "version": "1",
+  "lessons": [
+    {
+      "id": "n5_01",
+      "level": "N5",
+      "lessonNumber": 1,
+      "title": "Bài 1: Tự giới thiệu (はじめまして)",
+      "description": "Mẫu câu khẳng định, phủ định và nghi vấn với danh từ (〜は〜です).",
+      "vocab": [
+        {
+          "id": "n5_01_v01",
+          "word": "私",
+          "reading": "わたし",
+          "meaning": "Tôi",
+          "partOfSpeech": "Đại từ",
+          "exampleJp": "私はミンです。",
+          "exampleVi": "Tôi là Minh."
+        },
+        {
+          "id": "n5_01_v02",
+          "word": "学生",
+          "reading": "がくせい",
+          "meaning": "Học sinh, sinh viên",
+          "partOfSpeech": "Danh từ",
+          "exampleJp": "あなたは学生ですか。",
+          "exampleVi": "Bạn có phải là sinh viên không?"
+        },
+        {
+          "id": "n5_01_v03",
+          "word": "会社員",
+          "reading": "かいしゃいん",
+          "meaning": "Nhân viên công ty",
+          "partOfSpeech": "Danh từ",
+          "exampleJp": "兄は会社員です。",
+          "exampleVi": "Anh trai tôi là nhân viên công ty."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "n5_01_g01",
+          "pattern": "N1 は N2 です",
+          "explanation": "Trợ từ は đánh dấu chủ đề của câu. です đứng cuối câu thể hiện sự lịch sự (là...).",
+          "exampleJp": "私はエンジニアです。",
+          "exampleVi": "Tôi là kỹ sư."
+        },
+        {
+          "id": "n5_01_g02",
+          "pattern": "N1 は N2 じゃありません / ではありません",
+          "explanation": "Dạng phủ định của です (không phải là...).",
+          "exampleJp": "私は医者じゃありません。",
+          "exampleVi": "Tôi không phải là bác sĩ."
+        }
+      ],
+      "kanji": [
+        {
+          "id": "n5_01_k01",
+          "character": "私",
+          "onyomi": "シ",
+          "kunyomi": "わたくし・わたし",
+          "meaning": "Tôi, riêng tư",
+          "strokes": 7
+        },
+        {
+          "id": "n5_01_k02",
+          "character": "人",
+          "onyomi": "ジン・ニン",
+          "kunyomi": "ひと",
+          "meaning": "Người",
+          "strokes": 2
+        }
+      ]
+    },
+    {
+      "id": "n5_02",
+      "level": "N5",
+      "lessonNumber": 2,
+      "title": "Bài 2: Chỉ thị đại từ (これ・それ・あれ)",
+      "description": "Cách chỉ đồ vật theo khoảng cách và hỏi sở hữu với の.",
+      "vocab": [
+        {
+          "id": "n5_02_v01",
+          "word": "本",
+          "reading": "ほん",
+          "meaning": "Sách",
+          "partOfSpeech": "Danh từ",
+          "exampleJp": "これは日本語の本です。",
+          "exampleVi": "Đây là quyển sách tiếng Nhật."
+        },
+        {
+          "id": "n5_02_v02",
+          "word": "辞書",
+          "reading": "じしょ",
+          "meaning": "Từ điển",
+          "partOfSpeech": "Danh từ",
+          "exampleJp": "それは私の辞書です。",
+          "exampleVi": "Đó là từ điển của tôi."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "n5_02_g01",
+          "pattern": "これ / それ / あれ は N です",
+          "explanation": "これ (cái này - gần người nói), それ (cái đó - gần người nghe), あれ (cái kia - xa cả hai).",
+          "exampleJp": "あれは何ですか。",
+          "exampleVi": "Cái kia là cái gì vậy?"
+        }
+      ],
+      "kanji": [
+        {
+          "id": "n5_02_k01",
+          "character": "本",
+          "onyomi": "ホン",
+          "kunyomi": "もと",
+          "meaning": "Sách, gốc",
+          "strokes": 5
+        }
+      ]
+    },
+    {
+      "id": "n4_26",
+      "level": "N4",
+      "lessonNumber": 26,
+      "title": "Bài 26: Thể んです (Giải thích & Nhấn mạnh)",
+      "description": "Dùng 〜んです để hỏi lý do, giải thích tình huống hoặc nhờ vả lịch sự.",
+      "vocab": [
+        {
+          "id": "n4_26_v01",
+          "word": "見ます",
+          "reading": "みます",
+          "meaning": "Xem, nhìn, kiểm tra",
+          "partOfSpeech": "Động từ nhóm II",
+          "exampleJp": "ちょっと見ていただけませんか。",
+          "exampleVi": "Bạn xem giúp tôi một chút được không?"
+        },
+        {
+          "id": "n4_26_v02",
+          "word": "相談します",
+          "reading": "そうだんします",
+          "meaning": "Trao đổi, bàn bạc, tư vấn",
+          "partOfSpeech": "Động từ nhóm III",
+          "exampleJp": "先生に相談したいんですが。",
+          "exampleVi": "Em muốn trao đổi với thầy một chút ạ."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "n4_26_g01",
+          "pattern": "V(thể thông thường) + んです",
+          "explanation": "Diễn đạt lý do hoặc bối cảnh cho câu nói trước đó; trong câu hỏi thể hiện sự tò mò/quan tâm.",
+          "exampleJp": "どうして遅れたんですか。",
+          "exampleVi": "Tại sao bạn lại đến muộn vậy?"
+        }
+      ],
+      "kanji": [
+        {
+          "id": "n4_26_k01",
+          "character": "見",
+          "onyomi": "ケン",
+          "kunyomi": "み(る)",
+          "meaning": "Nhìn, thấy",
+          "strokes": 7
+        }
+      ]
+    }
+  ]
+}
