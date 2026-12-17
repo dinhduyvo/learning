@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/kanji/kanji_stroke_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../repositories/study_repository.dart';
 
@@ -28,14 +31,31 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   final List<List<Offset>> _strokes = [];
   bool _showHint = false;
   bool _isRevealed = false;
+  bool _isAccurateComplete = false;
   bool _isFinished = false;
   bool _isSubmitting = false;
+  String? _strokeFeedback;
   String? _errorMessage;
   int _reviewedCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    KanjiStrokeService.instance.ensureLoaded().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  List<List<Offset>>? get _currentReferenceStrokes {
+    if (widget.kanji.isEmpty) return null;
+    return KanjiStrokeService.instance
+        .getStrokes(widget.kanji[_currentIndex].character);
+  }
 
   void _startStroke(Offset normalizedPoint) {
     if (_isRevealed) return;
     setState(() {
+      _strokeFeedback = null;
       _strokes.add([normalizedPoint]);
     });
   }
@@ -47,23 +67,55 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     });
   }
 
+  void _endStroke() {
+    if (_isRevealed || _strokes.isEmpty) return;
+    final refStrokes = _currentReferenceStrokes;
+    if (refStrokes == null || refStrokes.isEmpty) return;
+
+    final strokeIdx = _strokes.length - 1;
+    if (strokeIdx >= refStrokes.length) return;
+
+    final result = KanjiStrokeService.evaluateStroke(
+      userStroke: _strokes[strokeIdx],
+      referenceStroke: refStrokes[strokeIdx],
+    );
+
+    setState(() {
+      if (!result.isMatch) {
+        _strokes.removeLast();
+        _strokeFeedback =
+            'Nét ${strokeIdx + 1}: ${result.feedback ?? 'Chưa chính xác, hãy thử lại.'}';
+      } else {
+        _strokeFeedback = null;
+        if (_strokes.length >= refStrokes.length) {
+          _isRevealed = true;
+          _isAccurateComplete = true;
+        }
+      }
+    });
+  }
+
   void _undoStroke() {
     if (_strokes.isEmpty) return;
     setState(() {
       _strokes.removeLast();
+      _strokeFeedback = null;
     });
   }
 
   void _clearCanvas() {
-    if (_strokes.isEmpty) return;
+    if (_strokes.isEmpty && _strokeFeedback == null) return;
     setState(() {
       _strokes.clear();
+      _strokeFeedback = null;
     });
   }
 
   void _revealAnswer() {
     setState(() {
       _isRevealed = true;
+      _isAccurateComplete = false;
+      _strokeFeedback = null;
       _errorMessage = null;
     });
   }
@@ -105,6 +157,8 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
         _currentIndex++;
         _strokes.clear();
         _isRevealed = false;
+        _isAccurateComplete = false;
+        _strokeFeedback = null;
         _isSubmitting = false;
       });
     }
@@ -115,6 +169,8 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
       _currentIndex = 0;
       _strokes.clear();
       _isRevealed = false;
+      _isAccurateComplete = false;
+      _strokeFeedback = null;
       _isFinished = false;
       _isSubmitting = false;
       _errorMessage = null;
@@ -221,7 +277,20 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
 
               // Prompt Card
               _KanjiPromptCard(kanji: widget.kanji[_currentIndex]),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+
+              if (_currentReferenceStrokes != null && !_isRevealed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    'Đang viết: nét ${_strokes.length + 1} / ${_currentReferenceStrokes!.length}',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
 
               // Drawing Canvas (+ Reference Kanji when revealed)
               Center(
@@ -233,10 +302,12 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                     _GenkouyoushiCanvas(
                       character: widget.kanji[_currentIndex].character,
                       strokes: _strokes,
+                      referenceStrokes: _currentReferenceStrokes,
                       showHint: _showHint,
                       enabled: !_isRevealed,
                       onStrokeStart: _startStroke,
                       onStrokeUpdate: _appendStrokePoint,
+                      onStrokeEnd: _endStroke,
                     ),
                     if (_isRevealed)
                       _KanjiAnswerCard(
@@ -245,7 +316,45 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
+
+              if (_strokeFeedback != null && !_isRevealed) ...[
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: (isDark ? AppPalette.amberSoft : AppPalette.amber)
+                        .withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: (isDark ? AppPalette.amberSoft : AppPalette.amber)
+                          .withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: isDark ? AppPalette.amberSoft : AppPalette.amber,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _strokeFeedback!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: isDark
+                                ? AppPalette.amberSoft
+                                : AppPalette.amber,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
 
               // Canvas toolbar
               if (!_isRevealed) ...[
@@ -276,13 +385,61 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: _revealAnswer,
                   icon: const Icon(Icons.visibility_rounded),
-                  label: const Text('Xem đáp án'),
+                  label: Text(
+                    _currentReferenceStrokes != null
+                        ? 'Bỏ qua & xem đáp án'
+                        : 'Xem đáp án',
+                  ),
                 ),
               ] else ...[
+                if (_isAccurateComplete) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color:
+                          (isDark ? AppPalette.matchaSoft : AppPalette.matcha)
+                              .withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color:
+                            (isDark ? AppPalette.matchaSoft : AppPalette.matcha)
+                                .withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 20,
+                          color: isDark
+                              ? AppPalette.matchaSoft
+                              : AppPalette.matcha,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Chính xác! Đã viết đúng nét và thứ tự.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: isDark
+                                  ? AppPalette.matchaSoft
+                                  : AppPalette.matcha,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (_errorMessage != null) ...[
                   Container(
                     padding: const EdgeInsets.all(10),
@@ -432,18 +589,22 @@ class _KanjiPromptCard extends StatelessWidget {
 class _GenkouyoushiCanvas extends StatelessWidget {
   final String character;
   final List<List<Offset>> strokes;
+  final List<List<Offset>>? referenceStrokes;
   final bool showHint;
   final bool enabled;
   final ValueChanged<Offset> onStrokeStart;
   final ValueChanged<Offset> onStrokeUpdate;
+  final VoidCallback onStrokeEnd;
 
   const _GenkouyoushiCanvas({
     required this.character,
     required this.strokes,
+    required this.referenceStrokes,
     required this.showHint,
     required this.enabled,
     required this.onStrokeStart,
     required this.onStrokeUpdate,
+    required this.onStrokeEnd,
   });
 
   Offset _normalize(Offset localPosition, Size size) {
@@ -488,6 +649,8 @@ class _GenkouyoushiCanvas extends StatelessWidget {
                       ? (event) =>
                           onStrokeUpdate(_normalize(event.localPosition, size))
                       : null,
+                  onPointerUp: enabled ? (_) => onStrokeEnd() : null,
+                  onPointerCancel: enabled ? (_) => onStrokeEnd() : null,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -497,8 +660,18 @@ class _GenkouyoushiCanvas extends StatelessWidget {
                           gridColor: colors.outline.withValues(alpha: 0.7),
                         ),
                       ),
-                      // Layer 2: Optional trace hint (and future Phase 2 stroke-order overlay)
-                      if (showHint)
+                      // Layer 2: Stroke-order & direction hint (or char fallback)
+                      if (showHint && referenceStrokes != null)
+                        IgnorePointer(
+                          child: CustomPaint(
+                            painter: _StrokeOrderHintPainter(
+                              referenceStrokes: referenceStrokes!,
+                              completedCount: strokes.length,
+                              activeColor: colors.primary,
+                            ),
+                          ),
+                        )
+                      else if (showHint)
                         IgnorePointer(
                           child: Center(
                             child: Text(
@@ -783,5 +956,129 @@ class _KanjiSrsRatingButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+
+class _StrokeOrderHintPainter extends CustomPainter {
+  final List<List<Offset>> referenceStrokes;
+  final int completedCount;
+  final Color activeColor;
+
+  const _StrokeOrderHintPainter({
+    required this.referenceStrokes,
+    required this.completedCount,
+    required this.activeColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < referenceStrokes.length; i++) {
+      final stroke = referenceStrokes[i];
+      if (stroke.isEmpty) continue;
+
+      final isActive = i == completedCount;
+      final isDone = i < completedCount;
+
+      final strokePaint = Paint()
+        ..color = isActive
+            ? activeColor.withValues(alpha: 0.55)
+            : isDone
+                ? activeColor.withValues(alpha: 0.12)
+                : activeColor.withValues(alpha: 0.24)
+        ..strokeWidth = isActive ? 5.5 : 4.0
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke;
+
+      if (stroke.length == 1) {
+        final pt = _toCanvas(stroke.first, size);
+        canvas.drawCircle(pt, 3.0, strokePaint..style = PaintingStyle.fill);
+      } else {
+        final path = Path()
+          ..moveTo(stroke[0].dx * size.width, stroke[0].dy * size.height);
+        for (var j = 1; j < stroke.length; j++) {
+          path.lineTo(stroke[j].dx * size.width, stroke[j].dy * size.height);
+        }
+        canvas.drawPath(path, strokePaint);
+
+        // Draw directional arrowhead on the active next stroke.
+        if (isActive && stroke.length >= 2) {
+          final tip = _toCanvas(stroke.last, size);
+          final prevIdx = math.max(0, stroke.length - 3);
+          final prev = _toCanvas(stroke[prevIdx], size);
+          final delta = tip - prev;
+          if (delta.distance > 2.0) {
+            final angle = math.atan2(delta.dy, delta.dx);
+            const arrowSize = 9.0;
+            const spread = 0.52;
+            final arrowPath = Path()
+              ..moveTo(tip.dx, tip.dy)
+              ..lineTo(
+                tip.dx - arrowSize * math.cos(angle - spread),
+                tip.dy - arrowSize * math.sin(angle - spread),
+              )
+              ..moveTo(tip.dx, tip.dy)
+              ..lineTo(
+                tip.dx - arrowSize * math.cos(angle + spread),
+                tip.dy - arrowSize * math.sin(angle + spread),
+              );
+            canvas.drawPath(
+              arrowPath,
+              Paint()
+                ..color = activeColor
+                ..strokeWidth = 2.6
+                ..strokeCap = StrokeCap.round
+                ..style = PaintingStyle.stroke,
+            );
+          }
+        }
+      }
+
+      // Draw stroke order number badge at the stroke start point.
+      if (!isDone) {
+        final start = _toCanvas(stroke.first, size);
+        final clampedCenter = Offset(
+          start.dx.clamp(10.0, size.width - 10.0),
+          start.dy.clamp(10.0, size.height - 10.0),
+        );
+        final radius = isActive ? 8.5 : 7.0;
+        canvas.drawCircle(
+          clampedCenter,
+          radius,
+          Paint()
+            ..color = isActive
+                ? activeColor
+                : activeColor.withValues(alpha: 0.45),
+        );
+
+        final tp = TextPainter(
+          text: TextSpan(
+            text: '${i + 1}',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: isActive ? 10 : 8.5,
+              fontWeight: FontWeight.w800,
+              height: 1.0,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(
+          canvas,
+          clampedCenter - Offset(tp.width / 2, tp.height / 2),
+        );
+      }
+    }
+  }
+
+  Offset _toCanvas(Offset norm, Size size) =>
+      Offset(norm.dx * size.width, norm.dy * size.height);
+
+  @override
+  bool shouldRepaint(covariant _StrokeOrderHintPainter oldDelegate) {
+    return oldDelegate.referenceStrokes != referenceStrokes ||
+        oldDelegate.completedCount != completedCount ||
+        oldDelegate.activeColor != activeColor;
   }
 }

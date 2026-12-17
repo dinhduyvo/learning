@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:jp_learning_tool/core/db/app_database.dart';
 import 'package:jp_learning_tool/core/db/seed_loader.dart';
+import 'package:jp_learning_tool/core/kanji/kanji_stroke_service.dart';
 import 'package:jp_learning_tool/core/session/session_service.dart';
 import 'package:jp_learning_tool/core/theme/app_theme.dart';
 import 'package:jp_learning_tool/features/curriculum/home_screen.dart';
@@ -429,5 +430,108 @@ void main() {
     // HomeScreen refreshes to caught-up state.
     expect(find.byType(KanjiWritingSheet), findsNothing);
     expect(find.text('Đã ôn hết Kanji đến hạn'), findsOneWidget);
+  });
+
+  test('KanjiStrokeService loads 61 kanji and grades strokes accurately',
+      () async {
+    final raw = await File('assets/data/kanji_strokes.json').readAsString();
+    KanjiStrokeService.instance.loadFromJsonString(raw);
+
+    final ichiStrokes = KanjiStrokeService.instance.getStrokes('一');
+    expect(ichiStrokes, isNotNull);
+    expect(ichiStrokes!.length, 1);
+
+    // Accurate left-to-right horizontal stroke.
+    final good = KanjiStrokeService.evaluateStroke(
+      userStroke: const [Offset(0.12, 0.50), Offset(0.88, 0.50)],
+      referenceStroke: ichiStrokes.first,
+    );
+    expect(good.isMatch, isTrue);
+
+    // Reverse direction (right-to-left) must be rejected.
+    final reversed = KanjiStrokeService.evaluateStroke(
+      userStroke: const [Offset(0.88, 0.50), Offset(0.12, 0.50)],
+      referenceStroke: ichiStrokes.first,
+    );
+    expect(reversed.isMatch, isFalse);
+    expect(reversed.feedback, isNotNull);
+
+    // Wrong start position must be rejected.
+    final wrongStart = KanjiStrokeService.evaluateStroke(
+      userStroke: const [Offset(0.50, 0.15), Offset(0.50, 0.85)],
+      referenceStroke: ichiStrokes.first,
+    );
+    expect(wrongStart.isMatch, isFalse);
+  });
+
+  testWidgets(
+      'KanjiWritingSheet grades strokes and auto-reveals answer when accurate',
+      (tester) async {
+    final raw = await tester.runAsync(
+      () => File('assets/data/kanji_strokes.json').readAsString(),
+    );
+    KanjiStrokeService.instance.loadFromJsonString(raw!);
+
+    final user = await authRepo.register(
+      username: 'grader_tester',
+      password: 'password',
+      displayName: 'Grader Tester',
+    );
+    const ichi = KanjiItem(
+      id: 'test_ichi',
+      lessonId: 'n5_01',
+      character: '一',
+      onyomi: 'イチ',
+      kunyomi: 'ひと',
+      meaning: 'Một',
+      strokes: 1,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: KanjiWritingSheet(
+            userId: user.id,
+            title: 'Test Grading',
+            kanji: const [ichi],
+            studyRepository: studyRepo,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Đang viết: nét 1 / 1'), findsOneWidget);
+    expect(find.text('Bỏ qua & xem đáp án'), findsOneWidget);
+
+    final canvasFinder = find.byWidgetPredicate(
+      (widget) =>
+          widget is Listener &&
+          widget.onPointerDown != null &&
+          widget.onPointerMove != null,
+    );
+    final rect = tester.getRect(canvasFinder);
+
+    // 1. Draw backwards (right -> left) -> rejected with feedback, not revealed.
+    await tester.dragFrom(
+      Offset(rect.right - 20, rect.center.dy),
+      Offset(-(rect.width - 40), 0),
+    );
+    await tester.pump();
+    expect(find.textContaining('Nét 1:'), findsOneWidget);
+    expect(find.text('Đáp án'), findsNothing);
+
+    // 2. Draw accurately (left -> right) -> auto-reveals answer with success badge.
+    await tester.dragFrom(
+      Offset(rect.left + 20, rect.center.dy),
+      Offset(rect.width - 40, 0),
+    );
+    await tester.pump();
+    expect(find.text('Đáp án'), findsOneWidget);
+    expect(
+      find.text('Chính xác! Đã viết đúng nét và thứ tự.'),
+      findsOneWidget,
+    );
   });
 }
