@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/japanese_audio_button.dart';
 import '../../../repositories/study_repository.dart';
 
 class VocabFlashcardSheet extends StatefulWidget {
@@ -369,13 +370,26 @@ class _FlashcardFront extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 16),
-            Text(
-              item.word,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontSize: 36,
-                fontWeight: FontWeight.w800,
-              ),
-              textAlign: TextAlign.center,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    item.word,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontSize: 36,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                JapaneseAudioButton(
+                  text: item.word.isNotEmpty ? item.word : item.reading,
+                  size: 22,
+                ),
+              ],
             ),
             if (showReading && item.reading.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -426,11 +440,25 @@ class _FlashcardBack extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              '${item.word} (${item.reading})',
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    '${item.word} (${item.reading})',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                JapaneseAudioButton(
+                  text: item.word.isNotEmpty ? item.word : item.reading,
+                  size: 18,
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             Text(
@@ -452,12 +480,24 @@ class _FlashcardBack extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    Text(
-                      item.exampleJp,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                      textAlign: TextAlign.center,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.exampleJp,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        JapaneseAudioButton(
+                          text: item.exampleJp,
+                          size: 18,
+                        ),
+                      ],
                     ),
                     if (item.exampleVi.isNotEmpty) ...[
                       const SizedBox(height: 4),

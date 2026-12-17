@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/japanese_audio_button.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/study_repository.dart';
 import 'widgets/kanji_writing_sheet.dart';
@@ -515,6 +516,9 @@ class _VocabCard extends StatelessWidget {
                             ),
                           ),
                         ),
+                      JapaneseAudioButton(
+                        text: item.word.isNotEmpty ? item.word : item.reading,
+                      ),
                     ],
                   ),
                 ),
@@ -560,11 +564,23 @@ class _VocabCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      item.exampleJp,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.exampleJp,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        JapaneseAudioButton(
+                          text: item.exampleJp,
+                          size: 18,
+                        ),
+                      ],
                     ),
                     if (item.exampleVi.isNotEmpty) ...[
                       const SizedBox(height: 3),
@@ -635,11 +651,24 @@ class _GrammarCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      point.exampleJp,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            point.exampleJp,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        JapaneseAudioButton(
+                          text: point.exampleJp,
+                          size: 18,
+                          color: colors.secondary,
+                        ),
+                      ],
                     ),
                     if (point.exampleVi.isNotEmpty) ...[
                       const SizedBox(height: 3),

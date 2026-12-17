@@ -6,14 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:jp_learning_tool/core/audio/japanese_tts_service.dart';
 import 'package:jp_learning_tool/core/db/app_database.dart';
 import 'package:jp_learning_tool/core/db/seed_loader.dart';
 import 'package:jp_learning_tool/core/kanji/kanji_stroke_service.dart';
 import 'package:jp_learning_tool/core/session/session_service.dart';
 import 'package:jp_learning_tool/core/theme/app_theme.dart';
+import 'package:jp_learning_tool/core/widgets/japanese_audio_button.dart';
 import 'package:jp_learning_tool/features/curriculum/home_screen.dart';
 import 'package:jp_learning_tool/features/curriculum/lesson_detail_screen.dart';
 import 'package:jp_learning_tool/features/curriculum/widgets/kanji_writing_sheet.dart';
+import 'package:jp_learning_tool/features/curriculum/widgets/vocab_flashcard_sheet.dart';
 import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
@@ -533,5 +536,76 @@ void main() {
       find.text('Chính xác! Đã viết đúng nét và thứ tự.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets(
+      'Audio icon buttons speak Japanese for vocab words and example sentences',
+      (tester) async {
+    final spoken = <String>[];
+    JapaneseTtsService.instance.speakerOverride = (text) async {
+      spoken.add(text);
+    };
+    addTearDown(() => JapaneseTtsService.instance.speakerOverride = null);
+
+    final user = await authRepo.register(
+      username: 'audio_tester',
+      password: 'password',
+      displayName: 'Audio Tester',
+    );
+    final detail = await curriculumRepo.getLessonDetail('n5_01');
+    final firstVocab = detail!.vocab.first;
+    final firstGrammar = detail.grammar.first;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: LessonDetailScreen(
+          userId: user.id,
+          lessonId: 'n5_01',
+          initialStatus: 'not_started',
+          curriculumRepository: curriculumRepo,
+          studyRepository: studyRepo,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Vocab tab: tap audio button for first vocab word and its example sentence.
+    final vocabAudioButtons = find.byType(JapaneseAudioButton);
+    expect(vocabAudioButtons, findsWidgets);
+    await tester.tap(vocabAudioButtons.at(0));
+    await tester.pump();
+    await tester.tap(vocabAudioButtons.at(1));
+    await tester.pump();
+    expect(spoken, [firstVocab.word, firstVocab.exampleJp]);
+
+    // Grammar tab: tap audio button for first grammar example sentence.
+    spoken.clear();
+    await tester.tap(find.text('Ngữ pháp (${detail.grammar.length})'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(JapaneseAudioButton).first);
+    await tester.pump();
+    expect(spoken, [firstGrammar.exampleJp]);
+
+    // VocabFlashcardSheet: front speaks word, back speaks word & example.
+    spoken.clear();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: VocabFlashcardSheet(
+            userId: user.id,
+            lessonTitle: detail.lesson.title,
+            vocab: [firstVocab],
+            studyRepository: studyRepo,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byType(JapaneseAudioButton).first);
+    await tester.pump();
+    expect(spoken, [firstVocab.word]);
   });
 }
