@@ -18,6 +18,7 @@ import 'package:jp_learning_tool/core/widgets/japanese_audio_button.dart';
 import 'package:jp_learning_tool/features/curriculum/home_screen.dart';
 import 'package:jp_learning_tool/features/curriculum/lesson_detail_screen.dart';
 import 'package:jp_learning_tool/features/curriculum/widgets/kaiwa_sheet.dart';
+import 'package:jp_learning_tool/features/curriculum/widgets/kanji_flashcard_sheet.dart';
 import 'package:jp_learning_tool/features/curriculum/widgets/kanji_writing_sheet.dart';
 import 'package:jp_learning_tool/features/curriculum/widgets/vocab_flashcard_sheet.dart';
 import 'package:jp_learning_tool/repositories/auth_repository.dart';
@@ -246,12 +247,25 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Bottom bar no longer shows Flashcard button.
+    expect(find.text('Flashcard'), findsNothing);
+
     // Switch to Tab 3 (Kanji).
     await tester.tap(find.text('Kanji (2)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Luyện viết Kanji SRS (2 chữ)'), findsOneWidget);
-    await tester.tap(find.text('Luyện viết Kanji SRS (2 chữ)'));
+    expect(find.text('Flash card'), findsOneWidget);
+    expect(find.text('Luyện viết'), findsOneWidget);
+
+    // Flash card opens KanjiFlashcardSheet.
+    await tester.tap(find.text('Flash card'));
+    await tester.pumpAndSettle();
+    expect(find.byType(KanjiFlashcardSheet), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+
+    // Luyện viết opens KanjiWritingSheet.
+    await tester.tap(find.text('Luyện viết'));
     await tester.pumpAndSettle();
 
     expect(find.byType(KanjiWritingSheet), findsOneWidget);
@@ -905,23 +919,35 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final spoken = <(String, String)>[];
+    JapaneseTtsService.instance.genderSpeakerOverride = (text, gender) async {
+      spoken.add((text, gender));
+    };
+    addTearDown(() => JapaneseTtsService.instance.genderSpeakerOverride = null);
+
     expect(find.text('Kaiwa (${detail!.kaiwa.length})'), findsOneWidget);
     await tester.tap(find.text('Kaiwa (${detail.kaiwa.length})'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Luyện Kaiwa & Nhập vai (${detail.kaiwa.length} câu)'),
-      findsOneWidget,
-    );
+    expect(find.text('Nghe đọc'), findsOneWidget);
+    expect(find.text('Luyện tập'), findsOneWidget);
     expect(find.text(detail.kaiwa.first.textJp), findsOneWidget);
 
-    await tester.tap(
-      find.text('Luyện Kaiwa & Nhập vai (${detail.kaiwa.length} câu)'),
+    // Nghe đọc plays all lines sequentially via TTS.
+    await tester.tap(find.text('Nghe đọc'));
+    await tester.pumpAndSettle();
+    expect(
+      spoken,
+      detail.kaiwa.map((l) => (l.textJp, l.speakerGender)).toList(),
     );
+
+    // Luyện tập opens KaiwaSheet in Roleplay mode.
+    await tester.tap(find.text('Luyện tập'));
     await tester.pumpAndSettle();
 
     expect(find.byType(KaiwaSheet), findsOneWidget);
     expect(find.text('Luyện hội thoại Kaiwa'), findsOneWidget);
+    expect(find.text('Chọn nhân vật bạn muốn đóng vai:'), findsOneWidget);
   });
 
   testWidgets('KAIWA-02 & AC-02: KaiwaSheet Study Mode plays single, all, and stops',
