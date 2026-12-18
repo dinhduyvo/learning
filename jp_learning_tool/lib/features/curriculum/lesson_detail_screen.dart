@@ -4,9 +4,11 @@ import '../../core/audio/japanese_tts_service.dart';
 import '../../core/db/app_database.dart';
 import '../../core/settings/display_settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/furigana_text.dart';
 import '../../core/widgets/japanese_audio_button.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/study_repository.dart';
+import 'widgets/grammar_detail_sheet.dart';
 import 'widgets/kaiwa_sheet.dart';
 import 'widgets/kanji_flashcard_sheet.dart';
 import 'widgets/kanji_writing_sheet.dart';
@@ -35,6 +37,7 @@ class LessonDetailScreen extends StatefulWidget {
 class _LessonDetailScreenState extends State<LessonDetailScreen> {
   LessonDetailData? _detail;
   LessonSectionStatus? _sectionStatus;
+  Map<String, String> _vocabReadings = const {};
   late String _status;
   bool _loading = true;
   bool _isPlayingKaiwa = false;
@@ -62,10 +65,13 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       userId: widget.userId,
       lessonId: widget.lessonId,
     );
+    final vocabReadings =
+        await widget.curriculumRepository.getVocabReadingMap();
     if (!mounted) return;
     setState(() {
       _detail = detail;
       _sectionStatus = sectionStatus;
+      _vocabReadings = vocabReadings;
       _loading = false;
     });
     if (detail != null && _status == 'not_started') {
@@ -151,6 +157,31 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     });
   }
 
+  void _openGrammarDetail(
+    LessonDetailData detail,
+    GrammarPoint point,
+    bool isUnderstood,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => GrammarDetailSheet(
+        lessonTitle: detail.lesson.title,
+        point: point,
+        lessonVocab: detail.vocab,
+        lessonKaiwa: detail.kaiwa,
+        readings: _vocabReadings,
+        isUnderstood: isUnderstood,
+        onSetUnderstood: (isDone) =>
+            _toggleItemMastery('grammar', point.id, isDone),
+      ),
+    );
+  }
+
   void _openFlashcards(LessonDetailData detail) {
     showModalBottomSheet<void>(
       context: context,
@@ -164,6 +195,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         lessonTitle: detail.lesson.title,
         vocab: detail.vocab,
         studyRepository: widget.studyRepository,
+        readings: _vocabReadings,
         masteredIds: _sectionStatus?.masteredVocabIds ?? const {},
         onToggleMastered: (id, isDone) =>
             _toggleItemMastery('vocab', id, isDone),
@@ -230,6 +262,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         lessonTitle: detail.lesson.title,
         lines: detail.kaiwa,
         initialMode: initialMode,
+        readings: _vocabReadings,
         isKaiwaDone: _sectionStatus?.kaiwaDone ?? false,
         onToggleKaiwaDone: _toggleKaiwaDone,
       ),
@@ -384,6 +417,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _VocabCard(
                         item: v,
+                        readings: _vocabReadings,
                         isDone: isDone,
                         onToggleDone: () =>
                             _toggleItemMastery('vocab', v.id, !isDone),
@@ -410,7 +444,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             padding: const EdgeInsets.only(bottom: 12),
                             child: _GrammarCard(
                               point: point,
+                              readings: _vocabReadings,
                               isDone: isDone,
+                              onTap: () =>
+                                  _openGrammarDetail(detail, point, isDone),
                               onToggleDone: () => _toggleItemMastery(
                                   'grammar', point.id, !isDone),
                             ),
@@ -565,6 +602,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             ),
                             child: _KaiwaChatBubble(
                               line: currentLine,
+                              readings: _vocabReadings,
                               isRight: isRight,
                               showSpeakerHeader: showHeader,
                               isActive: _activeKaiwaIndex == index - 1,
@@ -931,11 +969,13 @@ class _FlashcardLaunchCard extends StatelessWidget {
 
 class _VocabCard extends StatelessWidget {
   final VocabItem item;
+  final Map<String, String> readings;
   final bool isDone;
   final VoidCallback onToggleDone;
 
   const _VocabCard({
     required this.item,
+    this.readings = const {},
     required this.isDone,
     required this.onToggleDone,
   });
@@ -1060,8 +1100,10 @@ class _VocabCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(
-                            item.exampleJp,
+                          child: FuriganaText(
+                            text: item.exampleJp,
+                            readings: readings,
+                            showFurigana: settings.showReading,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -1095,12 +1137,16 @@ class _VocabCard extends StatelessWidget {
 
 class _GrammarCard extends StatelessWidget {
   final GrammarPoint point;
+  final Map<String, String> readings;
   final bool isDone;
+  final VoidCallback onTap;
   final VoidCallback onToggleDone;
 
   const _GrammarCard({
     required this.point,
+    this.readings = const {},
     required this.isDone,
+    required this.onTap,
     required this.onToggleDone,
   });
 
@@ -1109,11 +1155,30 @@ class _GrammarCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final settings = DisplaySettingsScope.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+    final cardColor = isDone
+        ? Color.alphaBlend(
+            doneColor.withValues(alpha: isDark ? 0.16 : 0.10),
+            colors.surface,
+          )
+        : null;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
+      color: cardColor,
+      clipBehavior: Clip.antiAlias,
+      shape: isDone
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: doneColor.withValues(alpha: 0.55)),
+            )
+          : null,
+      child: InkWell(
+        onTap: onTap,
+        onDoubleTap: onToggleDone,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
@@ -1157,8 +1222,10 @@ class _GrammarCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(
-                            point.exampleJp,
+                          child: FuriganaText(
+                            text: point.exampleJp,
+                            readings: readings,
+                            showFurigana: settings.showReading,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -1183,16 +1250,8 @@ class _GrammarCard extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: _MasteryToggleChip(
-                label: 'Đã hiểu',
-                isDone: isDone,
-                onTap: onToggleDone,
-              ),
-            ),
           ],
+        ),
         ),
       ),
     );
@@ -1350,12 +1409,14 @@ class _EmptyTabState extends StatelessWidget {
 
 class _KaiwaChatBubble extends StatelessWidget {
   final KaiwaLine line;
+  final Map<String, String> readings;
   final bool isRight;
   final bool showSpeakerHeader;
   final bool isActive;
 
   const _KaiwaChatBubble({
     required this.line,
+    this.readings = const {},
     required this.isRight,
     required this.showSpeakerHeader,
     this.isActive = false,
@@ -1434,8 +1495,11 @@ class _KaiwaChatBubble extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(
-                      line.textJp,
+                    child: FuriganaText(
+                      text: line.textJp,
+                      readings: readings,
+                      fullReading: line.reading,
+                      showFurigana: settings.showReading,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
@@ -1456,16 +1520,6 @@ class _KaiwaChatBubble extends StatelessWidget {
                   ),
                 ],
               ),
-              if (settings.showReading && line.reading.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  line.reading,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.primary,
-                    fontSize: 12.5,
-                  ),
-                ),
-              ],
               if (settings.showMeaningVi) ...[
                 const SizedBox(height: 5),
                 Text(

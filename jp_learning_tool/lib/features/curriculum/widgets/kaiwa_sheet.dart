@@ -4,6 +4,7 @@ import '../../../core/audio/japanese_tts_service.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/furigana_text.dart';
 
 enum KaiwaMode { study, roleplay }
 
@@ -18,6 +19,7 @@ class KaiwaSheet extends StatefulWidget {
   final String lessonTitle;
   final List<KaiwaLine> lines;
   final KaiwaMode initialMode;
+  final Map<String, String> readings;
   final bool isKaiwaDone;
   final ValueChanged<bool>? onToggleKaiwaDone;
 
@@ -26,6 +28,7 @@ class KaiwaSheet extends StatefulWidget {
     required this.lessonTitle,
     required this.lines,
     this.initialMode = KaiwaMode.study,
+    this.readings = const {},
     this.isKaiwaDone = false,
     this.onToggleKaiwaDone,
   });
@@ -399,6 +402,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
               final isActive = _activeStudyIndex == index;
               return _KaiwaLineTile(
                 line: line,
+                readings: widget.readings,
                 isActive: isActive,
                 onTap: () => _playSingleLine(index),
                 trailing: IconButton(
@@ -580,6 +584,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
 
               return _KaiwaLineTile(
                 line: line,
+                readings: widget.readings,
                 isActive: isCurrent,
                 hideContent: hideText,
                 badgeSuffix: isUserLine ? ' (Bạn)' : '',
@@ -672,6 +677,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
 
 class _KaiwaLineTile extends StatelessWidget {
   final KaiwaLine line;
+  final Map<String, String> readings;
   final bool isActive;
   final bool hideContent;
   final String badgeSuffix;
@@ -680,6 +686,7 @@ class _KaiwaLineTile extends StatelessWidget {
 
   const _KaiwaLineTile({
     required this.line,
+    this.readings = const {},
     required this.isActive,
     this.hideContent = false,
     this.badgeSuffix = '',
@@ -750,21 +757,15 @@ class _KaiwaLineTile extends StatelessWidget {
                         ),
                       )
                     else ...[
-                      Text(
-                        line.textJp,
+                      FuriganaText(
+                        text: line.textJp,
+                        readings: readings,
+                        fullReading: line.reading,
+                        showFurigana: settings.showReading,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      if (settings.showReading && line.reading.isNotEmpty) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          line.reading,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.primary,
-                          ),
-                        ),
-                      ],
                       if (settings.showMeaningVi) ...[
                         const SizedBox(height: 4),
                         Text(

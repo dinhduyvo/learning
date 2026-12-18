@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/furigana_text.dart';
 import '../../../core/widgets/japanese_audio_button.dart';
 import '../../../repositories/study_repository.dart';
 
@@ -13,6 +14,7 @@ class VocabFlashcardSheet extends StatefulWidget {
   final String lessonTitle;
   final List<VocabItem> vocab;
   final StudyRepository studyRepository;
+  final Map<String, String> readings;
   final Set<String> masteredIds;
   final Future<void> Function(String itemId, bool isDone)? onToggleMastered;
   final Set<String> favoriteIds;
@@ -24,6 +26,7 @@ class VocabFlashcardSheet extends StatefulWidget {
     required this.lessonTitle,
     required this.vocab,
     required this.studyRepository,
+    this.readings = const {},
     this.masteredIds = const {},
     this.onToggleMastered,
     this.favoriteIds = const {},
@@ -281,7 +284,10 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                           ? Transform(
                               alignment: Alignment.center,
                               transform: Matrix4.identity()..rotateY(math.pi),
-                              child: _FlashcardBack(item: item),
+                              child: _FlashcardBack(
+                                item: item,
+                                readings: widget.readings,
+                              ),
                             )
                           : _FlashcardFront(item: item),
                     );
@@ -457,8 +463,9 @@ class _FlashcardFront extends StatelessWidget {
 
 class _FlashcardBack extends StatelessWidget {
   final VocabItem item;
+  final Map<String, String> readings;
 
-  const _FlashcardBack({required this.item});
+  const _FlashcardBack({required this.item, this.readings = const {}});
 
   @override
   Widget build(BuildContext context) {
@@ -521,12 +528,15 @@ class _FlashcardBack extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Expanded(
-                          child: Text(
-                            item.exampleJp,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
+                          child: Center(
+                            child: FuriganaText(
+                              text: item.exampleJp,
+                              readings: readings,
+                              showFurigana: settings.showReading,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                            textAlign: TextAlign.center,
                           ),
                         ),
                         const SizedBox(width: 4),

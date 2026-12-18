@@ -13,6 +13,7 @@ import 'package:jp_learning_tool/core/db/seed_loader.dart';
 import 'package:jp_learning_tool/core/session/session_service.dart';
 import 'package:jp_learning_tool/core/settings/display_settings.dart';
 import 'package:jp_learning_tool/core/theme/app_theme.dart';
+import 'package:jp_learning_tool/core/widgets/furigana_text.dart';
 import 'package:jp_learning_tool/features/curriculum/lesson_detail_screen.dart';
 import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
@@ -438,10 +439,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Từ vựng 1/1'), findsOneWidget);
 
-    // Tab 2: Grammar -> tap "Đã hiểu"
+    // Tab 2: Grammar -> single tap opens full-height drawer with Học thêm / Đã hiểu; double tap toggles directly
     await tester.tap(find.text('Ngữ pháp (1)'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('〜は〜です'));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Chi tiết ngữ pháp'), findsOneWidget);
+    expect(find.text('Học thêm'), findsOneWidget);
+    expect(find.text('Đã hiểu'), findsOneWidget);
     await tester.tap(find.text('Đã hiểu'));
+    await tester.pumpAndSettle();
+    expect(
+      (await studyRepo.getLessonSectionStatus(
+        userId: user.id,
+        lessonId: 'test_lesson',
+      ))
+          .isGrammarDone,
+      true,
+    );
+
+    // Double-tap grammar card to unmark, then double-tap again to mark understood
+    await tester.tap(find.text('〜は〜です'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('〜は〜です'));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(
+      (await studyRepo.getLessonSectionStatus(
+        userId: user.id,
+        lessonId: 'test_lesson',
+      ))
+          .isGrammarDone,
+      false,
+    );
+
+    await tester.tap(find.text('〜は〜です'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('〜は〜です'));
+    await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
 
     // Tab 3: Kanji -> double tap kanji card to mark mastered
@@ -593,5 +629,61 @@ void main() {
         ['fc_k1']);
     expect(status.allSectionsDone, true);
     expect(status.lessonStatus, 'completed');
+  });
+
+  testWidgets('FuriganaText renders readings only above Kanji words when enabled',
+      (tester) async {
+    const readings = {
+      '私': 'わたし',
+      '学生': 'がくせい',
+      '学': 'がく',
+    };
+    final segments = FuriganaText.segment('私は学生です。', readings);
+    expect(segments, [
+      (surface: '私', reading: 'わたし'),
+      (surface: 'は', reading: null),
+      (surface: '学生', reading: 'がくせい'),
+      (surface: 'です。', reading: null),
+    ]);
+
+    final aligned = FuriganaText.segmentWithFullReading(
+      '田中さんは学生ですか。',
+      'たなかさんはがくせいですか。',
+      readings,
+    );
+    expect(aligned, [
+      (surface: '田中', reading: 'たなか'),
+      (surface: 'さんは', reading: null),
+      (surface: '学生', reading: 'がくせい'),
+      (surface: 'ですか。', reading: null),
+    ]);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: FuriganaText(
+            text: '私は学生です。',
+            readings: readings,
+            showFurigana: true,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('わたし'), findsOneWidget);
+    expect(find.text('がくせい'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: FuriganaText(
+            text: '私は学生です。',
+            readings: readings,
+            showFurigana: false,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('わたし'), findsNothing);
+    expect(find.text('がくせい'), findsNothing);
   });
 }

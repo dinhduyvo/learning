@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../core/db/app_database.dart';
+import '../core/widgets/furigana_text.dart';
 
 class LessonDetailData {
   final Lesson lesson;
@@ -21,8 +22,23 @@ class LessonDetailData {
 /// Read-only access to bundled N5/N4 lessons, vocab, grammar, and kanji.
 class CurriculumRepository {
   final AppDatabase _db;
+  Map<String, String>? _cachedVocabReadingMap;
 
   CurriculumRepository(this._db);
+
+  /// Returns a cached map of Kanji vocabulary words to their kana readings.
+  Future<Map<String, String>> getVocabReadingMap() async {
+    if (_cachedVocabReadingMap != null) return _cachedVocabReadingMap!;
+    final items = await _db.select(_db.vocabItems).get();
+    final map = <String, String>{};
+    for (final v in items) {
+      if (v.reading.isNotEmpty && FuriganaText.containsKanji(v.word)) {
+        map.putIfAbsent(v.word, () => v.reading);
+      }
+    }
+    _cachedVocabReadingMap = Map.unmodifiable(map);
+    return _cachedVocabReadingMap!;
+  }
 
   Future<List<Lesson>> getLessonsByLevel(String level) {
     return (_db.select(_db.lessons)
