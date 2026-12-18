@@ -31,6 +31,12 @@ class CurriculumRepository {
         .get();
   }
 
+  Future<List<Lesson>> getAllLessons() {
+    return (_db.select(_db.lessons)
+          ..orderBy([(l) => OrderingTerm.asc(l.lessonNumber)]))
+        .get();
+  }
+
   Future<LessonDetailData?> getLessonDetail(String lessonId) async {
     final lesson = await (_db.select(_db.lessons)
           ..where((l) => l.id.equals(lessonId)))

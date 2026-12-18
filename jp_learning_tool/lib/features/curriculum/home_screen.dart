@@ -39,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _selectedLevel = 'N5';
   String _statusFilter = 'all'; // all | not_started | in_progress | completed
   String _searchQuery = '';
+  List<Lesson> _allLessons = const [];
   List<Lesson> _lessons = const [];
   Map<String, LessonProgressData> _progress = const {};
   int _dueSrsCount = 0;
@@ -60,8 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadData() async {
     setState(() => _loading = true);
-    final lessons =
-        await widget.curriculumRepository.getLessonsByLevel(_selectedLevel);
+    final allLessons = await widget.curriculumRepository.getAllLessons();
     final progress =
         await widget.studyRepository.getProgressMap(widget.user.id);
     final dueCount =
@@ -71,12 +71,83 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (!mounted) return;
     setState(() {
-      _lessons = lessons;
+      _allLessons = allLessons;
+      _lessons = allLessons.where((l) => l.level == _selectedLevel).toList();
       _progress = progress;
       _dueSrsCount = dueCount;
       _dueKanji = dueKanji;
       _loading = false;
     });
+  }
+
+  Future<void> _openLesson(Lesson lesson) async {
+    final status = _progress[lesson.id]?.status ?? 'not_started';
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LessonDetailScreen(
+          userId: widget.user.id,
+          lessonId: lesson.id,
+          initialStatus: status,
+          curriculumRepository: widget.curriculumRepository,
+          studyRepository: widget.studyRepository,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    await _loadData();
+  }
+
+  Future<void> _openCourseSwitcher() async {
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _CourseSwitcherSheet(
+        allLessons: _allLessons,
+        progress: _progress,
+        selectedLevel: _selectedLevel,
+        targetLevel: widget.user.targetLevel,
+      ),
+    );
+    if (!mounted || selected == null || selected == _selectedLevel) return;
+    setState(() {
+      _selectedLevel = selected;
+      _statusFilter = 'all';
+      _lessons = _allLessons.where((l) => l.level == selected).toList();
+    });
+  }
+
+  Future<void> _openProfileSettings() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _ProfileSettingsSheet(
+        user: widget.user,
+        themeMode: widget.themeMode,
+        onToggleTheme: widget.onToggleTheme,
+        onLogout: _logout,
+      ),
+    );
+  }
+
+  Lesson? get _nextActionLesson {
+    for (final lesson in _lessons) {
+      if (_progress[lesson.id]?.status == 'in_progress') {
+        return lesson;
+      }
+    }
+    for (final lesson in _lessons) {
+      if ((_progress[lesson.id]?.status ?? 'not_started') == 'not_started') {
+        return lesson;
+      }
+    }
+    return null;
   }
 
   Future<void> _openDueKanjiReview() async {
@@ -133,6 +204,9 @@ class _HomeScreenState extends State<HomeScreen> {
         .length;
     final completionRatio = totalCount == 0 ? 0.0 : completedCount / totalCount;
     final filtered = _filteredLessons;
+    final nextLesson = _nextActionLesson;
+    final nextLessonIsResume =
+        nextLesson != null && _progress[nextLesson.id]?.status == 'in_progress';
 
     final initials = widget.user.displayName.trim().isNotEmpty
         ? widget.user.displayName.trim().substring(0, 1).toUpperCase()
@@ -140,54 +214,61 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 16,
-        title: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: colors.primary.withValues(alpha: 0.14),
-              foregroundColor: colors.primary,
-              child: Text(
-                initials,
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'こんにちは, ${widget.user.displayName}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+        titleSpacing: 12,
+        title: InkWell(
+          onTap: _openProfileSettings,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 19,
+                  backgroundColor: colors.primary.withValues(alpha: 0.14),
+                  foregroundColor: colors.primary,
+                  child: Text(
+                    initials,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  Text(
-                    'Mục tiêu: JLPT ${widget.user.targetLevel}',
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'こんにちは, ${widget.user.displayName}',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Row(
+                        children: [
+                          Text(
+                            'Mục tiêu: JLPT ${widget.user.targetLevel}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.tune_rounded,
+                            size: 12,
+                            color: theme.textTheme.bodySmall?.color,
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
         actions: [
           const DisplayToggleButtons(),
-          IconButton(
-            tooltip: isDark ? 'Chế độ sáng' : 'Chế độ tối',
-            icon: Icon(
-              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-            ),
-            onPressed: widget.onToggleTheme,
-          ),
-          IconButton(
-            tooltip: 'Đăng xuất',
-            icon: const Icon(Icons.logout_rounded),
-            onPressed: _logout,
-          ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 8),
         ],
       ),
       body: Center(
@@ -198,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
               children: [
-                // Hero Progress Dashboard
+                // Hero Progress Dashboard + Course Switcher Pill + Continue CTA
                 _ProgressHeroCard(
                   level: _selectedLevel,
                   completedCount: completedCount,
@@ -206,36 +287,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   totalCount: totalCount,
                   dueSrsCount: _dueSrsCount,
                   completionRatio: completionRatio,
+                  onTapCourseSwitcher: _openCourseSwitcher,
+                  nextLesson: nextLesson,
+                  nextLessonIsResume: nextLessonIsResume,
+                  onTapNextLesson:
+                      nextLesson != null ? () => _openLesson(nextLesson) : null,
                 ),
                 const SizedBox(height: 12),
 
-                // Due Kanji Writing Review CTA
+                // Due Kanji Writing Review CTA / Compact Status
                 _DueKanjiReviewCard(
                   dueCount: _dueKanji.length,
                   onTap: _dueKanji.isNotEmpty ? _openDueKanjiReview : null,
-                ),
-                const SizedBox(height: 16),
-
-                // Level Switcher
-                SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(
-                      value: 'N5',
-                      label: Text('JLPT N5 (Bài 1–25)'),
-                      icon: Icon(Icons.looks_one_outlined, size: 18),
-                    ),
-                    ButtonSegment(
-                      value: 'N4',
-                      label: Text('JLPT N4 (Bài 26–50)'),
-                      icon: Icon(Icons.looks_two_outlined, size: 18),
-                    ),
-                  ],
-                  selected: {_selectedLevel},
-                  onSelectionChanged: (value) {
-                    setState(() => _selectedLevel = value.first);
-                    _loadData();
-                  },
                 ),
                 const SizedBox(height: 14),
 
@@ -362,21 +425,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: _LessonCard(
                         lesson: lesson,
                         status: status,
-                        onTap: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => LessonDetailScreen(
-                                userId: widget.user.id,
-                                lessonId: lesson.id,
-                                initialStatus: status,
-                                curriculumRepository:
-                                    widget.curriculumRepository,
-                                studyRepository: widget.studyRepository,
-                              ),
-                            ),
-                          );
-                          _loadData();
-                        },
+                        onTap: () => _openLesson(lesson),
                       ),
                     );
                   }),
@@ -389,6 +438,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+String _stripLessonPrefix(Lesson lesson) {
+  final pattern = RegExp('^Bài\\s*${lesson.lessonNumber}\\s*[:\\-]\\s*',
+      caseSensitive: false);
+  final stripped = lesson.title.replaceFirst(pattern, '').trim();
+  return stripped.isEmpty ? lesson.title : stripped;
+}
+
 class _ProgressHeroCard extends StatelessWidget {
   final String level;
   final int completedCount;
@@ -396,6 +452,10 @@ class _ProgressHeroCard extends StatelessWidget {
   final int totalCount;
   final int dueSrsCount;
   final double completionRatio;
+  final VoidCallback onTapCourseSwitcher;
+  final Lesson? nextLesson;
+  final bool nextLessonIsResume;
+  final VoidCallback? onTapNextLesson;
 
   const _ProgressHeroCard({
     required this.level,
@@ -404,6 +464,10 @@ class _ProgressHeroCard extends StatelessWidget {
     required this.totalCount,
     required this.dueSrsCount,
     required this.completionRatio,
+    required this.onTapCourseSwitcher,
+    required this.nextLesson,
+    required this.nextLessonIsResume,
+    required this.onTapNextLesson,
   });
 
   @override
@@ -437,20 +501,42 @@ class _ProgressHeroCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(8),
+              Material(
+                color: Colors.white.withValues(alpha: 0.20),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.28),
+                  ),
                 ),
-                child: Text(
-                  'LỘ TRÌNH $level',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTapCourseSwitcher,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'JLPT $level',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -550,6 +636,63 @@ class _ProgressHeroCard extends StatelessWidget {
               ),
             ],
           ),
+          if (nextLesson != null && onTapNextLesson != null) ...[
+            const SizedBox(height: 16),
+            Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTapNextLesson,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          nextLesson!.lessonNumber.toString().padLeft(2, '0'),
+                          style: TextStyle(
+                            color: colors.primary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${nextLessonIsResume ? 'Tiếp tục' : 'Bắt đầu'}: ${_stripLessonPrefix(nextLesson!)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: colors.primary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: colors.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -573,8 +716,47 @@ class _DueKanjiReviewCard extends StatelessWidget {
     final hasDue = dueCount > 0;
     final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
 
+    if (!hasDue) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: doneColor.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: doneColor.withValues(alpha: 0.22)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.check_circle_rounded, color: doneColor, size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Đã ôn hết Kanji đến hạn',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              'SRS cập nhật',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: doneColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Card(
       clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: colors.secondary.withValues(alpha: 0.35),
+          width: 1.2,
+        ),
+      ),
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -584,13 +766,12 @@ class _DueKanjiReviewCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: (hasDue ? colors.secondary : doneColor)
-                      .withValues(alpha: 0.14),
+                  color: colors.secondary.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  hasDue ? Icons.draw_rounded : Icons.check_circle_outline,
-                  color: hasDue ? colors.secondary : doneColor,
+                  Icons.draw_rounded,
+                  color: colors.secondary,
                   size: 20,
                 ),
               ),
@@ -600,26 +781,36 @@ class _DueKanjiReviewCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      hasDue
-                          ? 'Ôn viết Kanji ($dueCount chữ đến hạn)'
-                          : 'Ôn viết Kanji',
+                      'Ôn viết Kanji ($dueCount chữ đến hạn)',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
-                      hasDue
-                          ? 'Tập viết Kanji đến hạn theo lịch SRS'
-                          : 'Đã ôn hết Kanji đến hạn',
+                      'Tập viết Kanji đến hạn theo lịch SRS',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
-              if (hasDue)
-                Icon(Icons.play_arrow_rounded, color: colors.secondary)
-              else
-                Icon(Icons.done_rounded, color: doneColor),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.secondary,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Text(
+                  'Ôn ngay',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -757,19 +948,29 @@ class _LessonCard extends StatelessWidget {
         ? colors.primary.withValues(alpha: 0.10)
         : statusColor.withValues(alpha: 0.14);
     final badgeFg = status == 'not_started' ? colors.primary : statusColor;
+    final displayTitle = _stripLessonPrefix(lesson);
 
     return Card(
       clipBehavior: Clip.antiAlias,
+      shape: status == 'in_progress'
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: BorderSide(
+                color: statusColor.withValues(alpha: 0.45),
+                width: 1.2,
+              ),
+            )
+          : null,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           child: Row(
             children: [
               // Stylized Lesson Number Badge
               Container(
-                width: 48,
-                height: 48,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
                   color: badgeBg,
                   borderRadius: BorderRadius.circular(14),
@@ -779,7 +980,7 @@ class _LessonCard extends StatelessWidget {
                   lesson.lessonNumber.toString().padLeft(2, '0'),
                   style: TextStyle(
                     color: badgeFg,
-                    fontSize: 17,
+                    fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -792,19 +993,19 @@ class _LessonCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      lesson.title,
+                      displayTitle,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
                       lesson.description,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 7),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -840,6 +1041,335 @@ class _LessonCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CourseSwitcherSheet extends StatelessWidget {
+  final List<Lesson> allLessons;
+  final Map<String, LessonProgressData> progress;
+  final String selectedLevel;
+  final String targetLevel;
+
+  const _CourseSwitcherSheet({
+    required this.allLessons,
+    required this.progress,
+    required this.selectedLevel,
+    required this.targetLevel,
+  });
+
+  static const _jlptOrder = {'N5': 1, 'N4': 2, 'N3': 3, 'N2': 4, 'N1': 5};
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final grouped = <String, List<Lesson>>{};
+    for (final lesson in allLessons) {
+      grouped.putIfAbsent(lesson.level, () => []).add(lesson);
+    }
+
+    final levels = grouped.keys.toList()
+      ..sort((a, b) {
+        final oa = _jlptOrder[a] ?? 99;
+        final ob = _jlptOrder[b] ?? 99;
+        if (oa != ob) return oa.compareTo(ob);
+        return a.compareTo(b);
+      });
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.outline,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Chọn khóa học',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Chuyển lộ trình học tập bất cứ lúc nào',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 16),
+            Flexible(
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: levels.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final level = levels[index];
+                  final lessons = grouped[level]!;
+                  final minNum = lessons.first.lessonNumber;
+                  final maxNum = lessons.last.lessonNumber;
+                  final completed = lessons
+                      .where((l) => progress[l.id]?.status == 'completed')
+                      .length;
+                  final total = lessons.length;
+                  final ratio = total == 0 ? 0.0 : completed / total;
+                  final percent = (ratio * 100).round();
+                  final isSelected = level == selectedLevel;
+                  final isTarget = level == targetLevel;
+
+                  return Material(
+                    color: isSelected
+                        ? colors.primary.withValues(alpha: 0.08)
+                        : colors.surfaceContainerLow,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: isSelected ? colors.primary : colors.outline,
+                        width: isSelected ? 1.5 : 1,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => Navigator.of(context).pop(level),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? colors.primary
+                                    : colors.primary.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                level,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : colors.primary,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(
+                                        'JLPT $level',
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      if (isTarget) ...[
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 7,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: colors.secondary
+                                                .withValues(alpha: 0.14),
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                          ),
+                                          child: Text(
+                                            'Mục tiêu',
+                                            style: TextStyle(
+                                              color: colors.secondary,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Bài $minNum–$maxNum • $completed/$total bài ($percent%)',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(999),
+                                    child: LinearProgressIndicator(
+                                      value: ratio,
+                                      minHeight: 5,
+                                      backgroundColor:
+                                          colors.outline.withValues(alpha: 0.5),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            if (isSelected)
+                              Icon(
+                                Icons.check_circle_rounded,
+                                color: colors.primary,
+                              )
+                            else
+                              Icon(
+                                Icons.chevron_right_rounded,
+                                color: theme.textTheme.bodySmall?.color,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileSettingsSheet extends StatelessWidget {
+  final User user;
+  final ThemeMode themeMode;
+  final VoidCallback onToggleTheme;
+  final Future<void> Function() onLogout;
+
+  const _ProfileSettingsSheet({
+    required this.user,
+    required this.themeMode,
+    required this.onToggleTheme,
+    required this.onLogout,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final settings = DisplaySettingsScope.of(context);
+    final initials = user.displayName.trim().isNotEmpty
+        ? user.displayName.trim().substring(0, 1).toUpperCase()
+        : 'U';
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: colors.outline,
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 24,
+                  backgroundColor: colors.primary.withValues(alpha: 0.14),
+                  foregroundColor: colors.primary,
+                  child: Text(
+                    initials,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        user.displayName,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        'Mục tiêu: JLPT ${user.targetLevel}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const Divider(height: 1),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: Icon(
+                isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+              ),
+              title: const Text('Chế độ tối'),
+              value: isDark,
+              onChanged: (_) => onToggleTheme(),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: Icon(
+                settings.showReading
+                    ? Icons.subtitles_outlined
+                    : Icons.subtitles_off_outlined,
+              ),
+              title: const Text('Hiển thị phiên âm (Furigana)'),
+              value: settings.showReading,
+              onChanged: (_) => settings.toggleReading(),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.translate_rounded),
+              title: const Text('Hiển thị nghĩa tiếng Việt'),
+              value: settings.showMeaningVi,
+              onChanged: (_) => settings.toggleMeaningVi(),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: colors.error,
+                  side: BorderSide(color: colors.error.withValues(alpha: 0.4)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                onPressed: () async {
+                  Navigator.of(context).pop();
+                  await onLogout();
+                },
+                icon: const Icon(Icons.logout_rounded, size: 18),
+                label: const Text('Đăng xuất'),
+              ),
+            ),
+          ],
         ),
       ),
     );
