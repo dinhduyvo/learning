@@ -116,3 +116,18 @@ class AppMetadata extends Table {
   @override
   Set<Column> get primaryKey => {key};
 }
+
+/// Kaiwa dialogue lines belonging to a lesson.
+class KaiwaLines extends Table {
+  TextColumn get id => text()();
+  TextColumn get lessonId => text().references(Lessons, #id)();
+  IntColumn get lineOrder => integer()();
+  TextColumn get speakerName => text()();
+  TextColumn get speakerGender => text()(); // 'male' | 'female'
+  TextColumn get textJp => text()();
+  TextColumn get reading => text().withDefault(const Constant(''))();
+  TextColumn get meaningVi => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

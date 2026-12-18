@@ -95,6 +95,22 @@ class SeedLoader {
                 ),
               );
         }
+
+        for (final rawKaiwa in (lesson['kaiwa'] as List<dynamic>? ?? const [])) {
+          final kw = rawKaiwa as Map<String, dynamic>;
+          await _db.into(_db.kaiwaLines).insertOnConflictUpdate(
+                KaiwaLinesCompanion.insert(
+                  id: kw['id'] as String,
+                  lessonId: lessonId,
+                  lineOrder: kw['lineOrder'] as int,
+                  speakerName: kw['speakerName'] as String,
+                  speakerGender: kw['speakerGender'] as String,
+                  textJp: kw['textJp'] as String,
+                  reading: Value((kw['reading'] as String?) ?? ''),
+                  meaningVi: kw['meaningVi'] as String,
+                ),
+              );
+        }
       }
 
       await _db.into(_db.appMetadata).insertOnConflictUpdate(

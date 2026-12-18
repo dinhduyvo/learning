@@ -1,0 +1,739 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/audio/japanese_tts_service.dart';
+import '../../../core/db/app_database.dart';
+import '../../../core/theme/app_theme.dart';
+
+enum KaiwaMode { study, roleplay }
+
+class KaiwaCharacter {
+  final String name;
+  final String gender;
+
+  const KaiwaCharacter({required this.name, required this.gender});
+}
+
+class KaiwaSheet extends StatefulWidget {
+  final String lessonTitle;
+  final List<KaiwaLine> lines;
+
+  const KaiwaSheet({
+    super.key,
+    required this.lessonTitle,
+    required this.lines,
+  });
+
+  @override
+  State<KaiwaSheet> createState() => _KaiwaSheetState();
+}
+
+class _KaiwaSheetState extends State<KaiwaSheet> {
+  KaiwaMode _mode = KaiwaMode.study;
+
+  // Study mode state
+  bool _isPlayingAll = false;
+  int? _activeStudyIndex;
+  int _playbackToken = 0;
+
+  // Roleplay mode state
+  late final List<KaiwaCharacter> _characters;
+  late String _selectedCharacter;
+  bool _roleplayStarted = false;
+  bool _roleplayFinished = false;
+  int _roleplayIndex = 0;
+  bool _isMachineSpeaking = false;
+  bool _showRoleplayHint = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final seen = <String>{};
+    final chars = <KaiwaCharacter>[];
+    for (final line in widget.lines) {
+      if (seen.add(line.speakerName)) {
+        chars.add(
+          KaiwaCharacter(name: line.speakerName, gender: line.speakerGender),
+        );
+      }
+    }
+    _characters = chars;
+    _selectedCharacter = chars.isNotEmpty ? chars.first.name : '';
+  }
+
+  @override
+  void dispose() {
+    _playbackToken++;
+    JapaneseTtsService.instance.stop();
+    super.dispose();
+  }
+
+  Future<void> _stopPlayback() async {
+    _playbackToken++;
+    await JapaneseTtsService.instance.stop();
+    if (!mounted) return;
+    setState(() {
+      _isPlayingAll = false;
+      _activeStudyIndex = null;
+      _isMachineSpeaking = false;
+    });
+  }
+
+  Future<void> _playSingleLine(int index) async {
+    final token = ++_playbackToken;
+    final line = widget.lines[index];
+    setState(() {
+      _isPlayingAll = false;
+      _activeStudyIndex = index;
+    });
+
+    try {
+      await JapaneseTtsService.instance.speakWithGender(
+        line.textJp,
+        gender: line.speakerGender,
+      );
+    } catch (_) {
+      // Ignore TTS errors cleanly.
+    }
+
+    if (!mounted || token != _playbackToken) return;
+    setState(() {
+      if (_activeStudyIndex == index) {
+        _activeStudyIndex = null;
+      }
+    });
+  }
+
+  Future<void> _playAllLines() async {
+    if (widget.lines.isEmpty) return;
+    final token = ++_playbackToken;
+    setState(() {
+      _isPlayingAll = true;
+      _activeStudyIndex = 0;
+    });
+
+    for (var i = 0; i < widget.lines.length; i++) {
+      if (!mounted || token != _playbackToken) return;
+      setState(() => _activeStudyIndex = i);
+
+      final line = widget.lines[i];
+      try {
+        await JapaneseTtsService.instance.speakWithGender(
+          line.textJp,
+          gender: line.speakerGender,
+        );
+      } catch (_) {
+        // Ignore TTS errors and continue sequence.
+      }
+    }
+
+    if (!mounted || token != _playbackToken) return;
+    setState(() {
+      _isPlayingAll = false;
+      _activeStudyIndex = null;
+    });
+  }
+
+  void _switchMode(KaiwaMode nextMode) {
+    if (_mode == nextMode) return;
+    _playbackToken++;
+    JapaneseTtsService.instance.stop();
+    setState(() {
+      _mode = nextMode;
+      _isPlayingAll = false;
+      _activeStudyIndex = null;
+      _isMachineSpeaking = false;
+      if (nextMode == KaiwaMode.study) {
+        _roleplayStarted = false;
+        _roleplayFinished = false;
+        _roleplayIndex = 0;
+      }
+    });
+  }
+
+  void _startRoleplay() {
+    if (widget.lines.isEmpty) return;
+    _playbackToken++;
+    setState(() {
+      _roleplayStarted = true;
+      _roleplayFinished = false;
+      _roleplayIndex = 0;
+      _isMachineSpeaking = false;
+    });
+    _processCurrentRoleplayTurn();
+  }
+
+  void _resetRoleplay() {
+    _playbackToken++;
+    JapaneseTtsService.instance.stop();
+    setState(() {
+      _roleplayStarted = false;
+      _roleplayFinished = false;
+      _roleplayIndex = 0;
+      _isMachineSpeaking = false;
+    });
+  }
+
+  Future<void> _processCurrentRoleplayTurn() async {
+    if (!mounted || !_roleplayStarted || _roleplayFinished) return;
+    if (_roleplayIndex >= widget.lines.length) {
+      setState(() {
+        _roleplayFinished = true;
+        _isMachineSpeaking = false;
+      });
+      return;
+    }
+
+    final currentLine = widget.lines[_roleplayIndex];
+    if (currentLine.speakerName == _selectedCharacter) {
+      // User's turn: pause and wait for manual tap-to-advance.
+      setState(() => _isMachineSpeaking = false);
+      return;
+    }
+
+    // Machine turn: speak with character's gender, then auto-advance.
+    final token = ++_playbackToken;
+    setState(() => _isMachineSpeaking = true);
+
+    try {
+      await JapaneseTtsService.instance.speakWithGender(
+        currentLine.textJp,
+        gender: currentLine.speakerGender,
+      );
+    } catch (_) {
+      // Log/ignore TTS failure and still advance.
+    }
+
+    if (!mounted || token != _playbackToken || !_roleplayStarted) return;
+    _advanceRoleplayTurn();
+  }
+
+  void _advanceRoleplayTurn() {
+    if (!mounted || !_roleplayStarted) return;
+    final nextIndex = _roleplayIndex + 1;
+    if (nextIndex >= widget.lines.length) {
+      setState(() {
+        _roleplayFinished = true;
+        _isMachineSpeaking = false;
+      });
+      return;
+    }
+    setState(() {
+      _roleplayIndex = nextIndex;
+      _isMachineSpeaking = false;
+    });
+    _processCurrentRoleplayTurn();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final maxHeight = MediaQuery.of(context).size.height * 0.88;
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Drag handle
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: colors.outline,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Header
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Luyện hội thoại Kaiwa',
+                          style: theme.textTheme.titleLarge,
+                        ),
+                        Text(
+                          widget.lessonTitle,
+                          style: theme.textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Đóng',
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Mode switcher
+              SegmentedButton<KaiwaMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: KaiwaMode.study,
+                    icon: Icon(Icons.menu_book_rounded, size: 18),
+                    label: Text('Học hội thoại'),
+                  ),
+                  ButtonSegment(
+                    value: KaiwaMode.roleplay,
+                    icon: Icon(Icons.record_voice_over_rounded, size: 18),
+                    label: Text('Nhập vai'),
+                  ),
+                ],
+                selected: {_mode},
+                onSelectionChanged: (selection) => _switchMode(selection.first),
+              ),
+              const SizedBox(height: 14),
+
+              // Body
+              Flexible(
+                child: _mode == KaiwaMode.study
+                    ? _buildStudyBody(context)
+                    : _buildRoleplayBody(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStudyBody(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: _isPlayingAll ? _stopPlayback : _playAllLines,
+                icon: Icon(
+                  _isPlayingAll
+                      ? Icons.stop_rounded
+                      : Icons.play_arrow_rounded,
+                ),
+                label: Text(_isPlayingAll ? 'Dừng phát' : 'Nghe tất cả'),
+              ),
+            ),
+            if (!_isPlayingAll && _activeStudyIndex != null) ...[
+              const SizedBox(width: 10),
+              OutlinedButton.icon(
+                onPressed: _stopPlayback,
+                icon: const Icon(Icons.stop_rounded, size: 18),
+                label: const Text('Dừng'),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: ListView.separated(
+            itemCount: widget.lines.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (_, index) {
+              final line = widget.lines[index];
+              final isActive = _activeStudyIndex == index;
+              return _KaiwaLineTile(
+                line: line,
+                isActive: isActive,
+                onTap: () => _playSingleLine(index),
+                trailing: IconButton(
+                  tooltip: 'Nghe câu này',
+                  icon: Icon(
+                    isActive
+                        ? Icons.graphic_eq_rounded
+                        : Icons.volume_up_rounded,
+                    color: colors.primary,
+                  ),
+                  onPressed: () => _playSingleLine(index),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRoleplayBody(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    if (!_roleplayStarted) {
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Chọn nhân vật bạn muốn đóng vai:',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: _characters.map((char) {
+                final isSelected = char.name == _selectedCharacter;
+                final isMale = char.gender.toLowerCase() == 'male';
+                final accent = isMale
+                    ? (isDark ? AppPalette.indigoSoft : AppPalette.indigo)
+                    : (isDark ? AppPalette.sakuraSoft : AppPalette.sakura);
+
+                return ChoiceChip(
+                  selected: isSelected,
+                  avatar: Icon(
+                    isMale ? Icons.face_rounded : Icons.face_3_rounded,
+                    size: 18,
+                    color: isSelected ? Colors.white : accent,
+                  ),
+                  label: Text('${char.name} (${isMale ? 'Nam' : 'Nữ'})'),
+                  selectedColor: accent,
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: isSelected ? Colors.white : colors.onSurface,
+                  ),
+                  onSelected: (_) =>
+                      setState(() => _selectedCharacter = char.name),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: colors.outline),
+              ),
+              child: Text(
+                'Máy sẽ tự động đọc lời thoại của các nhân vật khác. Khi đến lượt của bạn, hãy tự đọc to câu thoại rồi chạm "Đã đọc / Tiếp tục".',
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: _startRoleplay,
+              icon: const Icon(Icons.play_circle_filled_rounded),
+              label: const Text('Bắt đầu nhập vai'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_roleplayFinished) {
+      final successColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.celebration_rounded,
+                size: 52,
+                color: successColor,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Hoàn thành hội thoại!',
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Bạn đã hoàn tất ${widget.lines.length} lượt hội thoại trong vai $_selectedCharacter.',
+                style: theme.textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _resetRoleplay,
+                    icon: const Icon(Icons.replay_rounded, size: 18),
+                    label: const Text('Đổi vai'),
+                  ),
+                  const SizedBox(width: 12),
+                  FilledButton.icon(
+                    onPressed: _startRoleplay,
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Nhập vai lại'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final currentLine = widget.lines[_roleplayIndex];
+    final isUserTurn = currentLine.speakerName == _selectedCharacter;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Progress + reset row
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Lượt ${_roleplayIndex + 1} / ${widget.lines.length} • Vai: $_selectedCharacter',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+            const Spacer(),
+            TextButton.icon(
+              onPressed: _resetRoleplay,
+              icon: const Icon(Icons.restart_alt_rounded, size: 18),
+              label: const Text('Làm lại'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+
+        // Dialogue history up to current turn
+        Expanded(
+          child: ListView.separated(
+            itemCount: _roleplayIndex + 1,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (_, index) {
+              final line = widget.lines[index];
+              final isCurrent = index == _roleplayIndex;
+              final isUserLine = line.speakerName == _selectedCharacter;
+              final hideText = isCurrent && isUserLine && !_showRoleplayHint;
+
+              return _KaiwaLineTile(
+                line: line,
+                isActive: isCurrent,
+                hideContent: hideText,
+                badgeSuffix: isUserLine ? ' (Bạn)' : '',
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // Bottom turn action area
+        if (isUserTurn)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: colors.primary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: colors.primary.withValues(alpha: 0.35)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.mic_none_rounded,
+                        size: 20, color: colors.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Đến lượt bạn',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () =>
+                          setState(() => _showRoleplayHint = !_showRoleplayHint),
+                      icon: Icon(
+                        _showRoleplayHint
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 18,
+                      ),
+                      label: Text(_showRoleplayHint ? 'Ẩn gợi ý' : 'Hiện gợi ý'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                  onPressed: _advanceRoleplayTurn,
+                  icon: const Icon(Icons.check_rounded),
+                  label: const Text('Đã đọc / Tiếp tục'),
+                ),
+              ],
+            ),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: colors.secondary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: colors.outline),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  _isMachineSpeaking
+                      ? Icons.graphic_eq_rounded
+                      : Icons.volume_up_rounded,
+                  color: colors.secondary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Đang phát lời thoại của ${currentLine.speakerName}...',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _KaiwaLineTile extends StatelessWidget {
+  final KaiwaLine line;
+  final bool isActive;
+  final bool hideContent;
+  final String badgeSuffix;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+
+  const _KaiwaLineTile({
+    required this.line,
+    required this.isActive,
+    this.hideContent = false,
+    this.badgeSuffix = '',
+    this.onTap,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final isMale = line.speakerGender.toLowerCase() == 'male';
+    final speakerColor = isMale
+        ? (isDark ? AppPalette.indigoSoft : AppPalette.indigo)
+        : (isDark ? AppPalette.sakuraSoft : AppPalette.sakura);
+
+    return Material(
+      color: isActive
+          ? colors.primary.withValues(alpha: 0.09)
+          : theme.cardTheme.color ?? colors.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isActive ? colors.primary : colors.outline,
+              width: isActive ? 1.6 : 1,
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: speakerColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${line.speakerName}$badgeSuffix',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: speakerColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    if (hideContent)
+                      Text(
+                        'Hãy tự nói câu thoại của bạn bằng tiếng Nhật...',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontStyle: FontStyle.italic,
+                          color: theme.textTheme.bodySmall?.color,
+                        ),
+                      )
+                    else ...[
+                      Text(
+                        line.textJp,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (line.reading.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          line.reading,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.primary,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 4),
+                      Text(
+                        line.meaningVi,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: 6),
+                trailing!,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

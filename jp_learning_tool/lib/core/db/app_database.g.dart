@@ -2219,6 +2219,527 @@ class KanjiItemsCompanion extends UpdateCompanion<KanjiItem> {
   }
 }
 
+class $KaiwaLinesTable extends KaiwaLines
+    with TableInfo<$KaiwaLinesTable, KaiwaLine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KaiwaLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lessonIdMeta = const VerificationMeta(
+    'lessonId',
+  );
+  @override
+  late final GeneratedColumn<String> lessonId = GeneratedColumn<String>(
+    'lesson_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES lessons (id)',
+    ),
+  );
+  static const VerificationMeta _lineOrderMeta = const VerificationMeta(
+    'lineOrder',
+  );
+  @override
+  late final GeneratedColumn<int> lineOrder = GeneratedColumn<int>(
+    'line_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _speakerNameMeta = const VerificationMeta(
+    'speakerName',
+  );
+  @override
+  late final GeneratedColumn<String> speakerName = GeneratedColumn<String>(
+    'speaker_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _speakerGenderMeta = const VerificationMeta(
+    'speakerGender',
+  );
+  @override
+  late final GeneratedColumn<String> speakerGender = GeneratedColumn<String>(
+    'speaker_gender',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _textJpMeta = const VerificationMeta('textJp');
+  @override
+  late final GeneratedColumn<String> textJp = GeneratedColumn<String>(
+    'text_jp',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _readingMeta = const VerificationMeta(
+    'reading',
+  );
+  @override
+  late final GeneratedColumn<String> reading = GeneratedColumn<String>(
+    'reading',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _meaningViMeta = const VerificationMeta(
+    'meaningVi',
+  );
+  @override
+  late final GeneratedColumn<String> meaningVi = GeneratedColumn<String>(
+    'meaning_vi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    lessonId,
+    lineOrder,
+    speakerName,
+    speakerGender,
+    textJp,
+    reading,
+    meaningVi,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kaiwa_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<KaiwaLine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('lesson_id')) {
+      context.handle(
+        _lessonIdMeta,
+        lessonId.isAcceptableOrUnknown(data['lesson_id']!, _lessonIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lessonIdMeta);
+    }
+    if (data.containsKey('line_order')) {
+      context.handle(
+        _lineOrderMeta,
+        lineOrder.isAcceptableOrUnknown(data['line_order']!, _lineOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lineOrderMeta);
+    }
+    if (data.containsKey('speaker_name')) {
+      context.handle(
+        _speakerNameMeta,
+        speakerName.isAcceptableOrUnknown(
+          data['speaker_name']!,
+          _speakerNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_speakerNameMeta);
+    }
+    if (data.containsKey('speaker_gender')) {
+      context.handle(
+        _speakerGenderMeta,
+        speakerGender.isAcceptableOrUnknown(
+          data['speaker_gender']!,
+          _speakerGenderMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_speakerGenderMeta);
+    }
+    if (data.containsKey('text_jp')) {
+      context.handle(
+        _textJpMeta,
+        textJp.isAcceptableOrUnknown(data['text_jp']!, _textJpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_textJpMeta);
+    }
+    if (data.containsKey('reading')) {
+      context.handle(
+        _readingMeta,
+        reading.isAcceptableOrUnknown(data['reading']!, _readingMeta),
+      );
+    }
+    if (data.containsKey('meaning_vi')) {
+      context.handle(
+        _meaningViMeta,
+        meaningVi.isAcceptableOrUnknown(data['meaning_vi']!, _meaningViMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_meaningViMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  KaiwaLine map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KaiwaLine(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      lessonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lesson_id'],
+      )!,
+      lineOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}line_order'],
+      )!,
+      speakerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}speaker_name'],
+      )!,
+      speakerGender: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}speaker_gender'],
+      )!,
+      textJp: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text_jp'],
+      )!,
+      reading: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reading'],
+      )!,
+      meaningVi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meaning_vi'],
+      )!,
+    );
+  }
+
+  @override
+  $KaiwaLinesTable createAlias(String alias) {
+    return $KaiwaLinesTable(attachedDatabase, alias);
+  }
+}
+
+class KaiwaLine extends DataClass implements Insertable<KaiwaLine> {
+  final String id;
+  final String lessonId;
+  final int lineOrder;
+  final String speakerName;
+  final String speakerGender;
+  final String textJp;
+  final String reading;
+  final String meaningVi;
+  const KaiwaLine({
+    required this.id,
+    required this.lessonId,
+    required this.lineOrder,
+    required this.speakerName,
+    required this.speakerGender,
+    required this.textJp,
+    required this.reading,
+    required this.meaningVi,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['lesson_id'] = Variable<String>(lessonId);
+    map['line_order'] = Variable<int>(lineOrder);
+    map['speaker_name'] = Variable<String>(speakerName);
+    map['speaker_gender'] = Variable<String>(speakerGender);
+    map['text_jp'] = Variable<String>(textJp);
+    map['reading'] = Variable<String>(reading);
+    map['meaning_vi'] = Variable<String>(meaningVi);
+    return map;
+  }
+
+  KaiwaLinesCompanion toCompanion(bool nullToAbsent) {
+    return KaiwaLinesCompanion(
+      id: Value(id),
+      lessonId: Value(lessonId),
+      lineOrder: Value(lineOrder),
+      speakerName: Value(speakerName),
+      speakerGender: Value(speakerGender),
+      textJp: Value(textJp),
+      reading: Value(reading),
+      meaningVi: Value(meaningVi),
+    );
+  }
+
+  factory KaiwaLine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KaiwaLine(
+      id: serializer.fromJson<String>(json['id']),
+      lessonId: serializer.fromJson<String>(json['lessonId']),
+      lineOrder: serializer.fromJson<int>(json['lineOrder']),
+      speakerName: serializer.fromJson<String>(json['speakerName']),
+      speakerGender: serializer.fromJson<String>(json['speakerGender']),
+      textJp: serializer.fromJson<String>(json['textJp']),
+      reading: serializer.fromJson<String>(json['reading']),
+      meaningVi: serializer.fromJson<String>(json['meaningVi']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'lessonId': serializer.toJson<String>(lessonId),
+      'lineOrder': serializer.toJson<int>(lineOrder),
+      'speakerName': serializer.toJson<String>(speakerName),
+      'speakerGender': serializer.toJson<String>(speakerGender),
+      'textJp': serializer.toJson<String>(textJp),
+      'reading': serializer.toJson<String>(reading),
+      'meaningVi': serializer.toJson<String>(meaningVi),
+    };
+  }
+
+  KaiwaLine copyWith({
+    String? id,
+    String? lessonId,
+    int? lineOrder,
+    String? speakerName,
+    String? speakerGender,
+    String? textJp,
+    String? reading,
+    String? meaningVi,
+  }) => KaiwaLine(
+    id: id ?? this.id,
+    lessonId: lessonId ?? this.lessonId,
+    lineOrder: lineOrder ?? this.lineOrder,
+    speakerName: speakerName ?? this.speakerName,
+    speakerGender: speakerGender ?? this.speakerGender,
+    textJp: textJp ?? this.textJp,
+    reading: reading ?? this.reading,
+    meaningVi: meaningVi ?? this.meaningVi,
+  );
+  KaiwaLine copyWithCompanion(KaiwaLinesCompanion data) {
+    return KaiwaLine(
+      id: data.id.present ? data.id.value : this.id,
+      lessonId: data.lessonId.present ? data.lessonId.value : this.lessonId,
+      lineOrder: data.lineOrder.present ? data.lineOrder.value : this.lineOrder,
+      speakerName: data.speakerName.present
+          ? data.speakerName.value
+          : this.speakerName,
+      speakerGender: data.speakerGender.present
+          ? data.speakerGender.value
+          : this.speakerGender,
+      textJp: data.textJp.present ? data.textJp.value : this.textJp,
+      reading: data.reading.present ? data.reading.value : this.reading,
+      meaningVi: data.meaningVi.present ? data.meaningVi.value : this.meaningVi,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KaiwaLine(')
+          ..write('id: $id, ')
+          ..write('lessonId: $lessonId, ')
+          ..write('lineOrder: $lineOrder, ')
+          ..write('speakerName: $speakerName, ')
+          ..write('speakerGender: $speakerGender, ')
+          ..write('textJp: $textJp, ')
+          ..write('reading: $reading, ')
+          ..write('meaningVi: $meaningVi')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    lessonId,
+    lineOrder,
+    speakerName,
+    speakerGender,
+    textJp,
+    reading,
+    meaningVi,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KaiwaLine &&
+          other.id == this.id &&
+          other.lessonId == this.lessonId &&
+          other.lineOrder == this.lineOrder &&
+          other.speakerName == this.speakerName &&
+          other.speakerGender == this.speakerGender &&
+          other.textJp == this.textJp &&
+          other.reading == this.reading &&
+          other.meaningVi == this.meaningVi);
+}
+
+class KaiwaLinesCompanion extends UpdateCompanion<KaiwaLine> {
+  final Value<String> id;
+  final Value<String> lessonId;
+  final Value<int> lineOrder;
+  final Value<String> speakerName;
+  final Value<String> speakerGender;
+  final Value<String> textJp;
+  final Value<String> reading;
+  final Value<String> meaningVi;
+  final Value<int> rowid;
+  const KaiwaLinesCompanion({
+    this.id = const Value.absent(),
+    this.lessonId = const Value.absent(),
+    this.lineOrder = const Value.absent(),
+    this.speakerName = const Value.absent(),
+    this.speakerGender = const Value.absent(),
+    this.textJp = const Value.absent(),
+    this.reading = const Value.absent(),
+    this.meaningVi = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KaiwaLinesCompanion.insert({
+    required String id,
+    required String lessonId,
+    required int lineOrder,
+    required String speakerName,
+    required String speakerGender,
+    required String textJp,
+    this.reading = const Value.absent(),
+    required String meaningVi,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       lessonId = Value(lessonId),
+       lineOrder = Value(lineOrder),
+       speakerName = Value(speakerName),
+       speakerGender = Value(speakerGender),
+       textJp = Value(textJp),
+       meaningVi = Value(meaningVi);
+  static Insertable<KaiwaLine> custom({
+    Expression<String>? id,
+    Expression<String>? lessonId,
+    Expression<int>? lineOrder,
+    Expression<String>? speakerName,
+    Expression<String>? speakerGender,
+    Expression<String>? textJp,
+    Expression<String>? reading,
+    Expression<String>? meaningVi,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (lessonId != null) 'lesson_id': lessonId,
+      if (lineOrder != null) 'line_order': lineOrder,
+      if (speakerName != null) 'speaker_name': speakerName,
+      if (speakerGender != null) 'speaker_gender': speakerGender,
+      if (textJp != null) 'text_jp': textJp,
+      if (reading != null) 'reading': reading,
+      if (meaningVi != null) 'meaning_vi': meaningVi,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KaiwaLinesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? lessonId,
+    Value<int>? lineOrder,
+    Value<String>? speakerName,
+    Value<String>? speakerGender,
+    Value<String>? textJp,
+    Value<String>? reading,
+    Value<String>? meaningVi,
+    Value<int>? rowid,
+  }) {
+    return KaiwaLinesCompanion(
+      id: id ?? this.id,
+      lessonId: lessonId ?? this.lessonId,
+      lineOrder: lineOrder ?? this.lineOrder,
+      speakerName: speakerName ?? this.speakerName,
+      speakerGender: speakerGender ?? this.speakerGender,
+      textJp: textJp ?? this.textJp,
+      reading: reading ?? this.reading,
+      meaningVi: meaningVi ?? this.meaningVi,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (lessonId.present) {
+      map['lesson_id'] = Variable<String>(lessonId.value);
+    }
+    if (lineOrder.present) {
+      map['line_order'] = Variable<int>(lineOrder.value);
+    }
+    if (speakerName.present) {
+      map['speaker_name'] = Variable<String>(speakerName.value);
+    }
+    if (speakerGender.present) {
+      map['speaker_gender'] = Variable<String>(speakerGender.value);
+    }
+    if (textJp.present) {
+      map['text_jp'] = Variable<String>(textJp.value);
+    }
+    if (reading.present) {
+      map['reading'] = Variable<String>(reading.value);
+    }
+    if (meaningVi.present) {
+      map['meaning_vi'] = Variable<String>(meaningVi.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KaiwaLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('lessonId: $lessonId, ')
+          ..write('lineOrder: $lineOrder, ')
+          ..write('speakerName: $speakerName, ')
+          ..write('speakerGender: $speakerGender, ')
+          ..write('textJp: $textJp, ')
+          ..write('reading: $reading, ')
+          ..write('meaningVi: $meaningVi, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LessonProgressTable extends LessonProgress
     with TableInfo<$LessonProgressTable, LessonProgressData> {
   @override
@@ -3420,6 +3941,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $VocabItemsTable vocabItems = $VocabItemsTable(this);
   late final $GrammarPointsTable grammarPoints = $GrammarPointsTable(this);
   late final $KanjiItemsTable kanjiItems = $KanjiItemsTable(this);
+  late final $KaiwaLinesTable kaiwaLines = $KaiwaLinesTable(this);
   late final $LessonProgressTable lessonProgress = $LessonProgressTable(this);
   late final $SrsCardsTable srsCards = $SrsCardsTable(this);
   late final $AppMetadataTable appMetadata = $AppMetadataTable(this);
@@ -3433,6 +3955,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     vocabItems,
     grammarPoints,
     kanjiItems,
+    kaiwaLines,
     lessonProgress,
     srsCards,
     appMetadata,
@@ -3950,6 +4473,24 @@ final class $$LessonsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$KaiwaLinesTable, List<KaiwaLine>>
+  _kaiwaLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.kaiwaLines,
+    aliasName: 'lessons__id__kaiwa_lines__lesson_id',
+  );
+
+  $$KaiwaLinesTableProcessedTableManager get kaiwaLinesRefs {
+    final manager = $$KaiwaLinesTableTableManager(
+      $_db,
+      $_db.kaiwaLines,
+    ).filter((f) => f.lessonId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_kaiwaLinesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$LessonProgressTable, List<LessonProgressData>>
   _lessonProgressRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.lessonProgress,
@@ -4069,6 +4610,31 @@ class $$LessonsTableFilterComposer
           }) => $$KanjiItemsTableFilterComposer(
             $db: $db,
             $table: $db.kanjiItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> kaiwaLinesRefs(
+    Expression<bool> Function($$KaiwaLinesTableFilterComposer f) f,
+  ) {
+    final $$KaiwaLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.kaiwaLines,
+      getReferencedColumn: (t) => t.lessonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$KaiwaLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.kaiwaLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4242,6 +4808,31 @@ class $$LessonsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> kaiwaLinesRefs<T extends Object>(
+    Expression<T> Function($$KaiwaLinesTableAnnotationComposer a) f,
+  ) {
+    final $$KaiwaLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.kaiwaLines,
+      getReferencedColumn: (t) => t.lessonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$KaiwaLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.kaiwaLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> lessonProgressRefs<T extends Object>(
     Expression<T> Function($$LessonProgressTableAnnotationComposer a) f,
   ) {
@@ -4285,6 +4876,7 @@ class $$LessonsTableTableManager
             bool vocabItemsRefs,
             bool grammarPointsRefs,
             bool kanjiItemsRefs,
+            bool kaiwaLinesRefs,
             bool lessonProgressRefs,
           })
         > {
@@ -4344,6 +4936,7 @@ class $$LessonsTableTableManager
                 vocabItemsRefs = false,
                 grammarPointsRefs = false,
                 kanjiItemsRefs = false,
+                kaiwaLinesRefs = false,
                 lessonProgressRefs = false,
               }) {
                 return PrefetchHooks(
@@ -4352,6 +4945,7 @@ class $$LessonsTableTableManager
                     if (vocabItemsRefs) db.vocabItems,
                     if (grammarPointsRefs) db.grammarPoints,
                     if (kanjiItemsRefs) db.kanjiItems,
+                    if (kaiwaLinesRefs) db.kaiwaLines,
                     if (lessonProgressRefs) db.lessonProgress,
                   ],
                   addJoins: null,
@@ -4417,6 +5011,26 @@ class $$LessonsTableTableManager
                           referencedColumn: 'lesson_id',
                           typedResults: items,
                         ),
+                      if (kaiwaLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Lesson,
+                          $LessonsTable,
+                          KaiwaLine,
+                          $KaiwaLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LessonsTableReferences
+                              ._kaiwaLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LessonsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).kaiwaLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'lesson_id',
+                          typedResults: items,
+                        ),
                       if (lessonProgressRefs)
                         await $_getPrefetchedDataByColumns<
                           Lesson,
@@ -4461,6 +5075,7 @@ typedef $$LessonsTableProcessedTableManager =
         bool vocabItemsRefs,
         bool grammarPointsRefs,
         bool kanjiItemsRefs,
+        bool kaiwaLinesRefs,
         bool lessonProgressRefs,
       })
     >;
@@ -5527,6 +6142,380 @@ typedef $$KanjiItemsTableProcessedTableManager =
       KanjiItem,
       PrefetchHooks Function({bool lessonId})
     >;
+typedef $$KaiwaLinesTableCreateCompanionBuilder = KaiwaLinesCompanion Function({
+  required String id,
+  required String lessonId,
+  required int lineOrder,
+  required String speakerName,
+  required String speakerGender,
+  required String textJp,
+  Value<String> reading,
+  required String meaningVi,
+  Value<int> rowid,
+});
+typedef $$KaiwaLinesTableUpdateCompanionBuilder = KaiwaLinesCompanion Function({
+  Value<String> id,
+  Value<String> lessonId,
+  Value<int> lineOrder,
+  Value<String> speakerName,
+  Value<String> speakerGender,
+  Value<String> textJp,
+  Value<String> reading,
+  Value<String> meaningVi,
+  Value<int> rowid,
+});
+
+final class $$KaiwaLinesTableReferences
+    extends BaseReferences<_$AppDatabase, $KaiwaLinesTable, KaiwaLine> {
+  $$KaiwaLinesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $LessonsTable _lessonIdTable(_$AppDatabase db) =>
+      db.lessons.createAlias('kaiwa_lines__lesson_id__lessons__id');
+
+  $$LessonsTableProcessedTableManager get lessonId {
+    final $_column = $_itemColumn<String>('lesson_id')!;
+
+    final manager = $$LessonsTableTableManager(
+      $_db,
+      $_db.lessons,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_lessonIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$KaiwaLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $KaiwaLinesTable> {
+  $$KaiwaLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lineOrder => $composableBuilder(
+    column: $table.lineOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get speakerName => $composableBuilder(
+    column: $table.speakerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get speakerGender => $composableBuilder(
+    column: $table.speakerGender,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get textJp => $composableBuilder(
+    column: $table.textJp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reading => $composableBuilder(
+    column: $table.reading,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get meaningVi => $composableBuilder(
+    column: $table.meaningVi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$LessonsTableFilterComposer get lessonId {
+    final $$LessonsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lessonId,
+      referencedTable: $db.lessons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LessonsTableFilterComposer(
+            $db: $db,
+            $table: $db.lessons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$KaiwaLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $KaiwaLinesTable> {
+  $$KaiwaLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lineOrder => $composableBuilder(
+    column: $table.lineOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get speakerName => $composableBuilder(
+    column: $table.speakerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get speakerGender => $composableBuilder(
+    column: $table.speakerGender,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get textJp => $composableBuilder(
+    column: $table.textJp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reading => $composableBuilder(
+    column: $table.reading,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get meaningVi => $composableBuilder(
+    column: $table.meaningVi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$LessonsTableOrderingComposer get lessonId {
+    final $$LessonsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lessonId,
+      referencedTable: $db.lessons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LessonsTableOrderingComposer(
+            $db: $db,
+            $table: $db.lessons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$KaiwaLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $KaiwaLinesTable> {
+  $$KaiwaLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get lineOrder =>
+      $composableBuilder(column: $table.lineOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get speakerName => $composableBuilder(
+    column: $table.speakerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get speakerGender => $composableBuilder(
+    column: $table.speakerGender,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get textJp =>
+      $composableBuilder(column: $table.textJp, builder: (column) => column);
+
+  GeneratedColumn<String> get reading =>
+      $composableBuilder(column: $table.reading, builder: (column) => column);
+
+  GeneratedColumn<String> get meaningVi =>
+      $composableBuilder(column: $table.meaningVi, builder: (column) => column);
+
+  $$LessonsTableAnnotationComposer get lessonId {
+    final $$LessonsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lessonId,
+      referencedTable: $db.lessons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LessonsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.lessons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$KaiwaLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $KaiwaLinesTable,
+          KaiwaLine,
+          $$KaiwaLinesTableFilterComposer,
+          $$KaiwaLinesTableOrderingComposer,
+          $$KaiwaLinesTableAnnotationComposer,
+          $$KaiwaLinesTableCreateCompanionBuilder,
+          $$KaiwaLinesTableUpdateCompanionBuilder,
+          (KaiwaLine, $$KaiwaLinesTableReferences),
+          KaiwaLine,
+          PrefetchHooks Function({bool lessonId})
+        > {
+  $$KaiwaLinesTableTableManager(_$AppDatabase db, $KaiwaLinesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KaiwaLinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KaiwaLinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KaiwaLinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> lessonId = const Value.absent(),
+                Value<int> lineOrder = const Value.absent(),
+                Value<String> speakerName = const Value.absent(),
+                Value<String> speakerGender = const Value.absent(),
+                Value<String> textJp = const Value.absent(),
+                Value<String> reading = const Value.absent(),
+                Value<String> meaningVi = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => KaiwaLinesCompanion(
+                id: id,
+                lessonId: lessonId,
+                lineOrder: lineOrder,
+                speakerName: speakerName,
+                speakerGender: speakerGender,
+                textJp: textJp,
+                reading: reading,
+                meaningVi: meaningVi,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String lessonId,
+                required int lineOrder,
+                required String speakerName,
+                required String speakerGender,
+                required String textJp,
+                Value<String> reading = const Value.absent(),
+                required String meaningVi,
+                Value<int> rowid = const Value.absent(),
+              }) => KaiwaLinesCompanion.insert(
+                id: id,
+                lessonId: lessonId,
+                lineOrder: lineOrder,
+                speakerName: speakerName,
+                speakerGender: speakerGender,
+                textJp: textJp,
+                reading: reading,
+                meaningVi: meaningVi,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KaiwaLinesTable, KaiwaLine>(table),
+                  $$KaiwaLinesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({lessonId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (lessonId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.lessonId,
+                        referencedTable: $$KaiwaLinesTableReferences
+                            ._lessonIdTable(db),
+                        referencedColumn: $$KaiwaLinesTableReferences
+                            ._lessonIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$KaiwaLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $KaiwaLinesTable,
+      KaiwaLine,
+      $$KaiwaLinesTableFilterComposer,
+      $$KaiwaLinesTableOrderingComposer,
+      $$KaiwaLinesTableAnnotationComposer,
+      $$KaiwaLinesTableCreateCompanionBuilder,
+      $$KaiwaLinesTableUpdateCompanionBuilder,
+      (KaiwaLine, $$KaiwaLinesTableReferences),
+      KaiwaLine,
+      PrefetchHooks Function({bool lessonId})
+    >;
 typedef $$LessonProgressTableCreateCompanionBuilder =
     LessonProgressCompanion Function({
       required String id,
@@ -6515,6 +7504,8 @@ class $AppDatabaseManager {
       $$GrammarPointsTableTableManager(_db, _db.grammarPoints);
   $$KanjiItemsTableTableManager get kanjiItems =>
       $$KanjiItemsTableTableManager(_db, _db.kanjiItems);
+  $$KaiwaLinesTableTableManager get kaiwaLines =>
+      $$KaiwaLinesTableTableManager(_db, _db.kaiwaLines);
   $$LessonProgressTableTableManager get lessonProgress =>
       $$LessonProgressTableTableManager(_db, _db.lessonProgress);
   $$SrsCardsTableTableManager get srsCards =>

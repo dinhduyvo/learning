@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
@@ -16,6 +17,7 @@ import 'package:jp_learning_tool/core/theme/app_theme.dart';
 import 'package:jp_learning_tool/core/widgets/japanese_audio_button.dart';
 import 'package:jp_learning_tool/features/curriculum/home_screen.dart';
 import 'package:jp_learning_tool/features/curriculum/lesson_detail_screen.dart';
+import 'package:jp_learning_tool/features/curriculum/widgets/kaiwa_sheet.dart';
 import 'package:jp_learning_tool/features/curriculum/widgets/kanji_writing_sheet.dart';
 import 'package:jp_learning_tool/features/curriculum/widgets/vocab_flashcard_sheet.dart';
 import 'package:jp_learning_tool/repositories/auth_repository.dart';
@@ -682,5 +684,371 @@ void main() {
       find.text('Chính xác! Đã viết đúng nét và thứ tự.'),
       findsOneWidget,
     );
+  });
+
+  test('KAIWA-01: Seed v3 populates Kaiwa lines for all 50 lessons', () async {
+    final n5 = await curriculumRepo.getLessonsByLevel('N5');
+    final n4 = await curriculumRepo.getLessonsByLevel('N4');
+    final allLessons = [...n5, ...n4];
+    expect(allLessons.length, 50);
+
+    for (final lesson in allLessons) {
+      final detail = await curriculumRepo.getLessonDetail(lesson.id);
+      expect(detail, isNotNull);
+      expect(
+        detail!.kaiwa.length,
+        inInclusiveRange(4, 6),
+        reason: '${lesson.id} should have 4-6 kaiwa lines',
+      );
+      for (var i = 0; i < detail.kaiwa.length; i++) {
+        expect(detail.kaiwa[i].lineOrder, i + 1);
+        expect(
+          detail.kaiwa[i].speakerGender,
+          anyOf('male', 'female'),
+        );
+      }
+    }
+  });
+
+  test(
+      'KAIWA-01: DB v1->v2 migration preserves LessonProgress and SrsCards and seeds Kaiwa',
+      () async {
+    final migratedDb = AppDatabase(
+      NativeDatabase.memory(
+        setup: (rawDb) {
+          rawDb.execute('''
+            CREATE TABLE users (
+              id TEXT NOT NULL PRIMARY KEY,
+              username TEXT NOT NULL UNIQUE,
+              password_hash TEXT NOT NULL,
+              salt TEXT NOT NULL,
+              display_name TEXT NOT NULL,
+              target_level TEXT NOT NULL DEFAULT 'N5',
+              created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
+            );
+            CREATE TABLE lessons (
+              id TEXT NOT NULL PRIMARY KEY,
+              level TEXT NOT NULL,
+              lesson_number INTEGER NOT NULL,
+              title TEXT NOT NULL,
+              description TEXT NOT NULL DEFAULT ''
+            );
+            CREATE TABLE vocab_items (
+              id TEXT NOT NULL PRIMARY KEY,
+              lesson_id TEXT NOT NULL REFERENCES lessons(id),
+              word TEXT NOT NULL,
+              reading TEXT NOT NULL,
+              meaning TEXT NOT NULL,
+              part_of_speech TEXT NOT NULL DEFAULT '',
+              example_jp TEXT NOT NULL DEFAULT '',
+              example_vi TEXT NOT NULL DEFAULT ''
+            );
+            CREATE TABLE grammar_points (
+              id TEXT NOT NULL PRIMARY KEY,
+              lesson_id TEXT NOT NULL REFERENCES lessons(id),
+              pattern TEXT NOT NULL,
+              explanation TEXT NOT NULL,
+              example_jp TEXT NOT NULL DEFAULT '',
+              example_vi TEXT NOT NULL DEFAULT ''
+            );
+            CREATE TABLE kanji_items (
+              id TEXT NOT NULL PRIMARY KEY,
+              lesson_id TEXT NOT NULL REFERENCES lessons(id),
+              character TEXT NOT NULL,
+              onyomi TEXT NOT NULL DEFAULT '',
+              kunyomi TEXT NOT NULL DEFAULT '',
+              meaning TEXT NOT NULL,
+              strokes INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE lesson_progress (
+              id TEXT NOT NULL PRIMARY KEY,
+              user_id TEXT NOT NULL REFERENCES users(id),
+              lesson_id TEXT NOT NULL REFERENCES lessons(id),
+              status TEXT NOT NULL DEFAULT 'not_started',
+              quiz_score INTEGER NULL,
+              updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+              UNIQUE(user_id, lesson_id)
+            );
+            CREATE TABLE srs_cards (
+              id TEXT NOT NULL PRIMARY KEY,
+              user_id TEXT NOT NULL REFERENCES users(id),
+              item_type TEXT NOT NULL,
+              item_id TEXT NOT NULL,
+              ease_factor REAL NOT NULL DEFAULT 2.5,
+              interval_days INTEGER NOT NULL DEFAULT 0,
+              repetitions INTEGER NOT NULL DEFAULT 0,
+              next_review_at INTEGER NOT NULL,
+              updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+              UNIQUE(user_id, item_type, item_id)
+            );
+            CREATE TABLE app_metadata (
+              key TEXT NOT NULL PRIMARY KEY,
+              value TEXT NOT NULL
+            );
+            INSERT INTO users (id, username, password_hash, salt, display_name)
+            VALUES ('u1', 'tester', 'hash', 'salt', 'Tester');
+            INSERT INTO lessons (id, level, lesson_number, title)
+            VALUES ('n5_01', 'N5', 1, 'Old Title');
+            INSERT INTO lesson_progress (id, user_id, lesson_id, status, quiz_score)
+            VALUES ('lp1', 'u1', 'n5_01', 'completed', 95);
+            INSERT INTO srs_cards (id, user_id, item_type, item_id, next_review_at)
+            VALUES ('srs1', 'u1', 'vocab', 'n5_01_v01', 1700000000);
+            INSERT INTO app_metadata (key, value) VALUES ('seed_version', '2');
+            PRAGMA user_version = 1;
+          ''');
+        },
+      ),
+    );
+    addTearDown(() => migratedDb.close());
+
+    final seedJson =
+        await File('assets/data/curriculum_seed.json').readAsString();
+    await SeedLoader(migratedDb).seedFromJsonString(seedJson);
+
+    final progress = await (migratedDb.select(migratedDb.lessonProgress)
+          ..where((p) => p.userId.equals('u1')))
+        .getSingle();
+    expect(progress.status, 'completed');
+    expect(progress.quizScore, 95);
+
+    final srs = await (migratedDb.select(migratedDb.srsCards)
+          ..where((c) => c.userId.equals('u1')))
+        .getSingle();
+    expect(srs.itemId, 'n5_01_v01');
+
+    final migratedRepo = CurriculumRepository(migratedDb);
+    final detail = await migratedRepo.getLessonDetail('n5_01');
+    expect(detail, isNotNull);
+    expect(detail!.kaiwa.length, 4);
+  });
+
+  test('KAIWA-05: JapaneseTtsService voice selection, pitch fallback, and overrides',
+      () async {
+    // 0 ja voices
+    final emptySel = JapaneseTtsService.selectJapaneseVoices(const [
+      {'name': 'en-us-x-sfg', 'locale': 'en-US'},
+    ]);
+    expect(emptySel.male, isNull);
+    expect(emptySel.female, isNull);
+    expect(emptySel.fallback, isNull);
+
+    // 1 ja voice -> pitch fallback
+    final singleSel = JapaneseTtsService.selectJapaneseVoices(const [
+      {'name': 'ja-jp-default', 'locale': 'ja-JP'},
+    ]);
+    expect(singleSel.fallback, isNotNull);
+    expect(singleSel.male != null && singleSel.female != null, isFalse);
+    expect(JapaneseTtsService.pitchForGender('male'), 0.88);
+    expect(JapaneseTtsService.pitchForGender('female'), 1.12);
+
+    // 2 distinct male/female ja voices
+    final dualSel = JapaneseTtsService.selectJapaneseVoices(const [
+      {'name': 'Microsoft Ichiro', 'locale': 'ja-JP'},
+      {'name': 'Microsoft Haruka', 'locale': 'ja-JP'},
+    ]);
+    expect(dualSel.male?['name'], 'Microsoft Ichiro');
+    expect(dualSel.female?['name'], 'Microsoft Haruka');
+
+    // Regression: 'female' substring must not match as 'male'
+    final femaleFirstSel = JapaneseTtsService.selectJapaneseVoices(const [
+      {'name': 'ja-jp-female', 'locale': 'ja-JP'},
+      {'name': 'ja-jp-male', 'locale': 'ja-JP'},
+    ]);
+    expect(femaleFirstSel.female?['name'], 'ja-jp-female');
+    expect(femaleFirstSel.male?['name'], 'ja-jp-male');
+
+    // Override contract & stop
+    final genderCalls = <(String, String)>[];
+    JapaneseTtsService.instance.genderSpeakerOverride = (text, gender) async {
+      genderCalls.add((text, gender));
+    };
+    addTearDown(() {
+      JapaneseTtsService.instance.genderSpeakerOverride = null;
+      JapaneseTtsService.instance.speakerOverride = null;
+    });
+
+    await JapaneseTtsService.instance.speakWithGender('こんにちは', gender: 'female');
+    expect(genderCalls, [('こんにちは', 'female')]);
+
+    // Fallback to speakerOverride when genderSpeakerOverride is null
+    final plainCalls = <String>[];
+    JapaneseTtsService.instance.genderSpeakerOverride = null;
+    JapaneseTtsService.instance.speakerOverride = (text) async {
+      plainCalls.add(text);
+    };
+    await JapaneseTtsService.instance.speakWithGender('ありがとう', gender: 'male');
+    expect(plainCalls, ['ありがとう']);
+
+    await JapaneseTtsService.instance.stop();
+  });
+
+  testWidgets('AC-01: LessonDetailScreen displays 4th Kaiwa tab and opens KaiwaSheet',
+      (tester) async {
+    final user = await authRepo.register(
+      username: 'kaiwa_tab_tester',
+      password: 'password',
+      displayName: 'Kaiwa Tab Tester',
+    );
+    final detail = await curriculumRepo.getLessonDetail('n5_01');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: LessonDetailScreen(
+          userId: user.id,
+          lessonId: 'n5_01',
+          initialStatus: 'not_started',
+          curriculumRepository: curriculumRepo,
+          studyRepository: studyRepo,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kaiwa (${detail!.kaiwa.length})'), findsOneWidget);
+    await tester.tap(find.text('Kaiwa (${detail.kaiwa.length})'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Luyện Kaiwa & Nhập vai (${detail.kaiwa.length} câu)'),
+      findsOneWidget,
+    );
+    expect(find.text(detail.kaiwa.first.textJp), findsOneWidget);
+
+    await tester.tap(
+      find.text('Luyện Kaiwa & Nhập vai (${detail.kaiwa.length} câu)'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(KaiwaSheet), findsOneWidget);
+    expect(find.text('Luyện hội thoại Kaiwa'), findsOneWidget);
+  });
+
+  testWidgets('KAIWA-02 & AC-02: KaiwaSheet Study Mode plays single, all, and stops',
+      (tester) async {
+    final spoken = <(String, String)>[];
+    Completer<void>? gate;
+    JapaneseTtsService.instance.genderSpeakerOverride = (text, gender) async {
+      spoken.add((text, gender));
+      final currentGate = gate;
+      if (currentGate != null) {
+        await currentGate.future;
+      }
+    };
+    addTearDown(() => JapaneseTtsService.instance.genderSpeakerOverride = null);
+
+    final detail = await curriculumRepo.getLessonDetail('n5_01');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: KaiwaSheet(
+            lessonTitle: detail!.lesson.title,
+            lines: detail.kaiwa,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Single line tap
+    await tester.tap(find.text(detail.kaiwa.first.textJp));
+    await tester.pump();
+    expect(spoken, [(detail.kaiwa.first.textJp, detail.kaiwa.first.speakerGender)]);
+
+    // Play All sequentially
+    spoken.clear();
+    await tester.tap(find.text('Nghe tất cả'));
+    await tester.pumpAndSettle();
+    expect(
+      spoken,
+      detail.kaiwa.map((l) => (l.textJp, l.speakerGender)).toList(),
+    );
+
+    // Stop mid-playback halts remaining lines
+    spoken.clear();
+    gate = Completer<void>();
+    await tester.tap(find.text('Nghe tất cả'));
+    await tester.pump();
+    expect(find.text('Dừng phát'), findsOneWidget);
+    expect(spoken.length, 1);
+
+    await tester.tap(find.text('Dừng phát'));
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(spoken.length, 1);
+  });
+
+  testWidgets(
+      'KAIWA-03, KAIWA-04 & AC-03: KaiwaSheet Roleplay Mode auto-plays machine turns and pauses on user turns',
+      (tester) async {
+    final spoken = <(String, String)>[];
+    var shouldThrowOnFirst = true;
+    JapaneseTtsService.instance.genderSpeakerOverride = (text, gender) async {
+      spoken.add((text, gender));
+      if (shouldThrowOnFirst) {
+        shouldThrowOnFirst = false;
+        throw Exception('Simulated TTS error');
+      }
+    };
+    addTearDown(() => JapaneseTtsService.instance.genderSpeakerOverride = null);
+
+    final detail = await curriculumRepo.getLessonDetail('n5_01');
+    // n5_01 turns: 1: ミン(male), 2: さくら(female), 3: ミン(male), 4: さくら(female)
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: KaiwaSheet(
+            lessonTitle: detail!.lesson.title,
+            lines: detail.kaiwa,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Switch to Roleplay Mode
+    await tester.tap(find.text('Nhập vai'));
+    await tester.pumpAndSettle();
+
+    // Select さくら (Nữ)
+    await tester.tap(find.text('さくら (Nữ)'));
+    await tester.pump();
+
+    // Start roleplay -> Turn 1 (ミン) auto-plays even if TTS throws, then pauses on Turn 2 (さくら)
+    await tester.tap(find.text('Bắt đầu nhập vai'));
+    await tester.pumpAndSettle();
+
+    expect(spoken, [(detail.kaiwa[0].textJp, 'male')]);
+    expect(find.text('Đến lượt bạn'), findsOneWidget);
+    expect(find.text('Đã đọc / Tiếp tục'), findsOneWidget);
+
+    // Toggle hint off & back on
+    await tester.tap(find.text('Ẩn gợi ý'));
+    await tester.pump();
+    expect(
+      find.text('Hãy tự nói câu thoại của bạn bằng tiếng Nhật...'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Hiện gợi ý'));
+    await tester.pump();
+    expect(find.text(detail.kaiwa[1].textJp), findsOneWidget);
+
+    // Advance past Turn 2 -> Turn 3 (ミン) auto-plays, pauses on Turn 4 (さくら)
+    await tester.tap(find.text('Đã đọc / Tiếp tục'));
+    await tester.pumpAndSettle();
+    expect(spoken, [
+      (detail.kaiwa[0].textJp, 'male'),
+      (detail.kaiwa[2].textJp, 'male'),
+    ]);
+    expect(find.text('Đến lượt bạn'), findsOneWidget);
+
+    // Advance past Turn 4 -> Completion
+    await tester.tap(find.text('Đã đọc / Tiếp tục'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn thành hội thoại!'), findsOneWidget);
   });
 }

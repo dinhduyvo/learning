@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/audio/japanese_tts_service.dart';
 import '../../core/db/app_database.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/japanese_audio_button.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/study_repository.dart';
+import 'widgets/kaiwa_sheet.dart';
 import 'widgets/kanji_writing_sheet.dart';
 import 'widgets/vocab_flashcard_sheet.dart';
 
@@ -94,6 +96,21 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     );
   }
 
+  void _openKaiwa(LessonDetailData detail) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => KaiwaSheet(
+        lessonTitle: detail.lesson.title,
+        lines: detail.kaiwa,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -116,7 +133,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     final completedColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
 
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -125,10 +142,13 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             overflow: TextOverflow.ellipsis,
           ),
           bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.center,
             tabs: [
               Tab(text: 'Từ vựng (${detail.vocab.length})'),
               Tab(text: 'Ngữ pháp (${detail.grammar.length})'),
               Tab(text: 'Kanji (${detail.kanji.length})'),
+              Tab(text: 'Kaiwa (${detail.kaiwa.length})'),
             ],
           ),
         ),
@@ -219,6 +239,34 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             ),
                           ),
                         ],
+                      ),
+
+                // TAB 4: KAIWA DIALOGUE
+                detail.kaiwa.isEmpty
+                    ? const _EmptyTabState(
+                        icon: Icons.forum_outlined,
+                        message: 'Chưa có hội thoại Kaiwa cho bài này.',
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                        itemCount: detail.kaiwa.length + 1,
+                        itemBuilder: (_, index) {
+                          if (index == 0) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: _KaiwaLaunchCard(
+                                count: detail.kaiwa.length,
+                                onTap: () => _openKaiwa(detail),
+                              ),
+                            );
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: _KaiwaPreviewCard(
+                              line: detail.kaiwa[index - 1],
+                            ),
+                          );
+                        },
                       ),
               ],
             ),
@@ -800,6 +848,161 @@ class _EmptyTabState extends StatelessWidget {
               message,
               style: theme.textTheme.bodySmall,
               textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KaiwaLaunchCard extends StatelessWidget {
+  final int count;
+  final VoidCallback onTap;
+
+  const _KaiwaLaunchCard({required this.count, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              colors.primary.withValues(alpha: 0.12),
+              colors.secondary.withValues(alpha: 0.10),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: colors.primary.withValues(alpha: 0.30)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: colors.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.record_voice_over_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Luyện Kaiwa & Nhập vai ($count câu)',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  Text(
+                    'Nghe hội thoại theo giới tính & thực hành đóng vai',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.play_arrow_rounded, color: colors.primary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KaiwaPreviewCard extends StatelessWidget {
+  final KaiwaLine line;
+
+  const _KaiwaPreviewCard({required this.line});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final isMale = line.speakerGender.toLowerCase() == 'male';
+    final speakerColor = isMale
+        ? (isDark ? AppPalette.indigoSoft : AppPalette.indigo)
+        : (isDark ? AppPalette.sakuraSoft : AppPalette.sakura);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: speakerColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    line.speakerName,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: speakerColor,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  tooltip: 'Phát âm câu thoại',
+                  visualDensity: VisualDensity.compact,
+                  constraints:
+                      const BoxConstraints(minWidth: 32, minHeight: 32),
+                  padding: const EdgeInsets.all(4),
+                  icon: Icon(
+                    Icons.volume_up_rounded,
+                    size: 20,
+                    color: colors.primary,
+                  ),
+                  onPressed: () => JapaneseTtsService.instance.speakWithGender(
+                    line.textJp,
+                    gender: line.speakerGender,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              line.textJp,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (line.reading.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                line.reading,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.primary,
+                ),
+              ),
+            ],
+            const SizedBox(height: 6),
+            Text(
+              line.meaningVi,
+              style: theme.textTheme.bodySmall,
             ),
           ],
         ),

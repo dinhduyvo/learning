@@ -7,12 +7,14 @@ class LessonDetailData {
   final List<VocabItem> vocab;
   final List<GrammarPoint> grammar;
   final List<KanjiItem> kanji;
+  final List<KaiwaLine> kaiwa;
 
   const LessonDetailData({
     required this.lesson,
     required this.vocab,
     required this.grammar,
     required this.kanji,
+    required this.kaiwa,
   });
 }
 
@@ -44,12 +46,17 @@ class CurriculumRepository {
     final kanji = await (_db.select(_db.kanjiItems)
           ..where((k) => k.lessonId.equals(lessonId)))
         .get();
+    final kaiwa = await (_db.select(_db.kaiwaLines)
+          ..where((k) => k.lessonId.equals(lessonId))
+          ..orderBy([(k) => OrderingTerm.asc(k.lineOrder)]))
+        .get();
 
     return LessonDetailData(
       lesson: lesson,
       vocab: vocab,
       grammar: grammar,
       kanji: kanji,
+      kaiwa: kaiwa,
     );
   }
 }
