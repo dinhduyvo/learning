@@ -62,6 +62,9 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       _detail = detail;
       _loading = false;
     });
+    if (detail != null && _status == 'not_started') {
+      await _updateStatus('in_progress');
+    }
   }
 
   Future<void> _updateStatus(String nextStatus) async {

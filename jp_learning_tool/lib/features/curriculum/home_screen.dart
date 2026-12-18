@@ -260,40 +260,59 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // Status Filter Chips
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _FilterChipItem(
-                        label: 'Tất cả ($totalCount)',
+                // Status Filter Icons (no horizontal scroll needed)
+                Row(
+                  children: [
+                    Expanded(
+                      child: _FilterChipItem(
+                        icon: Icons.apps_rounded,
+                        count: totalCount,
+                        tooltip: 'Tất cả',
+                        accentColor: colors.primary,
                         selected: _statusFilter == 'all',
                         onTap: () => setState(() => _statusFilter = 'all'),
                       ),
-                      const SizedBox(width: 8),
-                      _FilterChipItem(
-                        label: 'Đang học ($inProgressCount)',
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _FilterChipItem(
+                        icon: Icons.timelapse_rounded,
+                        count: inProgressCount,
+                        tooltip: 'Đang học',
+                        accentColor:
+                            isDark ? AppPalette.amberSoft : AppPalette.amber,
                         selected: _statusFilter == 'in_progress',
                         onTap: () =>
                             setState(() => _statusFilter = 'in_progress'),
                       ),
-                      const SizedBox(width: 8),
-                      _FilterChipItem(
-                        label: 'Hoàn thành ($completedCount)',
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _FilterChipItem(
+                        icon: Icons.check_circle_rounded,
+                        count: completedCount,
+                        tooltip: 'Hoàn thành',
+                        accentColor:
+                            isDark ? AppPalette.matchaSoft : AppPalette.matcha,
                         selected: _statusFilter == 'completed',
                         onTap: () =>
                             setState(() => _statusFilter = 'completed'),
                       ),
-                      const SizedBox(width: 8),
-                      _FilterChipItem(
-                        label:
-                            'Chưa học (${totalCount - completedCount - inProgressCount})',
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _FilterChipItem(
+                        icon: Icons.radio_button_unchecked_rounded,
+                        count: totalCount - completedCount - inProgressCount,
+                        tooltip: 'Chưa học',
+                        accentColor:
+                            theme.textTheme.bodySmall?.color ?? colors.outline,
                         selected: _statusFilter == 'not_started',
                         onTap: () =>
                             setState(() => _statusFilter = 'not_started'),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
 
@@ -636,32 +655,63 @@ class _HeroStat extends StatelessWidget {
 }
 
 class _FilterChipItem extends StatelessWidget {
-  final String label;
+  final IconData icon;
+  final int count;
+  final String tooltip;
+  final Color accentColor;
   final bool selected;
   final VoidCallback onTap;
 
   const _FilterChipItem({
-    required this.label,
+    required this.icon,
+    required this.count,
+    required this.tooltip,
+    required this.accentColor,
     required this.selected,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
-      showCheckmark: false,
-      selectedColor: colors.primary.withValues(alpha: 0.14),
-      labelStyle: TextStyle(
-        fontSize: 13,
-        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-        color: selected ? colors.primary : colors.onSurface,
-      ),
-      side: BorderSide(
-        color: selected ? colors.primary : colors.outline,
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final fg = selected ? accentColor : colors.onSurfaceVariant;
+    final bg = selected
+        ? accentColor.withValues(alpha: 0.14)
+        : colors.surfaceContainerLow;
+    final borderColor = selected ? accentColor : colors.outline;
+
+    return Tooltip(
+      message: '$tooltip ($count)',
+      child: Material(
+        color: bg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: borderColor),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: fg),
+                const SizedBox(width: 4),
+                Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    color: fg,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
