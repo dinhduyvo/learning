@@ -143,68 +143,38 @@ class _AuthScreenState extends State<AuthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Japanese Crest Emblem
+                    // App Logo
                     Center(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
+                        width: 84,
+                        height: 84,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              colors.primary,
-                              colors.primary.withValues(alpha: 0.82),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(18),
+                          color: const Color(0xFF312E81),
+                          borderRadius: BorderRadius.circular(22),
                           boxShadow: [
                             BoxShadow(
-                              color: colors.primary.withValues(alpha: 0.25),
-                              blurRadius: 18,
+                              color: colors.primary.withValues(alpha: 0.28),
+                              blurRadius: 20,
                               offset: const Offset(0, 8),
                             ),
                           ],
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text(
-                              '日',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Container(
-                              width: 1,
-                              height: 18,
-                              margin: const EdgeInsets.symmetric(horizontal: 10),
-                              color: Colors.white.withValues(alpha: 0.35),
-                            ),
-                            const Text(
-                              'みんなの日本語',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ],
+                        clipBehavior: Clip.antiAlias,
+                        child: Image.asset(
+                          'assets/icon/app_icon.png',
+                          fit: BoxFit.cover,
                         ),
                       ),
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'Minna no Nihongo',
+                      'Học Ngoại Ngữ',
                       style: theme.textTheme.headlineMedium,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Lộ trình JLPT • Từ vựng, Ngữ pháp, Kanji & SRS',
+                      'Tiếng Nhật JLPT • Tiếng Anh CEFR • Từ vựng, Ngữ pháp & SRS',
                       style: theme.textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),
