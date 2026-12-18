@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
@@ -92,6 +93,14 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
           _isAccurateComplete = true;
         }
       }
+    });
+  }
+
+  void _cancelCurrentStroke() {
+    if (_isRevealed || _strokes.isEmpty) return;
+    setState(() {
+      _strokes.removeLast();
+      _strokeFeedback = null;
     });
   }
 
@@ -293,28 +302,40 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                 ),
 
               // Drawing Canvas (+ Reference Kanji when revealed)
-              Center(
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 14,
-                  runSpacing: 14,
-                  children: [
-                    _GenkouyoushiCanvas(
-                      character: widget.kanji[_currentIndex].character,
-                      strokes: _strokes,
-                      referenceStrokes: _currentReferenceStrokes,
-                      showHint: _showHint,
-                      enabled: !_isRevealed,
-                      onStrokeStart: _startStroke,
-                      onStrokeUpdate: _appendStrokePoint,
-                      onStrokeEnd: _endStroke,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final screenHeight = MediaQuery.sizeOf(context).height;
+                  final targetSize = (screenHeight * 0.43).clamp(220.0, 330.0);
+                  final canvasSize =
+                      math.min(constraints.maxWidth, targetSize).toDouble();
+                  final answerSize = math.min(canvasSize, 220.0);
+                  return Center(
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 14,
+                      runSpacing: 14,
+                      children: [
+                        _GenkouyoushiCanvas(
+                          size: canvasSize,
+                          character: widget.kanji[_currentIndex].character,
+                          strokes: _strokes,
+                          referenceStrokes: _currentReferenceStrokes,
+                          showHint: _showHint,
+                          enabled: !_isRevealed,
+                          onStrokeStart: _startStroke,
+                          onStrokeUpdate: _appendStrokePoint,
+                          onStrokeEnd: _endStroke,
+                          onStrokeCancel: _cancelCurrentStroke,
+                        ),
+                        if (_isRevealed)
+                          _KanjiAnswerCard(
+                            size: answerSize,
+                            character: widget.kanji[_currentIndex].character,
+                          ),
+                      ],
                     ),
-                    if (_isRevealed)
-                      _KanjiAnswerCard(
-                        character: widget.kanji[_currentIndex].character,
-                      ),
-                  ],
-                ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
 
@@ -586,7 +607,8 @@ class _KanjiPromptCard extends StatelessWidget {
   }
 }
 
-class _GenkouyoushiCanvas extends StatelessWidget {
+class _GenkouyoushiCanvas extends StatefulWidget {
+  final double size;
   final String character;
   final List<List<Offset>> strokes;
   final List<List<Offset>>? referenceStrokes;
@@ -595,8 +617,10 @@ class _GenkouyoushiCanvas extends StatelessWidget {
   final ValueChanged<Offset> onStrokeStart;
   final ValueChanged<Offset> onStrokeUpdate;
   final VoidCallback onStrokeEnd;
+  final VoidCallback onStrokeCancel;
 
   const _GenkouyoushiCanvas({
+    required this.size,
     required this.character,
     required this.strokes,
     required this.referenceStrokes,
@@ -605,12 +629,99 @@ class _GenkouyoushiCanvas extends StatelessWidget {
     required this.onStrokeStart,
     required this.onStrokeUpdate,
     required this.onStrokeEnd,
+    required this.onStrokeCancel,
   });
 
-  Offset _normalize(Offset localPosition, Size size) {
-    final dx = (localPosition.dx / size.width).clamp(0.0, 1.0);
-    final dy = (localPosition.dy / size.height).clamp(0.0, 1.0);
+  @override
+  State<_GenkouyoushiCanvas> createState() => _GenkouyoushiCanvasState();
+}
+
+class _GenkouyoushiCanvasState extends State<_GenkouyoushiCanvas> {
+  static const _stylusPalmRejectWindow = Duration(milliseconds: 800);
+
+  int? _activePointerId;
+  PointerDeviceKind? _activePointerKind;
+  DateTime? _lastStylusTime;
+
+  @override
+  void didUpdateWidget(covariant _GenkouyoushiCanvas oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((!widget.enabled && oldWidget.enabled) ||
+        widget.character != oldWidget.character) {
+      _activePointerId = null;
+      _activePointerKind = null;
+    }
+  }
+
+  bool _isStylus(PointerDeviceKind kind) {
+    return kind == PointerDeviceKind.stylus ||
+        kind == PointerDeviceKind.invertedStylus;
+  }
+
+  Offset _normalize(Offset localPosition, Size boxSize) {
+    final dx = (localPosition.dx / boxSize.width).clamp(0.0, 1.0);
+    final dy = (localPosition.dy / boxSize.height).clamp(0.0, 1.0);
     return Offset(dx, dy);
+  }
+
+  void _handlePointerHover(PointerHoverEvent event) {
+    if (_isStylus(event.kind)) {
+      _lastStylusTime = DateTime.now();
+    }
+  }
+
+  void _handlePointerDown(PointerDownEvent event, Size boxSize) {
+    if (!widget.enabled) return;
+
+    final isStylus = _isStylus(event.kind);
+    if (isStylus) {
+      _lastStylusTime = DateTime.now();
+      // If a palm/touch started a stroke right before the stylus touched down,
+      // discard the palm stroke so the stylus takes over cleanly.
+      if (_activePointerId != null &&
+          _activePointerKind == PointerDeviceKind.touch) {
+        _activePointerId = null;
+        _activePointerKind = null;
+        widget.onStrokeCancel();
+      }
+    } else if (_lastStylusTime != null &&
+        DateTime.now().difference(_lastStylusTime!) < _stylusPalmRejectWindow) {
+      return;
+    }
+
+    if (_activePointerId != null) return;
+
+    _activePointerId = event.pointer;
+    _activePointerKind = event.kind;
+    widget.onStrokeStart(_normalize(event.localPosition, boxSize));
+  }
+
+  void _handlePointerMove(PointerMoveEvent event, Size boxSize) {
+    if (!widget.enabled || event.pointer != _activePointerId || !event.down) {
+      return;
+    }
+    if (_isStylus(event.kind)) {
+      _lastStylusTime = DateTime.now();
+    }
+    widget.onStrokeUpdate(_normalize(event.localPosition, boxSize));
+  }
+
+  void _handlePointerUp(PointerUpEvent event) {
+    if (event.pointer != _activePointerId) return;
+    _activePointerId = null;
+    _activePointerKind = null;
+    if (widget.enabled) {
+      widget.onStrokeEnd();
+    }
+  }
+
+  void _handlePointerCancel(PointerCancelEvent event) {
+    if (event.pointer != _activePointerId) return;
+    _activePointerId = null;
+    _activePointerKind = null;
+    if (widget.enabled) {
+      widget.onStrokeCancel();
+    }
   }
 
   @override
@@ -621,8 +732,8 @@ class _GenkouyoushiCanvas extends StatelessWidget {
     final bgColor = isDark ? AppPalette.darkSurfaceMuted : AppPalette.lightSurface;
 
     return SizedBox(
-      width: 210,
-      height: 210,
+      width: widget.size,
+      height: widget.size,
       child: AspectRatio(
         aspectRatio: 1,
         child: ClipRRect(
@@ -638,61 +749,75 @@ class _GenkouyoushiCanvas extends StatelessWidget {
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final size = Size(constraints.maxWidth, constraints.maxHeight);
-                return Listener(
+                final boxSize =
+                    Size(constraints.maxWidth, constraints.maxHeight);
+                return RawGestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onPointerDown: enabled
-                      ? (event) =>
-                          onStrokeStart(_normalize(event.localPosition, size))
-                      : null,
-                  onPointerMove: enabled
-                      ? (event) =>
-                          onStrokeUpdate(_normalize(event.localPosition, size))
-                      : null,
-                  onPointerUp: enabled ? (_) => onStrokeEnd() : null,
-                  onPointerCancel: enabled ? (_) => onStrokeEnd() : null,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // Layer 1: Genkouyoushi grid
-                      CustomPaint(
-                        painter: _GenkouyoushiGridPainter(
-                          gridColor: colors.outline.withValues(alpha: 0.7),
-                        ),
+                  gestures: {
+                    if (widget.enabled)
+                      EagerGestureRecognizer:
+                          GestureRecognizerFactoryWithHandlers<
+                              EagerGestureRecognizer>(
+                        () => EagerGestureRecognizer(),
+                        (instance) {},
                       ),
-                      // Layer 2: Stroke-order & direction hint (or char fallback)
-                      if (showHint && referenceStrokes != null)
-                        IgnorePointer(
-                          child: CustomPaint(
-                            painter: _StrokeOrderHintPainter(
-                              referenceStrokes: referenceStrokes!,
-                              completedCount: strokes.length,
-                              activeColor: colors.primary,
-                            ),
+                  },
+                  child: Listener(
+                    behavior: HitTestBehavior.opaque,
+                    onPointerHover:
+                        widget.enabled ? _handlePointerHover : null,
+                    onPointerDown: widget.enabled
+                        ? (event) => _handlePointerDown(event, boxSize)
+                        : null,
+                    onPointerMove: widget.enabled
+                        ? (event) => _handlePointerMove(event, boxSize)
+                        : null,
+                    onPointerUp: widget.enabled ? _handlePointerUp : null,
+                    onPointerCancel:
+                        widget.enabled ? _handlePointerCancel : null,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        // Layer 1: Genkouyoushi grid
+                        CustomPaint(
+                          painter: _GenkouyoushiGridPainter(
+                            gridColor: colors.outline.withValues(alpha: 0.7),
                           ),
-                        )
-                      else if (showHint)
-                        IgnorePointer(
-                          child: Center(
-                            child: Text(
-                              character,
-                              style: TextStyle(
-                                fontSize: 136,
-                                fontWeight: FontWeight.w500,
-                                color: colors.primary.withValues(alpha: 0.16),
-                                height: 1.0,
+                        ),
+                        // Layer 2: Stroke-order & direction hint (or char fallback)
+                        if (widget.showHint && widget.referenceStrokes != null)
+                          IgnorePointer(
+                            child: CustomPaint(
+                              painter: _StrokeOrderHintPainter(
+                                referenceStrokes: widget.referenceStrokes!,
+                                completedCount: widget.strokes.length,
+                                activeColor: colors.primary,
+                              ),
+                            ),
+                          )
+                        else if (widget.showHint)
+                          IgnorePointer(
+                            child: Center(
+                              child: Text(
+                                widget.character,
+                                style: TextStyle(
+                                  fontSize: widget.size * 0.65,
+                                  fontWeight: FontWeight.w500,
+                                  color: colors.primary.withValues(alpha: 0.16),
+                                  height: 1.0,
+                                ),
                               ),
                             ),
                           ),
+                        // Layer 3: Learner strokes
+                        CustomPaint(
+                          painter: _StrokePainter(
+                            strokes: widget.strokes,
+                            strokeColor: colors.onSurface,
+                          ),
                         ),
-                      // Layer 3: Learner strokes
-                      CustomPaint(
-                        painter: _StrokePainter(
-                          strokes: strokes,
-                          strokeColor: colors.onSurface,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 );
               },
@@ -705,9 +830,13 @@ class _GenkouyoushiCanvas extends StatelessWidget {
 }
 
 class _KanjiAnswerCard extends StatelessWidget {
+  final double size;
   final String character;
 
-  const _KanjiAnswerCard({required this.character});
+  const _KanjiAnswerCard({
+    required this.size,
+    required this.character,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -715,8 +844,8 @@ class _KanjiAnswerCard extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return Container(
-      width: 210,
-      height: 210,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: colors.primary.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(18),
@@ -738,7 +867,7 @@ class _KanjiAnswerCard extends StatelessWidget {
             child: Text(
               character,
               style: TextStyle(
-                fontSize: 136,
+                fontSize: size * 0.65,
                 fontWeight: FontWeight.w700,
                 color: colors.onSurface,
                 height: 1.0,

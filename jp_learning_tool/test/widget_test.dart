@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -607,5 +608,79 @@ void main() {
     await tester.tap(find.byType(JapaneseAudioButton).first);
     await tester.pump();
     expect(spoken, [firstVocab.word]);
+  });
+
+  testWidgets(
+      'KanjiWritingSheet canvas is larger and ignores secondary/palm pointers',
+      (tester) async {
+    final raw = await tester.runAsync(
+      () => File('assets/data/kanji_strokes.json').readAsString(),
+    );
+    KanjiStrokeService.instance.loadFromJsonString(raw!);
+
+    final user = await authRepo.register(
+      username: 'stylus_tester',
+      password: 'password',
+      displayName: 'Stylus Tester',
+    );
+    const ichi = KanjiItem(
+      id: 'test_ichi_2',
+      lessonId: 'n5_01',
+      character: '一',
+      onyomi: 'イチ',
+      kunyomi: 'ひと',
+      meaning: 'Một',
+      strokes: 1,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: KanjiWritingSheet(
+            userId: user.id,
+            title: 'Test Stylus',
+            kanji: const [ichi],
+            studyRepository: studyRepo,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final canvasFinder = find.byWidgetPredicate(
+      (widget) =>
+          widget is Listener &&
+          widget.onPointerDown != null &&
+          widget.onPointerMove != null,
+    );
+    final rect = tester.getRect(canvasFinder);
+    expect(rect.width, greaterThan(250));
+    expect(rect.height, greaterThan(250));
+
+    // Simulate palm resting (touch) at bottom-right, then S-pen (stylus)
+    // drawing left -> right across the center. The palm stroke must be
+    // discarded and ignored so the stylus stroke grades cleanly as stroke 1.
+    final palm = await tester.startGesture(
+      Offset(rect.right - 20, rect.bottom - 20),
+      kind: PointerDeviceKind.touch,
+    );
+    await tester.pump();
+
+    final pen = await tester.startGesture(
+      Offset(rect.left + 20, rect.center.dy),
+      kind: PointerDeviceKind.stylus,
+    );
+    await palm.moveTo(Offset(rect.right - 30, rect.bottom - 30));
+    await pen.moveTo(Offset(rect.right - 20, rect.center.dy));
+    await palm.up();
+    await pen.up();
+    await tester.pump();
+
+    expect(find.text('Đáp án'), findsOneWidget);
+    expect(
+      find.text('Chính xác! Đã viết đúng nét và thứ tự.'),
+      findsOneWidget,
+    );
   });
 }
