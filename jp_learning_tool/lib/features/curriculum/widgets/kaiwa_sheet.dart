@@ -16,11 +16,13 @@ class KaiwaCharacter {
 class KaiwaSheet extends StatefulWidget {
   final String lessonTitle;
   final List<KaiwaLine> lines;
+  final KaiwaMode initialMode;
 
   const KaiwaSheet({
     super.key,
     required this.lessonTitle,
     required this.lines,
+    this.initialMode = KaiwaMode.study,
   });
 
   @override
@@ -28,7 +30,7 @@ class KaiwaSheet extends StatefulWidget {
 }
 
 class _KaiwaSheetState extends State<KaiwaSheet> {
-  KaiwaMode _mode = KaiwaMode.study;
+  late KaiwaMode _mode;
 
   // Study mode state
   bool _isPlayingAll = false;
@@ -47,6 +49,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
   @override
   void initState() {
     super.initState();
+    _mode = widget.initialMode;
     final seen = <String>{};
     final chars = <KaiwaCharacter>[];
     for (final line in widget.lines) {

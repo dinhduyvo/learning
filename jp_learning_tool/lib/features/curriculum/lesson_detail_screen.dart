@@ -7,6 +7,7 @@ import '../../core/widgets/japanese_audio_button.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/study_repository.dart';
 import 'widgets/kaiwa_sheet.dart';
+import 'widgets/kanji_flashcard_sheet.dart';
 import 'widgets/kanji_writing_sheet.dart';
 import 'widgets/vocab_flashcard_sheet.dart';
 
@@ -34,12 +35,22 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   LessonDetailData? _detail;
   late String _status;
   bool _loading = true;
+  bool _isPlayingKaiwa = false;
+  int? _activeKaiwaIndex;
+  int _kaiwaPlayToken = 0;
 
   @override
   void initState() {
     super.initState();
     _status = widget.initialStatus;
     _load();
+  }
+
+  @override
+  void dispose() {
+    _kaiwaPlayToken++;
+    JapaneseTtsService.instance.stop();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -96,7 +107,28 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     );
   }
 
-  void _openKaiwa(LessonDetailData detail) {
+  void _openKanjiFlashcards(LessonDetailData detail) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => KanjiFlashcardSheet(
+        userId: widget.userId,
+        lessonTitle: detail.lesson.title,
+        kanji: detail.kanji,
+        studyRepository: widget.studyRepository,
+      ),
+    );
+  }
+
+  void _openKaiwa(
+    LessonDetailData detail, {
+    KaiwaMode initialMode = KaiwaMode.study,
+  }) {
+    _stopKaiwaPlayback();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -107,8 +139,53 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       builder: (_) => KaiwaSheet(
         lessonTitle: detail.lesson.title,
         lines: detail.kaiwa,
+        initialMode: initialMode,
       ),
     );
+  }
+
+  Future<void> _stopKaiwaPlayback() async {
+    _kaiwaPlayToken++;
+    await JapaneseTtsService.instance.stop();
+    if (!mounted) return;
+    setState(() {
+      _isPlayingKaiwa = false;
+      _activeKaiwaIndex = null;
+    });
+  }
+
+  Future<void> _toggleKaiwaPlayAll(List<KaiwaLine> lines) async {
+    if (_isPlayingKaiwa) {
+      await _stopKaiwaPlayback();
+      return;
+    }
+    if (lines.isEmpty) return;
+
+    final token = ++_kaiwaPlayToken;
+    setState(() {
+      _isPlayingKaiwa = true;
+      _activeKaiwaIndex = 0;
+    });
+
+    for (var i = 0; i < lines.length; i++) {
+      if (!mounted || token != _kaiwaPlayToken) return;
+      setState(() => _activeKaiwaIndex = i);
+      final line = lines[i];
+      try {
+        await JapaneseTtsService.instance.speakWithGender(
+          line.textJp,
+          gender: line.speakerGender,
+        );
+      } catch (_) {
+        // Ignore TTS errors and continue sequence.
+      }
+    }
+
+    if (!mounted || token != _kaiwaPlayToken) return;
+    setState(() {
+      _isPlayingKaiwa = false;
+      _activeKaiwaIndex = null;
+    });
   }
 
   @override
@@ -214,9 +291,32 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                           SliverPadding(
                             padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
                             sliver: SliverToBoxAdapter(
-                              child: _KanjiWritingLaunchCard(
-                                count: detail.kanji.length,
-                                onTap: () => _openKanjiWriting(detail),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton.icon(
+                                      onPressed: () =>
+                                          _openKanjiFlashcards(detail),
+                                      icon: const Icon(
+                                        Icons.style_outlined,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Flash card'),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: FilledButton.icon(
+                                      onPressed: () =>
+                                          _openKanjiWriting(detail),
+                                      icon: const Icon(
+                                        Icons.draw_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Luyện viết'),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -254,9 +354,40 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                           if (index == 0) {
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 14),
-                              child: _KaiwaLaunchCard(
-                                count: detail.kaiwa.length,
-                                onTap: () => _openKaiwa(detail),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton.icon(
+                                      onPressed: () =>
+                                          _toggleKaiwaPlayAll(detail.kaiwa),
+                                      icon: Icon(
+                                        _isPlayingKaiwa
+                                            ? Icons.stop_rounded
+                                            : Icons.volume_up_rounded,
+                                        size: 18,
+                                      ),
+                                      label: Text(
+                                        _isPlayingKaiwa
+                                            ? 'Dừng đọc'
+                                            : 'Nghe đọc',
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: FilledButton.icon(
+                                      onPressed: () => _openKaiwa(
+                                        detail,
+                                        initialMode: KaiwaMode.roleplay,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.record_voice_over_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Luyện tập'),
+                                    ),
+                                  ),
+                                ],
                               ),
                             );
                           }
@@ -264,6 +395,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: _KaiwaPreviewCard(
                               line: detail.kaiwa[index - 1],
+                              isActive: _activeKaiwaIndex == index - 1,
                             ),
                           );
                         },
@@ -286,14 +418,6 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                   constraints: const BoxConstraints(maxWidth: 860),
                   child: Row(
                     children: [
-                      if (detail.vocab.isNotEmpty) ...[
-                        OutlinedButton.icon(
-                          onPressed: () => _openFlashcards(detail),
-                          icon: const Icon(Icons.style_outlined, size: 18),
-                          label: const Text('Flashcard'),
-                        ),
-                        const SizedBox(width: 10),
-                      ],
                       Expanded(
                         child: FilledButton.icon(
                           style: isCompleted
@@ -433,73 +557,6 @@ class _FlashcardLaunchCard extends StatelessWidget {
                   ),
                   Text(
                     'Lật thẻ ghi nhớ & lên lịch ôn tập thông minh',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.play_arrow_rounded, color: colors.primary),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _KanjiWritingLaunchCard extends StatelessWidget {
-  final int count;
-  final VoidCallback onTap;
-
-  const _KanjiWritingLaunchCard({required this.count, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              colors.primary.withValues(alpha: 0.12),
-              colors.secondary.withValues(alpha: 0.10),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: colors.primary.withValues(alpha: 0.30)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: colors.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.draw_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Luyện viết Kanji SRS ($count chữ)',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                  Text(
-                    'Tập viết trên ô Genkouyoushi & ôn tập SRS',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -856,77 +913,14 @@ class _EmptyTabState extends StatelessWidget {
   }
 }
 
-class _KaiwaLaunchCard extends StatelessWidget {
-  final int count;
-  final VoidCallback onTap;
-
-  const _KaiwaLaunchCard({required this.count, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              colors.primary.withValues(alpha: 0.12),
-              colors.secondary.withValues(alpha: 0.10),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: colors.primary.withValues(alpha: 0.30)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: colors.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.record_voice_over_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Luyện Kaiwa & Nhập vai ($count câu)',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                  Text(
-                    'Nghe hội thoại theo giới tính & thực hành đóng vai',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.play_arrow_rounded, color: colors.primary),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _KaiwaPreviewCard extends StatelessWidget {
   final KaiwaLine line;
+  final bool isActive;
 
-  const _KaiwaPreviewCard({required this.line});
+  const _KaiwaPreviewCard({
+    required this.line,
+    this.isActive = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -939,6 +933,13 @@ class _KaiwaPreviewCard extends StatelessWidget {
         : (isDark ? AppPalette.sakuraSoft : AppPalette.sakura);
 
     return Card(
+      color: isActive ? colors.primary.withValues(alpha: 0.08) : null,
+      shape: isActive
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: BorderSide(color: colors.primary, width: 1.5),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
