@@ -352,8 +352,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             SizedBox(width: 8),
           ],
           bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.center,
+            isScrollable: false,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             dividerColor: colors.outline,
             tabs: [
               _SectionTab(
@@ -633,15 +633,21 @@ class _SectionTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tab(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label),
-          if (isDone) ...[
-            const SizedBox(width: 5),
-            Icon(Icons.check_circle_rounded, size: 15, color: doneColor),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(fontSize: 12.5),
+            ),
+            if (isDone) ...[
+              const SizedBox(width: 4),
+              Icon(Icons.check_circle_rounded, size: 14, color: doneColor),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
