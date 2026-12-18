@@ -680,7 +680,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                   maxCrossAxisExtent: 260,
                                   mainAxisSpacing: 12,
                                   crossAxisSpacing: 12,
-                                  childAspectRatio: 0.84,
+                                  mainAxisExtent: 224,
                                 ),
                                 delegate: SliverChildBuilderDelegate(
                                   (_, index) {
@@ -1455,7 +1455,7 @@ class _KanjiGridCard extends StatelessWidget {
         onTap: onTap,
         onDoubleTap: onToggleDone,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
