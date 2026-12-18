@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/audio/japanese_tts_service.dart';
 import '../../core/db/app_database.dart';
+import '../../core/settings/display_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/japanese_audio_button.dart';
 import '../../repositories/curriculum_repository.dart';
@@ -218,6 +219,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
+          actions: const [DisplayToggleButtons()],
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.center,
@@ -579,6 +581,7 @@ class _VocabCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final settings = DisplaySettingsScope.of(context);
 
     return Card(
       child: Padding(
@@ -602,7 +605,7 @@ class _VocabCard extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      if (item.reading.isNotEmpty)
+                      if (settings.showReading && item.reading.isNotEmpty)
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -647,13 +650,15 @@ class _VocabCard extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              item.meaning,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+            if (settings.showMeaningVi) ...[
+              const SizedBox(height: 8),
+              Text(
+                item.meaning,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
+            ],
             if (item.exampleJp.isNotEmpty) ...[
               const SizedBox(height: 12),
               Container(
@@ -687,7 +692,7 @@ class _VocabCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (item.exampleVi.isNotEmpty) ...[
+                    if (settings.showMeaningVi && item.exampleVi.isNotEmpty) ...[
                       const SizedBox(height: 3),
                       Text(
                         item.exampleVi,
@@ -714,6 +719,7 @@ class _GrammarCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final settings = DisplaySettingsScope.of(context);
 
     return Card(
       child: Padding(
@@ -736,11 +742,13 @@ class _GrammarCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            Text(
-              point.explanation,
-              style: theme.textTheme.bodyMedium,
-            ),
+            if (settings.showMeaningVi) ...[
+              const SizedBox(height: 12),
+              Text(
+                point.explanation,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
             if (point.exampleJp.isNotEmpty) ...[
               const SizedBox(height: 12),
               Container(
@@ -775,7 +783,7 @@ class _GrammarCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (point.exampleVi.isNotEmpty) ...[
+                    if (settings.showMeaningVi && point.exampleVi.isNotEmpty) ...[
                       const SizedBox(height: 3),
                       Text(
                         point.exampleVi,
@@ -802,6 +810,7 @@ class _KanjiGridCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final settings = DisplaySettingsScope.of(context);
 
     return Card(
       child: Padding(
@@ -852,25 +861,27 @@ class _KanjiGridCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              kanji.meaning,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+            if (settings.showMeaningVi) ...[
+              const SizedBox(height: 10),
+              Text(
+                kanji.meaning,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            ],
             const Spacer(),
-            if (kanji.onyomi.isNotEmpty)
+            if (settings.showReading && kanji.onyomi.isNotEmpty)
               Text(
                 'On: ${kanji.onyomi}',
                 style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-            if (kanji.kunyomi.isNotEmpty)
+            if (settings.showReading && kanji.kunyomi.isNotEmpty)
               Text(
                 'Kun: ${kanji.kunyomi}',
                 style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
@@ -926,6 +937,7 @@ class _KaiwaPreviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final settings = DisplaySettingsScope.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isMale = line.speakerGender.toLowerCase() == 'male';
     final speakerColor = isMale
@@ -991,7 +1003,7 @@ class _KaiwaPreviewCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            if (line.reading.isNotEmpty) ...[
+            if (settings.showReading && line.reading.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 line.reading,
@@ -1000,11 +1012,13 @@ class _KaiwaPreviewCard extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 6),
-            Text(
-              line.meaningVi,
-              style: theme.textTheme.bodySmall,
-            ),
+            if (settings.showMeaningVi) ...[
+              const SizedBox(height: 6),
+              Text(
+                line.meaningVi,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
           ],
         ),
       ),

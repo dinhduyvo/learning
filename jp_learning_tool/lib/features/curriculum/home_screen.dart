@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart';
+import '../../core/settings/display_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/curriculum_repository.dart';
@@ -173,6 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          const DisplayToggleButtons(),
           IconButton(
             tooltip: isDark ? 'Chế độ sáng' : 'Chế độ tối',
             icon: Icon(

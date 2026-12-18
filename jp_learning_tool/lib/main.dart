@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/db/app_database.dart';
 import 'core/db/seed_loader.dart';
 import 'core/session/session_service.dart';
+import 'core/settings/display_settings.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/curriculum/home_screen.dart';
@@ -21,6 +22,8 @@ Future<void> main() async {
   final curriculumRepo = CurriculumRepository(db);
   final studyRepo = StudyRepository(db);
   final currentUser = await authRepo.getCurrentUser();
+  final displaySettings = DisplaySettingsController();
+  await displaySettings.load();
 
   runApp(
     JpLearningApp(
@@ -28,6 +31,7 @@ Future<void> main() async {
       authRepository: authRepo,
       curriculumRepository: curriculumRepo,
       studyRepository: studyRepo,
+      displaySettings: displaySettings,
     ),
   );
 }
@@ -37,6 +41,7 @@ class JpLearningApp extends StatefulWidget {
   final AuthRepository authRepository;
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
+  final DisplaySettingsController displaySettings;
 
   const JpLearningApp({
     super.key,
@@ -44,6 +49,7 @@ class JpLearningApp extends StatefulWidget {
     required this.authRepository,
     required this.curriculumRepository,
     required this.studyRepository,
+    required this.displaySettings,
   });
 
   @override
@@ -72,7 +78,9 @@ class _JpLearningAppState extends State<JpLearningApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return DisplaySettingsScope(
+      controller: widget.displaySettings,
+      child: MaterialApp(
       title: 'JP Learning Tool',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
@@ -94,6 +102,7 @@ class _JpLearningAppState extends State<JpLearningApp> {
               themeMode: _themeMode,
               onToggleTheme: _toggleTheme,
             ),
+      ),
     );
   }
 }

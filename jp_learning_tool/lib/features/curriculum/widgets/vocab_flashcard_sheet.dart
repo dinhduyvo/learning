@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/japanese_audio_button.dart';
 import '../../../repositories/study_repository.dart';
@@ -30,7 +31,6 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
   late final AnimationController _flipController;
   int _currentIndex = 0;
   bool _isFlipped = false;
-  bool _showReadingOnFront = true;
   bool _isFinished = false;
   int _reviewedCount = 0;
 
@@ -138,20 +138,7 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                     ],
                   ),
                 ),
-                if (!_isFinished)
-                  IconButton(
-                    tooltip: _showReadingOnFront
-                        ? 'Ẩn phiên âm mặt trước'
-                        : 'Hiện phiên âm mặt trước',
-                    icon: Icon(
-                      _showReadingOnFront
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                    onPressed: () => setState(
-                      () => _showReadingOnFront = !_showReadingOnFront,
-                    ),
-                  ),
+                const DisplayToggleButtons(),
                 IconButton(
                   tooltip: 'Đóng',
                   icon: const Icon(Icons.close_rounded),
@@ -257,10 +244,7 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                               transform: Matrix4.identity()..rotateY(math.pi),
                               child: _FlashcardBack(item: item),
                             )
-                          : _FlashcardFront(
-                              item: item,
-                              showReading: _showReadingOnFront,
-                            ),
+                          : _FlashcardFront(item: item),
                     );
                   },
                 ),
@@ -335,14 +319,14 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
 
 class _FlashcardFront extends StatelessWidget {
   final VocabItem item;
-  final bool showReading;
 
-  const _FlashcardFront({required this.item, required this.showReading});
+  const _FlashcardFront({required this.item});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final settings = DisplaySettingsScope.of(context);
 
     return Card(
       child: Container(
@@ -391,7 +375,7 @@ class _FlashcardFront extends StatelessWidget {
                 ),
               ],
             ),
-            if (showReading && item.reading.isNotEmpty) ...[
+            if (settings.showReading && item.reading.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
                 item.reading,
@@ -432,6 +416,7 @@ class _FlashcardBack extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final settings = DisplaySettingsScope.of(context);
 
     return Card(
       child: Container(
@@ -446,7 +431,9 @@ class _FlashcardBack extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    '${item.word} (${item.reading})',
+                    settings.showReading && item.reading.isNotEmpty
+                        ? '${item.word} (${item.reading})'
+                        : item.word,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -460,15 +447,17 @@ class _FlashcardBack extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              item.meaning,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: colors.primary,
+            if (settings.showMeaningVi) ...[
+              const SizedBox(height: 8),
+              Text(
+                item.meaning,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: colors.primary,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
+            ],
             if (item.exampleJp.isNotEmpty) ...[
               const SizedBox(height: 16),
               Container(
@@ -499,7 +488,8 @@ class _FlashcardBack extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (item.exampleVi.isNotEmpty) ...[
+                    if (settings.showMeaningVi &&
+                        item.exampleVi.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
                         item.exampleVi,

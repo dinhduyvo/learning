@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/kanji/kanji_stroke_service.dart';
+import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../repositories/study_repository.dart';
 
@@ -235,6 +236,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                     ],
                   ),
                 ),
+                const DisplayToggleButtons(),
                 IconButton(
                   tooltip: 'Đóng',
                   icon: const Icon(Icons.close_rounded),
@@ -561,6 +563,11 @@ class _KanjiPromptCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final settings = DisplaySettingsScope.of(context);
+    final hasReadings =
+        settings.showReading &&
+        (kanji.onyomi.isNotEmpty || kanji.kunyomi.isNotEmpty);
+    final bothHidden = !settings.showMeaningVi && !hasReadings;
 
     return Card(
       child: Padding(
@@ -571,13 +578,22 @@ class _KanjiPromptCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    kanji.meaning,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: colors.primary,
-                    ),
-                  ),
+                  child: settings.showMeaningVi
+                      ? Text(
+                          kanji.meaning,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: colors.primary,
+                          ),
+                        )
+                      : bothHidden
+                          ? Text(
+                              'Đang ẩn nghĩa & phiên âm',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontStyle: FontStyle.italic,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
                 ),
                 Container(
                   padding:
@@ -595,7 +611,7 @@ class _KanjiPromptCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (kanji.onyomi.isNotEmpty || kanji.kunyomi.isNotEmpty) ...[
+            if (hasReadings) ...[
               const SizedBox(height: 8),
               Wrap(
                 spacing: 12,

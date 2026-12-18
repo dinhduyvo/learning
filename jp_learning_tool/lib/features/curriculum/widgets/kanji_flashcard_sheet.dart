@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../repositories/study_repository.dart';
 
@@ -135,6 +136,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
                     ],
                   ),
                 ),
+                const DisplayToggleButtons(),
                 IconButton(
                   tooltip: 'Đóng',
                   onPressed: () => Navigator.of(context).pop(),
@@ -373,6 +375,9 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
     KanjiItem item,
   ) {
     final accent = isDark ? AppPalette.indigoSoft : AppPalette.indigo;
+    final settings = DisplaySettingsScope.of(context);
+    final showReadings = settings.showReading &&
+        (item.onyomi.isNotEmpty || item.kunyomi.isNotEmpty);
     return Container(
       constraints: const BoxConstraints(minHeight: 240),
       padding: const EdgeInsets.all(24),
@@ -392,17 +397,19 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
               color: colors.onSurface,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            item.meaning,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: accent,
+          if (settings.showMeaningVi) ...[
+            const SizedBox(height: 8),
+            Text(
+              item.meaning,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: accent,
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          if (item.onyomi.isNotEmpty)
+          ],
+          if (showReadings) const SizedBox(height: 14),
+          if (settings.showReading && item.onyomi.isNotEmpty)
             Text(
               'Onyomi: ${item.onyomi}',
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -410,7 +417,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
               ),
               textAlign: TextAlign.center,
             ),
-          if (item.kunyomi.isNotEmpty) ...[
+          if (settings.showReading && item.kunyomi.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               'Kunyomi: ${item.kunyomi}',

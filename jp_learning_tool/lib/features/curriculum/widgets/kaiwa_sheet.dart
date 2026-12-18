@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/audio/japanese_tts_service.dart';
 import '../../../core/db/app_database.dart';
+import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
 
 enum KaiwaMode { study, roleplay }
@@ -275,6 +276,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                       ],
                     ),
                   ),
+                  const DisplayToggleButtons(),
                   IconButton(
                     tooltip: 'Đóng',
                     icon: const Icon(Icons.close_rounded),
@@ -647,6 +649,7 @@ class _KaiwaLineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final settings = DisplaySettingsScope.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isMale = line.speakerGender.toLowerCase() == 'male';
     final speakerColor = isMale
@@ -711,7 +714,7 @@ class _KaiwaLineTile extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      if (line.reading.isNotEmpty) ...[
+                      if (settings.showReading && line.reading.isNotEmpty) ...[
                         const SizedBox(height: 3),
                         Text(
                           line.reading,
@@ -720,11 +723,13 @@ class _KaiwaLineTile extends StatelessWidget {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 4),
-                      Text(
-                        line.meaningVi,
-                        style: theme.textTheme.bodySmall,
-                      ),
+                      if (settings.showMeaningVi) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          line.meaningVi,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
                     ],
                   ],
                 ),
