@@ -1,0 +1,2063 @@
+{
+  "version": "5",
+  "lessons": [
+    {
+      "id": "b2_01",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 1,
+      "title": "Unit 1: People and Relationships",
+      "description": "Các thì hiện tại nâng cao và từ vựng miêu tả tính cách, mối quan hệ xã hội.",
+      "vocab": [
+        {
+          "id": "b2_01_v01",
+          "word": "empathy",
+          "reading": "",
+          "meaning": "Sự đồng cảm, thấu hiểu cảm xúc người khác",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Strong leadership depends on listening with genuine empathy.",
+          "exampleVi": "Khả năng lãnh đạo vững vàng phụ thuộc vào việc lắng nghe với sự đồng cảm chân thành."
+        },
+        {
+          "id": "b2_01_v02",
+          "word": "conscientious",
+          "reading": "",
+          "meaning": "Tận tâm, chu đáo và có trách nhiệm",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "She is a conscientious colleague who always double-checks her reports.",
+          "exampleVi": "Cô ấy là một đồng nghiệp tận tâm, luôn kiểm tra kỹ báo cáo của mình."
+        },
+        {
+          "id": "b2_01_v03",
+          "word": "reconcile",
+          "reading": "",
+          "meaning": "Hòa giải, làm lành",
+          "partOfSpeech": "Verb",
+          "exampleJp": "After a frank conversation, the two friends managed to reconcile.",
+          "exampleVi": "Sau cuộc trò chuyện thẳng thắn, hai người bạn đã làm lành với nhau."
+        },
+        {
+          "id": "b2_01_v04",
+          "word": "outspoken",
+          "reading": "",
+          "meaning": "Thẳng thắn, bộc trực",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Although he is outspoken, his feedback is always constructive.",
+          "exampleVi": "Dù anh ấy rất thẳng thắn, góp ý của anh luôn mang tính xây dựng."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_01_g01",
+          "pattern": "Present Continuous for Annoying Habits (always / constantly)",
+          "explanation": "Dùng hiện tại tiếp diễn với always/constantly để diễn tả thói quen lặp đi lặp lại gây khó chịu.",
+          "exampleJp": "He is constantly interrupting others during team meetings.",
+          "exampleVi": "Anh ta cứ liên tục ngắt lời người khác trong các cuộc họp nhóm."
+        },
+        {
+          "id": "b2_01_g02",
+          "pattern": "Dynamic vs. Stative Uses of Verbs (think, see, have)",
+          "explanation": "Một số động từ như think, have, see mang nghĩa trạng thái ở hiện tại đơn nhưng mang nghĩa hành động ở hiện tại tiếp diễn.",
+          "exampleJp": "I think she is right, and I am thinking of apologising today.",
+          "exampleVi": "Tôi cho rằng cô ấy đúng, và tôi đang cân nhắc việc xin lỗi hôm nay."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_01_kw01",
+          "lineOrder": 1,
+          "speakerName": "Rachel",
+          "speakerGender": "female",
+          "textJp": "You seem unusually quiet today. Is everything alright with your project partner?",
+          "reading": "",
+          "meaningVi": "Hôm nay trông bạn trầm tư lạ thường. Mọi chuyện với bạn cùng nhóm ổn chứ?"
+        },
+        {
+          "id": "b2_01_kw02",
+          "lineOrder": 2,
+          "speakerName": "Oliver",
+          "speakerGender": "male",
+          "textJp": "Not really. He is always changing our slides at the last minute without telling me.",
+          "reading": "",
+          "meaningVi": "Không hẳn. Cậu ấy cứ thay đổi slide vào phút chót mà không báo cho mình."
+        },
+        {
+          "id": "b2_01_kw03",
+          "lineOrder": 3,
+          "speakerName": "Rachel",
+          "speakerGender": "female",
+          "textJp": "Have you explained how stressful that feels? He might just be trying to polish the details.",
+          "reading": "",
+          "meaningVi": "Bạn đã nói rõ cảm giác căng thẳng đó chưa? Có thể cậu ấy chỉ đang cố trau chuốt chi tiết thôi."
+        },
+        {
+          "id": "b2_01_kw04",
+          "lineOrder": 4,
+          "speakerName": "Oliver",
+          "speakerGender": "male",
+          "textJp": "Good point. I am meeting him for coffee at noon to agree on a clear deadline.",
+          "reading": "",
+          "meaningVi": "Có lý đấy. Trưa nay mình sẽ hẹn cậu ấy uống cà phê để thống nhất hạn chót rõ ràng."
+        }
+      ],
+      "reading": {
+        "id": "b2_01_r01",
+        "title": "The Art of Active Listening",
+        "passage": "In an age of constant notifications, giving someone your undivided attention has become rare. Psychologists note that many workplace misunderstandings happen not because people disagree, but because they listen only to prepare their own reply. Active listening requires slowing down, maintaining eye contact, and summarising what the speaker has just said before offering advice. When colleagues feel genuinely heard, trust grows faster and minor conflicts rarely escalate into lasting resentment.",
+        "translationVi": "Trong thời đại thông báo liên tục, việc dành cho ai đó sự chú ý trọn vẹn đã trở nên hiếm hoi. Các nhà tâm lý học nhận thấy nhiều hiểu lầm nơi công sở xảy ra không phải vì mọi người bất đồng quan điểm, mà vì họ chỉ nghe để chuẩn bị câu trả lời của mình. Lắng nghe chủ động đòi hỏi phải chậm lại, giữ giao tiếp bằng mắt và tóm tắt điều người nói vừa chia sẻ trước khi đưa ra lời khuyên. Khi đồng nghiệp cảm thấy được lắng nghe thực sự, niềm tin phát triển nhanh hơn và mâu thuẫn nhỏ hiếm khi leo thang thành sự oán giận kéo dài.",
+        "questions": [
+          {
+            "id": "b2_01_q01",
+            "questionOrder": 1,
+            "question": "According to psychologists, what causes many workplace misunderstandings?",
+            "options": [
+              "Lack of office space",
+              "Listening only to prepare one's own reply",
+              "Having too many team meetings",
+              "Working across different time zones"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Nhiều hiểu lầm xảy ra vì mọi người chỉ nghe để chuẩn bị câu trả lời của chính mình."
+          },
+          {
+            "id": "b2_01_q02",
+            "questionOrder": 2,
+            "question": "What should an active listener do before offering advice?",
+            "options": [
+              "Check their phone notifications",
+              "Interrupt with a better solution",
+              "Summarise what the speaker has just said",
+              "Change the topic to something lighter"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Lắng nghe chủ động yêu cầu tóm tắt lại điều người nói vừa trình bày trước khi góp ý."
+          },
+          {
+            "id": "b2_01_q03",
+            "questionOrder": 3,
+            "question": "What is the main benefit when colleagues feel genuinely heard?",
+            "options": [
+              "Trust grows faster and conflicts stay minor",
+              "Meetings become twice as long",
+              "Everyone agrees on every decision",
+              "Fewer emails are sent"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Niềm tin tăng nhanh hơn và các xung đột nhỏ hiếm khi leo thang."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_02",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 2,
+      "title": "Unit 2: Work and Careers",
+      "description": "Động từ khuyết thiếu chỉ nghĩa vụ/khả năng và từ vựng môi trường công việc chuyên nghiệp.",
+      "vocab": [
+        {
+          "id": "b2_02_v01",
+          "word": "collaborate",
+          "reading": "",
+          "meaning": "Hợp tác, cộng tác",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Designers and engineers collaborate closely on every product release.",
+          "exampleVi": "Các nhà thiết kế và kỹ sư hợp tác chặt chẽ trong mỗi lần ra mắt sản phẩm."
+        },
+        {
+          "id": "b2_02_v02",
+          "word": "redundant",
+          "reading": "",
+          "meaning": "Dư thừa; bị cắt giảm nhân sự",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Automation made several repetitive administrative tasks redundant.",
+          "exampleVi": "Tự động hóa đã khiến nhiều công việc hành chính lặp lại trở nên dư thừa."
+        },
+        {
+          "id": "b2_02_v03",
+          "word": "initiative",
+          "reading": "",
+          "meaning": "Sáng kiến, tính chủ động",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Managers appreciate employees who show initiative without waiting to be asked.",
+          "exampleVi": "Quản lý đánh giá cao nhân viên thể hiện tính chủ động mà không cần chờ nhắc."
+        },
+        {
+          "id": "b2_02_v04",
+          "word": "workload",
+          "reading": "",
+          "meaning": "Khối lượng công việc",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Delegating routine tasks helped balance the team's workload.",
+          "exampleVi": "Phân công các việc thường nhật giúp cân bằng khối lượng công việc của nhóm."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_02_g01",
+          "pattern": "Modals of Obligation (must / have to / ought to / need not)",
+          "explanation": "Phân biệt nghĩa vụ bắt buộc (must/have to), lời khuyên (ought to/should) và không cần thiết (don't have to / needn't).",
+          "exampleJp": "Applicants do not have to submit printed certificates at the first interview.",
+          "exampleVi": "Ứng viên không bắt buộc phải nộp bản cứng chứng chỉ ở vòng phỏng vấn đầu."
+        },
+        {
+          "id": "b2_02_g02",
+          "pattern": "Past Modals of Deduction (must have / might have / can't have + V3)",
+          "explanation": "Suy luận logic về một sự việc đã xảy ra trong quá khứ.",
+          "exampleJp": "She must have prepared thoroughly because she answered every technical question clearly.",
+          "exampleVi": "Chắc hẳn cô ấy đã chuẩn bị rất kỹ vì đã trả lời rành mạch mọi câu hỏi chuyên môn."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_02_kw01",
+          "lineOrder": 1,
+          "speakerName": "Sophia",
+          "speakerGender": "female",
+          "textJp": "How did your interview for the product analyst role go this morning?",
+          "reading": "",
+          "meaningVi": "Buổi phỏng vấn vị trí phân tích sản phẩm sáng nay của bạn thế nào?"
+        },
+        {
+          "id": "b2_02_kw02",
+          "lineOrder": 2,
+          "speakerName": "Marcus",
+          "speakerGender": "male",
+          "textJp": "Pretty well! They asked how I handle a heavy workload during product launches.",
+          "reading": "",
+          "meaningVi": "Khá ổn! Họ hỏi cách mình xử lý khối lượng công việc lớn khi ra mắt sản phẩm."
+        },
+        {
+          "id": "b2_02_kw03",
+          "lineOrder": 3,
+          "speakerName": "Sophia",
+          "speakerGender": "female",
+          "textJp": "You must have felt confident talking about your internship project.",
+          "reading": "",
+          "meaningVi": "Chắc hẳn bạn rất tự tin khi nói về dự án thực tập của mình."
+        },
+        {
+          "id": "b2_02_kw04",
+          "lineOrder": 4,
+          "speakerName": "Marcus",
+          "speakerGender": "male",
+          "textJp": "I did, and they said I need not take a second test—just a final chat with the director.",
+          "reading": "",
+          "meaningVi": "Đúng vậy, họ bảo mình không cần làm bài kiểm tra thứ hai nữa—chỉ cần trao đổi cuối với giám đốc."
+        }
+      ],
+      "reading": {
+        "id": "b2_02_r01",
+        "title": "Rethinking the Four-Day Workweek",
+        "passage": "Several mid-sized companies have recently trialled a four-day workweek without reducing employee salaries. Rather than squeezing forty hours into four exhausting days, participating firms redesigned their schedules by cutting unnecessary meetings and automating repetitive reporting. Early results were striking: staff reported lower burnout, sick days fell by a third, and overall output remained steady or improved. Critics caution that customer-facing industries may still need rotating shifts, yet the trials prove that productivity depends more on focus than on hours spent at a desk.",
+        "translationVi": "Một số công ty quy mô vừa gần đây đã thử nghiệm tuần làm việc bốn ngày mà không giảm lương nhân viên. Thay vì dồn bốn mươi giờ vào bốn ngày kiệt sức, các doanh nghiệp tham gia thiết kế lại lịch trình bằng cách cắt bỏ cuộc họp không cần thiết và tự động hóa báo cáo lặp lại. Kết quả ban đầu rất ấn tượng: nhân viên ít kiệt sức hơn, ngày nghỉ ốm giảm một phần ba và sản lượng chung giữ nguyên hoặc tăng. Dù có ý kiến thận trọng rằng ngành dịch vụ khách hàng vẫn cần xoay ca, các thử nghiệm chứng minh năng suất phụ thuộc vào sự tập trung hơn là số giờ ngồi bàn làm việc.",
+        "questions": [
+          {
+            "id": "b2_02_q01",
+            "questionOrder": 1,
+            "question": "How did participating firms make the four-day workweek possible?",
+            "options": [
+              "By cutting employee salaries by twenty percent",
+              "By cutting unnecessary meetings and automating repetitive reporting",
+              "By requiring ten-hour shifts every day",
+              "By closing customer support completely"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Các công ty cắt giảm cuộc họp không cần thiết và tự động hóa báo cáo lặp lại."
+          },
+          {
+            "id": "b2_02_q02",
+            "questionOrder": 2,
+            "question": "What happened to sick days during the trials?",
+            "options": [
+              "They doubled",
+              "They stayed unchanged",
+              "They fell by a third",
+              "They were banned"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Đoạn văn nêu: 'sick days fell by a third'."
+          },
+          {
+            "id": "b2_02_q03",
+            "questionOrder": 3,
+            "question": "What do the trials suggest about productivity?",
+            "options": [
+              "It depends more on focus than on hours at a desk",
+              "It only works in large factories",
+              "Longer hours always produce better results",
+              "Customer-facing staff cannot collaborate"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Năng suất phụ thuộc vào sự tập trung nhiều hơn là số giờ ngồi tại bàn làm việc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_03",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 3,
+      "title": "Unit 3: Science and Technology",
+      "description": "Cấu trúc tương lai, câu điều kiện và từ vựng khoa học – công nghệ.",
+      "vocab": [
+        {
+          "id": "b2_03_v01",
+          "word": "breakthrough",
+          "reading": "",
+          "meaning": "Bước đột phá",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Battery storage has seen a major breakthrough in charging speed.",
+          "exampleVi": "Công nghệ lưu trữ pin đã chứng kiến bước đột phá lớn về tốc độ sạc."
+        },
+        {
+          "id": "b2_03_v02",
+          "word": "sustainable",
+          "reading": "",
+          "meaning": "Bền vững, thân thiện lâu dài",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Engineers are designing sustainable materials to replace single-use plastics.",
+          "exampleVi": "Các kỹ sư đang thiết kế vật liệu bền vững để thay thế nhựa dùng một lần."
+        },
+        {
+          "id": "b2_03_v03",
+          "word": "prototype",
+          "reading": "",
+          "meaning": "Nguyên mẫu thử nghiệm",
+          "partOfSpeech": "Noun",
+          "exampleJp": "The lab will test a working prototype before mass production begins.",
+          "exampleVi": "Phòng thí nghiệm sẽ thử nghiệm nguyên mẫu hoạt động trước khi sản xuất hàng loạt."
+        },
+        {
+          "id": "b2_03_v04",
+          "word": "accuracy",
+          "reading": "",
+          "meaning": "Độ chính xác",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Modern sensors measure air quality with remarkable accuracy.",
+          "exampleVi": "Các cảm biến hiện đại đo chất lượng không khí với độ chính xác đáng kinh ngạc."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_03_g01",
+          "pattern": "Future Continuous & Future Perfect (will be V-ing / will have V3)",
+          "explanation": "Future Continuous diễn tả hành động đang diễn ra tại một mốc tương lai; Future Perfect diễn tả hành động hoàn tất trước một mốc tương lai.",
+          "exampleJp": "By 2030, researchers will have deployed smart sensors across most coastal cities.",
+          "exampleVi": "Đến năm 2030, các nhà nghiên cứu sẽ đã triển khai cảm biến thông minh khắp hầu hết các thành phố ven biển."
+        },
+        {
+          "id": "b2_03_g02",
+          "pattern": "Mixed & Second Conditionals (If + Past Simple, would + V)",
+          "explanation": "Giả định tình huống không có thật ở hiện tại hoặc kết quả giả định.",
+          "exampleJp": "If solar panels were lighter, drones could stay airborne for much longer.",
+          "exampleVi": "Nếu tấm pin mặt trời nhẹ hơn, thiết bị bay không người lái có thể bay lâu hơn nhiều."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_03_kw01",
+          "lineOrder": 1,
+          "speakerName": "Elena",
+          "speakerGender": "female",
+          "textJp": "When will your team be demonstrating the water-quality sensor prototype?",
+          "reading": "",
+          "meaningVi": "Khi nào nhóm bạn sẽ trình diễn nguyên mẫu cảm biến chất lượng nước?"
+        },
+        {
+          "id": "b2_03_kw02",
+          "lineOrder": 2,
+          "speakerName": "Noah",
+          "speakerGender": "male",
+          "textJp": "We will have finished calibrating the device by Thursday, so Friday morning works.",
+          "reading": "",
+          "meaningVi": "Chúng mình sẽ hiệu chỉnh xong thiết bị trước thứ Năm, nên sáng thứ Sáu là hợp lý."
+        },
+        {
+          "id": "b2_03_kw03",
+          "lineOrder": 3,
+          "speakerName": "Elena",
+          "speakerGender": "female",
+          "textJp": "If it runs on solar power, could rural stations use it offline?",
+          "reading": "",
+          "meaningVi": "Nếu nó chạy bằng năng lượng mặt trời, các trạm vùng nông thôn có dùng ngoại tuyến được không?"
+        },
+        {
+          "id": "b2_03_kw04",
+          "lineOrder": 4,
+          "speakerName": "Noah",
+          "speakerGender": "male",
+          "textJp": "Yes, it stores readings locally and syncs whenever a signal is available.",
+          "reading": "",
+          "meaningVi": "Có chứ, nó lưu dữ liệu cục bộ và đồng bộ bất cứ khi nào có tín hiệu."
+        }
+      ],
+      "reading": {
+        "id": "b2_03_r01",
+        "title": "Smart Grids and Clean Energy Storage",
+        "passage": "Renewable energy from wind and solar farms has become much cheaper, yet power supply still fluctuates with the weather. To solve this problem, utilities are building smart grids paired with large battery stations. When sunlight is abundant at noon, excess electricity charges grid-scale batteries instead of going to waste. Later in the evening, automated software distributes that stored power to neighbourhoods where demand peaks. By the end of this decade, energy experts expect smart storage will have cut fossil-fuel backup use dramatically.",
+        "translationVi": "Năng lượng tái tạo từ các trang trại gió và mặt trời đã rẻ hơn nhiều, nhưng nguồn cung điện vẫn biến động theo thời tiết. Để giải quyết vấn đề này, các công ty điện lực đang xây dựng lưới điện thông minh kết hợp trạm pin lớn. Khi ánh nắng dồi dào vào buổi trưa, điện dư thừa sẽ sạc vào pin quy mô lưới điện thay vì bị lãng phí. Đến tối, phần mềm tự động phân phối lượng điện dự trữ đó tới các khu dân cư có nhu cầu cao điểm. Vào cuối thập kỷ này, các chuyên gia năng lượng kỳ vọng hệ thống lưu trữ thông minh sẽ giảm đáng kể việc dùng nhiên liệu hóa thạch dự phòng.",
+        "questions": [
+          {
+            "id": "b2_03_q01",
+            "questionOrder": 1,
+            "question": "What challenge of wind and solar energy is mentioned?",
+            "options": [
+              "They are too expensive to install",
+              "Power supply fluctuates with the weather",
+              "They cannot power neighbourhoods",
+              "Batteries cannot store electricity"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Nguồn cung điện từ gió và mặt trời vẫn biến động theo thời tiết."
+          },
+          {
+            "id": "b2_03_q02",
+            "questionOrder": 2,
+            "question": "What happens to excess electricity at noon?",
+            "options": [
+              "It is wasted automatically",
+              "It charges grid-scale batteries",
+              "It turns off automated software",
+              "It is sold only to factories"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Điện dư vào buổi trưa được sạc vào các trạm pin quy mô lưới điện."
+          },
+          {
+            "id": "b2_03_q03",
+            "questionOrder": 3,
+            "question": "What do experts expect by the end of this decade?",
+            "options": [
+              "Smart storage will have cut fossil-fuel backup use dramatically",
+              "Solar farms will stop operating at noon",
+              "Electricity demand will disappear",
+              "All batteries will be replaced by coal"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Chuyên gia kỳ vọng lưu trữ thông minh sẽ giảm mạnh việc dùng nhiên liệu hóa thạch dự phòng."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_04",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 4,
+      "title": "Unit 4: Hobbies, Sport and Games",
+      "description": "Các thì quá khứ nâng cao và cấu trúc would / be used to trong chủ đề sở thích & thể thao.",
+      "vocab": [
+        {
+          "id": "b2_04_v01",
+          "word": "opponent",
+          "reading": "",
+          "meaning": "Đối thủ thi đấu",
+          "partOfSpeech": "Noun",
+          "exampleJp": "She studied her opponent's serve carefully before the tennis final.",
+          "exampleVi": "Cô ấy nghiên cứu kỹ cú giao bóng của đối thủ trước trận chung kết quần vợt."
+        },
+        {
+          "id": "b2_04_v02",
+          "word": "spectator",
+          "reading": "",
+          "meaning": "Khán giả (xem trực tiếp sự kiện thể thao)",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Every spectator in the stadium stood up to applaud the marathon winner.",
+          "exampleVi": "Mọi khán giả trong sân vận động đều đứng dậy vỗ tay chúc mừng người thắng giải marathon."
+        },
+        {
+          "id": "b2_04_v03",
+          "word": "perseverance",
+          "reading": "",
+          "meaning": "Sự kiên trì, bền bỉ",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Mastering a musical instrument demands daily practice and perseverance.",
+          "exampleVi": "Làm chủ một nhạc cụ đòi hỏi sự luyện tập hằng ngày và tính kiên trì."
+        },
+        {
+          "id": "b2_04_v04",
+          "word": "recreational",
+          "reading": "",
+          "meaning": "Mang tính giải trí, tiêu khiển",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "The town built new recreational trails for weekend hikers and cyclists.",
+          "exampleVi": "Thị trấn đã xây dựng các tuyến đường giải trí mới cho người đi bộ đường dài và đạp xe cuối tuần."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_04_g01",
+          "pattern": "would vs. used to for Past Habits",
+          "explanation": "used to dùng cho cả hành động và trạng thái trong quá khứ; would chỉ dùng cho hành động lặp đi lặp lại (không dùng với động từ trạng thái).",
+          "exampleJp": "Every summer, our rowing club would train at dawn, and we used to have a wooden boathouse.",
+          "exampleVi": "Mỗi mùa hè, câu lạc bộ chèo thuyền của chúng tôi thường tập lúc bình minh, và trước đây chúng tôi từng có một nhà thuyền bằng gỗ."
+        },
+        {
+          "id": "b2_04_g02",
+          "pattern": "be / get used to + V-ing / Noun",
+          "explanation": "Diễn tả việc đã quen với (be used to) hoặc đang dần quen với (get used to) một điều gì đó.",
+          "exampleJp": "After a month of coastal training, the runners got used to waking up at five.",
+          "exampleVi": "Sau một tháng tập huấn ven biển, các vận động viên đã quen với việc dậy lúc năm giờ sáng."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_04_kw01",
+          "lineOrder": 1,
+          "speakerName": "Hannah",
+          "speakerGender": "female",
+          "textJp": "How are you finding the evening climbing sessions so far?",
+          "reading": "",
+          "meaningVi": "Đến giờ bạn thấy các buổi leo núi nhân tạo buổi tối thế nào?"
+        },
+        {
+          "id": "b2_04_kw02",
+          "lineOrder": 2,
+          "speakerName": "Liam",
+          "speakerGender": "male",
+          "textJp": "Tough at first, because I was not used to gripping small holds for an hour.",
+          "reading": "",
+          "meaningVi": "Lúc đầu hơi vất vả vì mình chưa quen bám các mấu nhỏ suốt một tiếng."
+        },
+        {
+          "id": "b2_04_kw03",
+          "lineOrder": 3,
+          "speakerName": "Hannah",
+          "speakerGender": "female",
+          "textJp": "You will get used to it quickly. When I started, my forearms would ache every Tuesday.",
+          "reading": "",
+          "meaningVi": "Bạn sẽ quen nhanh thôi. Hồi mới tập, thứ Ba nào cẳng tay mình cũng đau nhức."
+        },
+        {
+          "id": "b2_04_kw04",
+          "lineOrder": 4,
+          "speakerName": "Liam",
+          "speakerGender": "male",
+          "textJp": "That is reassuring! By next month, I hope to climb the intermediate wall smoothly.",
+          "reading": "",
+          "meaningVi": "Nghe vậy yên tâm hẳn! Sang tháng sau mình hy vọng leo mượt bức tường trình độ trung cấp."
+        }
+      ],
+      "reading": {
+        "id": "b2_04_r01",
+        "title": "Why Amateur Leagues Thrive",
+        "passage": "While professional sports draw millions of television viewers, local amateur leagues quietly anchor community life. In many towns, teachers, nurses, and engineers gather after work for netball, five-a-side football, or badminton matches. Unlike elite athletes, recreational players rarely focus on trophies. Instead, they value steady routines, friendly rivalry, and the chance to disconnect from work emails. Sports sociologists note that people who belong to a local club are far more likely to stay physically active into their fifties than those who exercise alone.",
+        "translationVi": "Trong khi thể thao chuyên nghiệp thu hút hàng triệu khán giả truyền hình, các giải đấu nghiệp dư địa phương lại âm thầm gắn kết đời sống cộng đồng. Ở nhiều thị trấn, giáo viên, y tá và kỹ sư tụ họp sau giờ làm để chơi bóng rổ, bóng đá năm người hay cầu lông. Khác với vận động viên đỉnh cao, người chơi phong trào hiếm khi đặt nặng cúp vô địch. Thay vào đó, họ trân trọng thói quen đều đặn, sự cạnh tranh thân thiện và cơ hội tách khỏi email công việc. Các nhà xã hội học thể thao nhận thấy những người tham gia câu lạc bộ địa phương có khả năng duy trì vận động đến tuổi năm mươi cao hơn hẳn người tập một mình.",
+        "questions": [
+          {
+            "id": "b2_04_q01",
+            "questionOrder": 1,
+            "question": "What do recreational players value most in amateur leagues?",
+            "options": [
+              "Winning expensive trophies",
+              "Television coverage",
+              "Steady routines and friendly rivalry",
+              "Strict professional contracts"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Họ coi trọng thói quen đều đặn, cạnh tranh thân thiện và cơ hội tách khỏi công việc."
+          },
+          {
+            "id": "b2_04_q02",
+            "questionOrder": 2,
+            "question": "What do sports sociologists observe about local club members?",
+            "options": [
+              "They quit sports in their thirties",
+              "They are more likely to stay active into their fifties",
+              "They prefer exercising alone at home",
+              "They spend less time working"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Thành viên câu lạc bộ địa phương dễ duy trì vận động đến tuổi 50 hơn người tập một mình."
+          },
+          {
+            "id": "b2_04_q03",
+            "questionOrder": 3,
+            "question": "Who typically participates in these after-work leagues?",
+            "options": [
+              "Only retired athletes",
+              "Ordinary professionals such as teachers and engineers",
+              "University students exclusively",
+              "Full-time coaches"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Giáo viên, y tá, kỹ sư và nhiều người đi làm bình thường tham gia sau giờ làm."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_05",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 5,
+      "title": "Unit 5: The Media and Communication",
+      "description": "Câu bị động nâng cao, cấu trúc tường thuật bị động và thể truyền khiến trong truyền thông.",
+      "vocab": [
+        {
+          "id": "b2_05_v01",
+          "word": "broadcast",
+          "reading": "",
+          "meaning": "Phát sóng; chương trình phát sóng",
+          "partOfSpeech": "Verb / Noun",
+          "exampleJp": "The documentary will be broadcast live across three regional channels.",
+          "exampleVi": "Bộ phim tài liệu sẽ được phát sóng trực tiếp trên ba kênh khu vực."
+        },
+        {
+          "id": "b2_05_v02",
+          "word": "credibility",
+          "reading": "",
+          "meaning": "Độ tin cậy, uy tín",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Fact-checking every source protects a newsroom's credibility.",
+          "exampleVi": "Kiểm chứng mọi nguồn tin giúp bảo vệ uy tín của tòa soạn."
+        },
+        {
+          "id": "b2_05_v03",
+          "word": "editorial",
+          "reading": "",
+          "meaning": "Bài xã luận; thuộc về biên tập",
+          "partOfSpeech": "Noun / Adjective",
+          "exampleJp": "Sunday's editorial examined how local libraries adapt to digital reading.",
+          "exampleVi": "Bài xã luận Chủ nhật phân tích cách thư viện địa phương thích nghi với việc đọc số."
+        },
+        {
+          "id": "b2_05_v04",
+          "word": "bias",
+          "reading": "",
+          "meaning": "Thiên kiến, sự thiên vị",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Media literacy courses train readers to spot hidden bias in headlines.",
+          "exampleVi": "Các khóa học hiểu biết truyền thông rèn cho độc giả cách nhận ra thiên kiến ẩn trong tiêu đề."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_05_g01",
+          "pattern": "Impersonal Passive (It is said that... / He is believed to...)",
+          "explanation": "Dùng khi trích dẫn thông tin, tin đồn hoặc nhận định chung một cách trang trọng.",
+          "exampleJp": "The podcast is reported to have reached two million listeners this quarter.",
+          "exampleVi": "Podcast này được đưa tin là đã đạt hai triệu người nghe trong quý này."
+        },
+        {
+          "id": "b2_05_g02",
+          "pattern": "Causative Passive (have / get something done)",
+          "explanation": "Nhấn mạnh việc sắp xếp hoặc thuê đơn vị chuyên môn thực hiện dịch vụ.",
+          "exampleJp": "The magazine had its archive digitised by a specialist studio last month.",
+          "exampleVi": "Tạp chí đã thuê một studio chuyên môn số hóa kho lưu trữ vào tháng trước."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_05_kw01",
+          "lineOrder": 1,
+          "speakerName": "Daniel",
+          "speakerGender": "male",
+          "textJp": "Did you hear that the local radio station is expanding its morning news show?",
+          "reading": "",
+          "meaningVi": "Bạn có nghe tin đài phát thanh địa phương sắp mở rộng chương trình tin buổi sáng không?"
+        },
+        {
+          "id": "b2_05_kw02",
+          "lineOrder": 2,
+          "speakerName": "Claire",
+          "speakerGender": "female",
+          "textJp": "Yes, it is rumoured to be adding a twenty-minute segment on community science.",
+          "reading": "",
+          "meaningVi": "Có, nghe đồn họ sắp thêm chuyên mục hai mươi phút về khoa học cộng đồng."
+        },
+        {
+          "id": "b2_05_kw03",
+          "lineOrder": 3,
+          "speakerName": "Daniel",
+          "speakerGender": "male",
+          "textJp": "That sounds promising. Have they had their recording studio upgraded yet?",
+          "reading": "",
+          "meaningVi": "Nghe hứa hẹn đấy. Họ đã nâng cấp phòng thu chưa?"
+        },
+        {
+          "id": "b2_05_kw04",
+          "lineOrder": 4,
+          "speakerName": "Claire",
+          "speakerGender": "female",
+          "textJp": "They had new acoustic panels installed last week, so the audio sounds crisp.",
+          "reading": "",
+          "meaningVi": "Họ cho lắp tấm tiêu âm mới tuần trước rồi nên âm thanh nghe rất trong."
+        }
+      ],
+      "reading": {
+        "id": "b2_05_r01",
+        "title": "Slow Journalism in a Fast Feed",
+        "passage": "Breaking-news alerts often prioritise speed over context, leaving readers overwhelmed by half-verified updates. In response, a growing wave of slow journalism publications releases fewer articles each week but invests months into field reporting. Subscribers are given in-depth background, transparent data sources, and follow-up corrections whenever new evidence emerges. Media analysts say readers are increasingly willing to pay for journalism that values accuracy over clicks, proving that thoughtful storytelling still has a sustainable future.",
+        "translationVi": "Các thông báo tin nóng thường ưu tiên tốc độ hơn bối cảnh, khiến độc giả choáng ngợp trước những cập nhật mới kiểm chứng một nửa. Đáp lại, làn sóng báo chí chậm phát hành ít bài hơn mỗi tuần nhưng đầu tư nhiều tháng cho phóng sự thực địa. Độc giả đăng ký nhận được bối cảnh chuyên sâu, nguồn dữ liệu minh bạch và đính chính theo dõi khi có bằng chứng mới. Các nhà phân tích truyền thông cho rằng độc giả ngày càng sẵn sàng trả tiền cho báo chí đề cao độ chính xác hơn lượt nhấp, chứng minh lối kể chuyện sâu sắc vẫn có tương lai bền vững.",
+        "questions": [
+          {
+            "id": "b2_05_q01",
+            "questionOrder": 1,
+            "question": "What problem do breaking-news alerts often create?",
+            "options": [
+              "They publish articles too slowly",
+              "They prioritise speed over context",
+              "They cost too much to read",
+              "They avoid using headlines"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Tin nóng thường ưu tiên tốc độ hơn bối cảnh (prioritise speed over context)."
+          },
+          {
+            "id": "b2_05_q02",
+            "questionOrder": 2,
+            "question": "How do slow journalism publications work differently?",
+            "options": [
+              "They release fewer articles with deeper field reporting",
+              "They copy social media posts",
+              "They never issue corrections",
+              "They publish only once a year"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Họ xuất bản ít bài hơn nhưng đầu tư nhiều tháng cho phóng sự thực địa."
+          },
+          {
+            "id": "b2_05_q03",
+            "questionOrder": 3,
+            "question": "What are readers increasingly willing to pay for?",
+            "options": [
+              "Clickbait headlines",
+              "Journalism that values accuracy over clicks",
+              "Short celebrity rumours",
+              "Automated weather alerts"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Độc giả sẵn sàng trả tiền cho báo chí coi trọng độ chính xác hơn lượt nhấp."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_06",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 6,
+      "title": "Unit 6: The Environment and Natural World",
+      "description": "Câu điều kiện loại 3, điều kiện hỗn hợp và cấu trúc wish / if only về môi trường & tự nhiên.",
+      "vocab": [
+        {
+          "id": "b2_06_v01",
+          "word": "biodiversity",
+          "reading": "",
+          "meaning": "Đa dạng sinh học",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Protecting wetlands is essential for maintaining coastal biodiversity.",
+          "exampleVi": "Bảo vệ vùng đất ngập nước là thiết yếu để duy trì đa dạng sinh học ven biển."
+        },
+        {
+          "id": "b2_06_v02",
+          "word": "conservation",
+          "reading": "",
+          "meaning": "Sự bảo tồn",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Community-led conservation helped local sea turtle numbers recover.",
+          "exampleVi": "Công tác bảo tồn do cộng đồng dẫn dắt đã giúp số lượng rùa biển địa phương phục hồi."
+        },
+        {
+          "id": "b2_06_v03",
+          "word": "erosion",
+          "reading": "",
+          "meaning": "Sự xói mòn",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Planting mangrove trees along the shore reduces soil erosion.",
+          "exampleVi": "Trồng rừng ngập mặn dọc bờ biển giúp giảm xói mòn đất."
+        },
+        {
+          "id": "b2_06_v04",
+          "word": "deplete",
+          "reading": "",
+          "meaning": "Làm cạn kiệt",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Overfishing can rapidly deplete marine populations if left unchecked.",
+          "exampleVi": "Đánh bắt quá mức có thể nhanh chóng làm cạn kiệt quần thể sinh vật biển nếu không kiểm soát."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_06_g01",
+          "pattern": "Third & Mixed Conditionals",
+          "explanation": "Loại 3 (If + had V3, would have V3) nói về giả định trái quá khứ; hỗn hợp (If + had V3, would + V) nối nguyên nhân quá khứ với kết quả hiện tại.",
+          "exampleJp": "If the town had preserved the marshland twenty years ago, floods would be far rarer today.",
+          "exampleVi": "Nếu thị trấn bảo tồn vùng đầm lầy từ hai mươi năm trước, lũ lụt ngày nay đã hiếm hơn nhiều."
+        },
+        {
+          "id": "b2_06_g02",
+          "pattern": "wish / if only + Past Simple / Past Perfect",
+          "explanation": "Dùng Past Simple để ước điều trái hiện tại; dùng Past Perfect để tiếc nuối điều đã không xảy ra trong quá khứ.",
+          "exampleJp": "If only planners had planted more shade trees along the boulevard!",
+          "exampleVi": "Giá như nhà quy hoạch đã trồng thêm nhiều cây bóng mát dọc đại lộ!"
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_06_kw01",
+          "lineOrder": 1,
+          "speakerName": "Maya",
+          "speakerGender": "female",
+          "textJp": "The river park looks so green since they restored the native reeds.",
+          "reading": "",
+          "meaningVi": "Công viên ven sông trông xanh mát hẳn từ khi họ phục hồi lau sậy bản địa."
+        },
+        {
+          "id": "b2_06_kw02",
+          "lineOrder": 2,
+          "speakerName": "Noah",
+          "speakerGender": "male",
+          "textJp": "True! If volunteers had not cleared the plastic waste last spring, birds would not be nesting here now.",
+          "reading": "",
+          "meaningVi": "Đúng vậy! Nếu tình nguyện viên không dọn rác nhựa hồi mùa xuân năm ngoái thì giờ chim đã chẳng làm tổ ở đây."
+        },
+        {
+          "id": "b2_06_kw03",
+          "lineOrder": 3,
+          "speakerName": "Maya",
+          "speakerGender": "female",
+          "textJp": "I wish more neighbourhoods had access to pocket wetlands like this one.",
+          "reading": "",
+          "meaningVi": "Ước gì nhiều khu dân cư hơn nữa có những vùng đất ngập nước nhỏ như thế này."
+        },
+        {
+          "id": "b2_06_kw04",
+          "lineOrder": 4,
+          "speakerName": "Noah",
+          "speakerGender": "male",
+          "textJp": "Hopefully next year's city budget will fund two more sites downstream.",
+          "reading": "",
+          "meaningVi": "Hy vọng ngân sách thành phố năm tới sẽ tài trợ thêm hai điểm ở hạ lưu."
+        }
+      ],
+      "reading": {
+        "id": "b2_06_r01",
+        "title": "Urban Rewilding and Cooling Corridors",
+        "passage": "Concrete pavements absorb sunlight all afternoon and release heat well into the night, turning dense cities into heat islands. To counter this, several municipalities are replacing unused parking lots with urban rewilding corridors. Instead of manicured lawns that need constant watering, planners seed hardy native grasses and drought-tolerant shrubs. Within three seasons, soil temperatures drop, rainwater absorbs naturally rather than flooding drains, and pollinators return to downtown blocks.",
+        "translationVi": "Mặt đường bê tông hấp thụ ánh nắng suốt buổi chiều và tỏa nhiệt đến tận đêm, biến các đô thị đông đúc thành đảo nhiệt. Để khắc phục, nhiều chính quyền địa phương đang thay thế bãi đỗ xe bỏ trống bằng các hành lang tái hoang dã đô thị. Thay vì thảm cỏ cắt tỉa cần tưới liên tục, nhà quy hoạch gieo cỏ bản địa khỏe mạnh và cây bụi chịu hạn. Chỉ sau ba mùa, nhiệt độ đất giảm xuống, nước mưa thấm tự nhiên thay vì làm ngập cống, và các loài thụ phấn quay trở lại khu trung tâm.",
+        "questions": [
+          {
+            "id": "b2_06_q01",
+            "questionOrder": 1,
+            "question": "Why do dense cities become heat islands?",
+            "options": [
+              "Native grasses trap warm air",
+              "Concrete pavements absorb and later release heat",
+              "Pollinators block air circulation",
+              "Rainwater cools the roads too slowly"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Bê tông hấp thụ nắng cả buổi chiều và tỏa nhiệt vào ban đêm."
+          },
+          {
+            "id": "b2_06_q02",
+            "questionOrder": 2,
+            "question": "What do planners plant instead of manicured lawns?",
+            "options": [
+              "Tropical palm trees",
+              "Hardy native grasses and drought-tolerant shrubs",
+              "Artificial turf",
+              "Seasonal vegetable crops"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Họ gieo cỏ bản địa khỏe mạnh và cây bụi chịu hạn."
+          },
+          {
+            "id": "b2_06_q03",
+            "questionOrder": 3,
+            "question": "What happens to rainwater in rewilding corridors?",
+            "options": [
+              "It floods underground drains",
+              "It evaporates immediately",
+              "It absorbs naturally into the soil",
+              "It is pumped into rivers"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Nước mưa thấm tự nhiên vào đất thay vì làm quá tải hệ thống thoát nước."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_07",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 7,
+      "title": "Unit 7: Food, Health and Lifestyle",
+      "description": "Động từ thay đổi nghĩa với V-ing / to V và từ vựng dinh dưỡng – lối sống lành mạnh.",
+      "vocab": [
+        {
+          "id": "b2_07_v01",
+          "word": "wholesome",
+          "reading": "",
+          "meaning": "Bổ dưỡng, lành mạnh",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Cooking wholesome meals at home does not require expensive ingredients.",
+          "exampleVi": "Nấu những bữa ăn bổ dưỡng tại nhà không đòi hỏi nguyên liệu đắt đỏ."
+        },
+        {
+          "id": "b2_07_v02",
+          "word": "moderate",
+          "reading": "",
+          "meaning": "Điều độ, vừa phải",
+          "partOfSpeech": "Adjective / Verb",
+          "exampleJp": "Moderate daily exercise improves sleep quality more than occasional extremes.",
+          "exampleVi": "Vận động điều độ hằng ngày cải thiện giấc ngủ tốt hơn là tập quá sức thỉnh thoảng."
+        },
+        {
+          "id": "b2_07_v03",
+          "word": "ingredient",
+          "reading": "",
+          "meaning": "Thành phần, nguyên liệu",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Checking the ingredient list helps shoppers avoid hidden added sugars.",
+          "exampleVi": "Kiểm tra danh sách thành phần giúp người mua tránh đường bổ sung ẩn."
+        },
+        {
+          "id": "b2_07_v04",
+          "word": "well-being",
+          "reading": "",
+          "meaning": "Sức khỏe thể chất và tinh thần, sự an vui",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Regular breaks outdoors contribute significantly to mental well-being.",
+          "exampleVi": "Nghỉ giải lao ngoài trời thường xuyên đóng góp đáng kể cho sức khỏe tinh thần."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_07_g01",
+          "pattern": "Verbs Changing Meaning (remember / forget / regret / stop + V-ing vs. to V)",
+          "explanation": "stop + V-ing: dừng hẳn việc đang làm; stop + to V: dừng lại để làm việc khác. remember + V-ing: nhớ đã làm; remember + to V: nhớ phải làm.",
+          "exampleJp": "I stopped buying sugary drinks last month and always remember to carry a water bottle.",
+          "exampleVi": "Tôi đã bỏ mua đồ uống có đường từ tháng trước và luôn nhớ mang theo bình nước."
+        },
+        {
+          "id": "b2_07_g02",
+          "pattern": "try / mean + V-ing vs. to V",
+          "explanation": "try + V-ing: thử nghiệm cách mới; try + to V: cố gắng làm gì. mean + V-ing: đồng nghĩa với; mean + to V: có ý định làm.",
+          "exampleJp": "Try adding roasted seeds to your salad if you want extra crunch.",
+          "exampleVi": "Hãy thử thêm hạt rang vào món salad nếu bạn muốn tăng độ giòn."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_07_kw01",
+          "lineOrder": 1,
+          "speakerName": "Sophia",
+          "speakerGender": "female",
+          "textJp": "You seem to have so much energy lately. Did you change your diet?",
+          "reading": "",
+          "meaningVi": "Dạo này trông bạn tràn đầy năng lượng thế. Bạn mới đổi chế độ ăn à?"
+        },
+        {
+          "id": "b2_07_kw02",
+          "lineOrder": 2,
+          "speakerName": "Marcus",
+          "speakerGender": "male",
+          "textJp": "Nothing drastic—I just stopped skipping breakfast and started prepping oats overnight.",
+          "reading": "",
+          "meaningVi": "Không có gì quá gắt đâu—mình chỉ bỏ thói quen nhịn bữa sáng và chuẩn bị yến mạch qua đêm thôi."
+        },
+        {
+          "id": "b2_07_kw03",
+          "lineOrder": 3,
+          "speakerName": "Sophia",
+          "speakerGender": "female",
+          "textJp": "I tried making overnight oats once, though I forgot to add cinnamon.",
+          "reading": "",
+          "meaningVi": "Mình từng thử làm yến mạch qua đêm một lần, nhưng lại quên cho bột quế."
+        },
+        {
+          "id": "b2_07_kw04",
+          "lineOrder": 4,
+          "speakerName": "Marcus",
+          "speakerGender": "male",
+          "textJp": "Try mixing in sliced banana and yoghurt—it tastes like dessert without the sugar rush.",
+          "reading": "",
+          "meaningVi": "Thử trộn thêm chuối cắt lát và sữa chua xem—vị ngon như món tráng miệng mà không bị tăng đường huyết."
+        }
+      ],
+      "reading": {
+        "id": "b2_07_r01",
+        "title": "The Rhythm of Mindful Eating",
+        "passage": "Modern schedules often turn lunch into a hurried task squeezed between video calls. Nutritionists point out that eating while distracted prevents the brain from registering fullness signals accurately, which leads people to overeat without enjoying their meal. Mindful eating does not require a strict diet; it simply means sitting down without screens, chewing slowly, and noticing flavours and textures. Studies suggest that people who practise unhurried meals feel satisfied with smaller portions and experience better digestion.",
+        "translationVi": "Lịch trình hiện đại thường biến bữa trưa thành nhiệm vụ vội vàng chen giữa các cuộc gọi video. Các chuyên gia dinh dưỡng chỉ ra rằng ăn trong lúc mất tập trung khiến não bộ không nhận diện chính xác tín hiệu no, dẫn đến ăn quá mức mà chẳng thưởng thức được bữa ăn. Ăn uống chánh niệm không đòi hỏi ăn kiêng khắt khe; nó đơn giản là ngồi xuống không màn hình, nhai chậm và cảm nhận hương vị, kết cấu món ăn. Nghiên cứu cho thấy những người duy trì bữa ăn thong thả cảm thấy no với khẩu phần nhỏ hơn và tiêu hóa tốt hơn.",
+        "questions": [
+          {
+            "id": "b2_07_q01",
+            "questionOrder": 1,
+            "question": "Why can eating while distracted lead to overeating?",
+            "options": [
+              "Food tastes saltier near screens",
+              "The brain fails to register fullness signals accurately",
+              "Portions are automatically larger",
+              "People drink too much water"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Ăn khi mất tập trung khiến não không nhận diện chính xác tín hiệu no."
+          },
+          {
+            "id": "b2_07_q02",
+            "questionOrder": 2,
+            "question": "What does mindful eating involve?",
+            "options": [
+              "Following a strict liquid diet",
+              "Counting every calorie on an app",
+              "Sitting without screens and chewing slowly",
+              "Skipping lunch on busy days"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Ngồi ăn không màn hình, nhai chậm và cảm nhận hương vị."
+          },
+          {
+            "id": "b2_07_q03",
+            "questionOrder": 3,
+            "question": "What benefit do unhurried meals bring?",
+            "options": [
+              "Satisfaction with smaller portions and better digestion",
+              "Faster typing speed",
+              "Longer work meetings",
+              "Lower grocery prices"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Người ăn thong thả cảm thấy hài lòng với khẩu phần nhỏ hơn và tiêu hóa tốt hơn."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_08",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 8,
+      "title": "Unit 8: Education and Learning",
+      "description": "Mệnh đề quan hệ nâng cao & mệnh đề phân từ (Participle Clauses) trong giáo dục và nghiên cứu.",
+      "vocab": [
+        {
+          "id": "b2_08_v01",
+          "word": "curriculum",
+          "reading": "",
+          "meaning": "Chương trình giảng dạy",
+          "partOfSpeech": "Noun",
+          "exampleJp": "The updated curriculum integrates data literacy into humanities courses.",
+          "exampleVi": "Chương trình học mới tích hợp kỹ năng dữ liệu vào các môn khoa học nhân văn."
+        },
+        {
+          "id": "b2_08_v02",
+          "word": "discipline",
+          "reading": "",
+          "meaning": "Ngành học; tính kỷ luật",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Bioinformatics is a rapidly growing discipline combining biology and computing.",
+          "exampleVi": "Tin sinh học là một ngành học phát triển nhanh kết hợp sinh học và khoa học máy tính."
+        },
+        {
+          "id": "b2_08_v03",
+          "word": "comprehend",
+          "reading": "",
+          "meaning": "Hiểu thấu, lĩnh hội",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Diagrams make complex economic theories much easier to comprehend.",
+          "exampleVi": "Sơ đồ giúp các lý thuyết kinh tế phức tạp trở nên dễ hiểu hơn nhiều."
+        },
+        {
+          "id": "b2_08_v04",
+          "word": "scholarship",
+          "reading": "",
+          "meaning": "Học bổng",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Awarded a full scholarship, Linh moved to Melbourne for her master's degree.",
+          "exampleVi": "Được trao học bổng toàn phần, Linh chuyển đến Melbourne học thạc sĩ."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_08_g01",
+          "pattern": "Participle Clauses (-ing / -ed / Having + V3)",
+          "explanation": "Dùng để rút gọn mệnh đề cùng chủ ngữ: V-ing mang nghĩa chủ động, V3/-ed mang nghĩa bị động, Having V3 nhấn mạnh hành động xảy ra trước.",
+          "exampleJp": "Having completed the lab report early, the students joined the guest lecture.",
+          "exampleVi": "Vì đã hoàn thành báo cáo thí nghiệm sớm, các sinh viên tham dự buổi nói chuyện chuyên đề."
+        },
+        {
+          "id": "b2_08_g02",
+          "pattern": "Preposition + Relative Pronoun (in which / from whom / by which)",
+          "explanation": "Trong văn phong học thuật, giới từ thường đứng trước which hoặc whom.",
+          "exampleJp": "The seminar in which we debated AI ethics lasted nearly two hours.",
+          "exampleVi": "Buổi hội thảo nơi chúng tôi tranh luận về đạo đức AI đã kéo dài gần hai giờ."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_08_kw01",
+          "lineOrder": 1,
+          "speakerName": "Elena",
+          "speakerGender": "female",
+          "textJp": "Are you attending the research workshop led by Professor Tran this afternoon?",
+          "reading": "",
+          "meaningVi": "Chiều nay bạn có tham dự hội thảo nghiên cứu do Giáo sư Trần chủ trì không?"
+        },
+        {
+          "id": "b2_08_kw02",
+          "lineOrder": 2,
+          "speakerName": "Oliver",
+          "speakerGender": "male",
+          "textJp": "Yes! Having read her latest paper, I have several questions about her methodology.",
+          "reading": "",
+          "meaningVi": "Có chứ! Sau khi đọc bài báo mới nhất của cô ấy, mình có vài câu hỏi về phương pháp nghiên cứu."
+        },
+        {
+          "id": "b2_08_kw03",
+          "lineOrder": 3,
+          "speakerName": "Elena",
+          "speakerGender": "female",
+          "textJp": "The seminar room in which she usually teaches is being renovated, so check the noticeboard.",
+          "reading": "",
+          "meaningVi": "Phòng hội thảo nơi cô hay giảng đang được sửa chữa nên bạn nhớ xem bảng thông báo nhé."
+        },
+        {
+          "id": "b2_08_kw04",
+          "lineOrder": 4,
+          "speakerName": "Oliver",
+          "speakerGender": "male",
+          "textJp": "Thanks for the heads-up! I will check the portal before heading over.",
+          "reading": "",
+          "meaningVi": "Cảm ơn đã nhắc! Mình sẽ kiểm tra cổng thông tin trước khi sang đó."
+        }
+      ],
+      "reading": {
+        "id": "b2_08_r01",
+        "title": "Interdisciplinary Studios at University",
+        "passage": "Traditional university degrees often keep engineering, design, and sociology in separate buildings. However, real-world problems rarely fit inside a single department. Recognising this gap, several universities now run interdisciplinary studios where mixed teams tackle urban housing or clean-water access together. Guided by mentors from three faculties, students learn to translate technical data into human-centred solutions. Employers report that graduates trained in these collaborative studios adapt far faster to complex modern workplaces.",
+        "translationVi": "Các chương trình đại học truyền thống thường tách biệt kỹ thuật, thiết kế và xã hội học ở những tòa nhà riêng. Tuy nhiên, các vấn đề thực tế hiếm khi nằm gọn trong một khoa đơn lẻ. Nhận ra khoảng trống này, nhiều trường đại học hiện tổ chức các xưởng liên ngành, nơi các nhóm đa chuyên môn cùng giải quyết bài toán nhà ở đô thị hoặc tiếp cận nước sạch. Được hướng dẫn bởi cố vấn từ ba khoa, sinh viên học cách chuyển hóa dữ liệu kỹ thuật thành giải pháp lấy con người làm trung tâm. Nhà tuyển dụng cho biết sinh viên được đào tạo trong môi trường hợp tác này thích nghi nhanh hơn hẳn với công việc hiện đại phức tạp.",
+        "questions": [
+          {
+            "id": "b2_08_q01",
+            "questionOrder": 1,
+            "question": "Why did universities create interdisciplinary studios?",
+            "options": [
+              "To save money on separate buildings",
+              "Because real-world problems rarely fit inside one department",
+              "To replace final examinations",
+              "To shorten degree programmes"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Các vấn đề thực tế hiếm khi chỉ gói gọn trong một khoa duy nhất."
+          },
+          {
+            "id": "b2_08_q02",
+            "questionOrder": 2,
+            "question": "Who guides the student teams in these studios?",
+            "options": [
+              "Mentors from three faculties",
+              "Local politicians",
+              "First-year volunteers",
+              "Online chatbots"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Các nhóm được hướng dẫn bởi cố vấn từ ba khoa (mentors from three faculties)."
+          },
+          {
+            "id": "b2_08_q03",
+            "questionOrder": 3,
+            "question": "What do employers notice about graduates from these studios?",
+            "options": [
+              "They prefer working alone",
+              "They adapt faster to complex workplaces",
+              "They only apply for teaching jobs",
+              "They need extra years of training"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Sinh viên thích nghi nhanh hơn với môi trường làm việc hiện đại phức tạp."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_09",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 9,
+      "title": "Unit 9: Travel, Culture and Society",
+      "description": "Động từ tường thuật nâng cao (suggest, insist, advise, warn) trong chủ đề du lịch & văn hóa.",
+      "vocab": [
+        {
+          "id": "b2_09_v01",
+          "word": "heritage",
+          "reading": "",
+          "meaning": "Di sản (văn hóa, lịch sử)",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Preserving architectural heritage attracts respectful cultural tourism.",
+          "exampleVi": "Bảo tồn di sản kiến trúc thu hút du lịch văn hóa có ý thức."
+        },
+        {
+          "id": "b2_09_v02",
+          "word": "hospitality",
+          "reading": "",
+          "meaning": "Lòng hiếu khách",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Travellers often remember the warm hospitality of small mountain villages.",
+          "exampleVi": "Du khách thường nhớ mãi lòng hiếu khách nồng hậu của các ngôi làng miền núi."
+        },
+        {
+          "id": "b2_09_v03",
+          "word": "custom",
+          "reading": "",
+          "meaning": "Phong tục, tập quán",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Learning a few local greetings shows respect for host-country customs.",
+          "exampleVi": "Học vài câu chào hỏi địa phương thể hiện sự tôn trọng phong tục nước sở tại."
+        },
+        {
+          "id": "b2_09_v04",
+          "word": "authentic",
+          "reading": "",
+          "meaning": "Đích thực, nguyên bản",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Visitors sought authentic street food stalls recommended by residents.",
+          "exampleVi": "Du khách tìm đến các quán ăn đường phố đích thực do người dân địa phương giới thiệu."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_09_g01",
+          "pattern": "Reporting Verbs with Patterns (verb + V-ing / verb + object + to V)",
+          "explanation": "suggest/admit/deny + V-ing; advise/warn/remind/encourage + object + (not) to V.",
+          "exampleJp": "The guide advised visitors to dress modestly and warned them not to use flash photography.",
+          "exampleVi": "Hướng dẫn viên khuyên du khách ăn mặc kín đáo và cảnh báo không dùng đèn flash khi chụp ảnh."
+        },
+        {
+          "id": "b2_09_g02",
+          "pattern": "Reporting Verbs with Prepositions (apologise for / insist on / accuse of)",
+          "explanation": "Các động từ tường thuật đi kèm giới từ luôn theo sau bởi danh từ hoặc V-ing.",
+          "exampleJp": "Our host insisted on brewing fresh lotus tea before we left.",
+          "exampleVi": "Chủ nhà khăng khăng mời chúng tôi uống trà sen tươi trước khi rời đi."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_09_kw01",
+          "lineOrder": 1,
+          "speakerName": "Rachel",
+          "speakerGender": "female",
+          "textJp": "What did the museum curator suggest doing after the morning tour?",
+          "reading": "",
+          "meaningVi": "Người phụ trách bảo tàng gợi ý làm gì sau chuyến tham quan buổi sáng?"
+        },
+        {
+          "id": "b2_09_kw02",
+          "lineOrder": 2,
+          "speakerName": "David",
+          "speakerGender": "male",
+          "textJp": "She suggested visiting the old silk-weaving quarter while the artisans are still working.",
+          "reading": "",
+          "meaningVi": "Cô ấy gợi ý ghé khu dệt lụa cổ khi các nghệ nhân vẫn đang làm việc."
+        },
+        {
+          "id": "b2_09_kw03",
+          "lineOrder": 3,
+          "speakerName": "Rachel",
+          "speakerGender": "female",
+          "textJp": "Did she remind us to ask before taking close-up photos?",
+          "reading": "",
+          "meaningVi": "Cô ấy có nhắc chúng ta xin phép trước khi chụp ảnh cận cảnh không?"
+        },
+        {
+          "id": "b2_09_kw04",
+          "lineOrder": 4,
+          "speakerName": "David",
+          "speakerGender": "male",
+          "textJp": "Yes, and she encouraged everyone to support the workshop by buying handmade scarves.",
+          "reading": "",
+          "meaningVi": "Có, và cô ấy khuyến khích mọi người ủng hộ xưởng bằng cách mua khăn lụa thủ công."
+        }
+      ],
+      "reading": {
+        "id": "b2_09_r01",
+        "title": "Community Homestays and Cultural Exchange",
+        "passage": "Mass tourism often concentrates visitors in crowded resorts while leaving surrounding villages with few economic benefits. Community-based homestays offer a thoughtful alternative. Local families host small groups in traditional homes, prepare regional dishes, and share everyday stories over dinner. Tourism boards encourage hosts to maintain clear pricing and fair revenue sharing across the village. Travellers leave with deeper cultural understanding, while young residents gain sustainable livelihoods without having to migrate to distant cities.",
+        "translationVi": "Du lịch đại trà thường tập trung du khách vào các khu nghỉ dưỡng đông đúc trong khi các ngôi làng xung quanh nhận được rất ít lợi ích kinh tế. Mô hình homestay cộng đồng mang đến một lựa chọn sâu sắc hơn. Các gia đình địa phương đón tiếp nhóm nhỏ trong ngôi nhà truyền thống, nấu món ăn vùng miền và chia sẻ câu chuyện đời thường bên bữa tối. Sở du lịch khuyến khích chủ nhà giữ mức giá minh bạch và chia sẻ doanh thu công bằng trong làng. Du khách ra về với sự thấu hiểu văn hóa sâu sắc hơn, còn người trẻ địa phương có sinh kế bền vững mà không phải rời quê lên thành phố xa.",
+        "questions": [
+          {
+            "id": "b2_09_q01",
+            "questionOrder": 1,
+            "question": "What drawback of mass tourism is mentioned?",
+            "options": [
+              "It leaves surrounding villages with few economic benefits",
+              "Resorts are always too quiet",
+              "Visitors cannot find regional dishes",
+              "It only operates in winter"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Du lịch đại trà tập trung vào resort và để lại ít lợi ích kinh tế cho các làng xung quanh."
+          },
+          {
+            "id": "b2_09_q02",
+            "questionOrder": 2,
+            "question": "What do tourism boards encourage homestay hosts to do?",
+            "options": [
+              "Build multi-storey hotels",
+              "Maintain clear pricing and fair revenue sharing",
+              "Serve international fast food",
+              "Host large bus tours daily"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Sở du lịch khuyến khích giữ giá minh bạch và chia sẻ doanh thu công bằng."
+          },
+          {
+            "id": "b2_09_q03",
+            "questionOrder": 3,
+            "question": "How do homestays help young residents?",
+            "options": [
+              "They get free flights abroad",
+              "They gain sustainable livelihoods locally",
+              "They stop learning traditional crafts",
+              "They move to crowded resorts"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Người trẻ có sinh kế bền vững ngay tại địa phương."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_10",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 10,
+      "title": "Unit 10: Law, Crime and Justice",
+      "description": "Động từ khuyết thiếu quá khứ chỉ sự suy đoán & phê bình (should have / might have / couldn't have).",
+      "vocab": [
+        {
+          "id": "b2_10_v01",
+          "word": "evidence",
+          "reading": "",
+          "meaning": "Bằng chứng, chứng cứ",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Investigators gathered digital evidence from the security cameras.",
+          "exampleVi": "Các điều tra viên thu thập bằng chứng số từ camera an ninh."
+        },
+        {
+          "id": "b2_10_v02",
+          "word": "witness",
+          "reading": "",
+          "meaning": "Nhân chứng; chứng kiến",
+          "partOfSpeech": "Noun / Verb",
+          "exampleJp": "A key witness described the vehicle leaving the car park at midnight.",
+          "exampleVi": "Một nhân chứng quan trọng đã mô tả chiếc xe rời bãi đỗ vào nửa đêm."
+        },
+        {
+          "id": "b2_10_v03",
+          "word": "legislation",
+          "reading": "",
+          "meaning": "Pháp luật, đạo luật",
+          "partOfSpeech": "Noun",
+          "exampleJp": "New consumer legislation strengthens penalties for online fraud.",
+          "exampleVi": "Luật bảo vệ người tiêu dùng mới tăng cường hình phạt đối với gian lận trực tuyến."
+        },
+        {
+          "id": "b2_10_v04",
+          "word": "verdict",
+          "reading": "",
+          "meaning": "Phán quyết (của tòa án)",
+          "partOfSpeech": "Noun",
+          "exampleJp": "The jury took three days to reach a unanimous verdict.",
+          "exampleVi": "Bồi thẩm đoàn mất ba ngày để đưa ra phán quyết nhất trí."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_10_g01",
+          "pattern": "Past Modals of Criticism & Regret (should have / ought to have + V3)",
+          "explanation": "Dùng should have V3 để nói lẽ ra nên làm (nhưng đã không làm) và shouldn't have V3 để phê bình việc lẽ ra không nên làm.",
+          "exampleJp": "The company should have encrypted customer passwords before launching the portal.",
+          "exampleVi": "Công ty lẽ ra phải mã hóa mật khẩu khách hàng trước khi ra mắt cổng thông tin."
+        },
+        {
+          "id": "b2_10_g02",
+          "pattern": "Past Modals of Possibility & Impossibility (may/might have / couldn't have + V3)",
+          "explanation": "may/might have V3: có lẽ đã xảy ra; can't/couldn't have V3: chắc chắn không thể đã xảy ra.",
+          "exampleJp": "The suspect couldn't have entered the building without an electronic keycard.",
+          "exampleVi": "Nghi phạm không thể nào vào tòa nhà mà không có thẻ từ điện tử."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_10_kw01",
+          "lineOrder": 1,
+          "speakerName": "Chloe",
+          "speakerGender": "female",
+          "textJp": "Someone accessed the warehouse after hours, yet the alarm never went off.",
+          "reading": "",
+          "meaningVi": "Có người vào nhà kho ngoài giờ làm việc nhưng chuông báo động lại không kêu."
+        },
+        {
+          "id": "b2_10_kw02",
+          "lineOrder": 2,
+          "speakerName": "Ryan",
+          "speakerGender": "male",
+          "textJp": "They might have used an old maintenance code that was never deactivated.",
+          "reading": "",
+          "meaningVi": "Họ có thể đã dùng mã bảo trì cũ chưa từng bị vô hiệu hóa."
+        },
+        {
+          "id": "b2_10_kw03",
+          "lineOrder": 3,
+          "speakerName": "Chloe",
+          "speakerGender": "female",
+          "textJp": "True. Security should have rotated all staff codes when the contractor left.",
+          "reading": "",
+          "meaningVi": "Đúng vậy. Bộ phận an ninh lẽ ra phải đổi toàn bộ mã nhân viên khi nhà thầu rời đi."
+        },
+        {
+          "id": "b2_10_kw04",
+          "lineOrder": 4,
+          "speakerName": "Ryan",
+          "speakerGender": "male",
+          "textJp": "Thankfully nothing was stolen, and they are updating the entire system today.",
+          "reading": "",
+          "meaningVi": "May là không mất gì, và hôm nay họ đang cập nhật lại toàn bộ hệ thống."
+        }
+      ],
+      "reading": {
+        "id": "b2_10_r01",
+        "title": "Restorative Justice in Schools and Communities",
+        "passage": "Traditional discipline often responds to rule-breaking solely with suspension or fines, which rarely repairs the harm done. Restorative justice takes a different approach by bringing affected parties together in a structured, safe conversation. Facilitators guide the person responsible to listen to how their actions impacted others and agree on practical ways to make amends. Evaluations across several school districts show that restorative programmes reduce repeat offences while helping young people develop genuine accountability.",
+        "translationVi": "Kỷ luật truyền thống thường chỉ phản ứng với hành vi vi phạm bằng đình chỉ học hoặc phạt tiền, điều hiếm khi hàn gắn tổn thương đã gây ra. Công lý phục hồi tiếp cận theo hướng khác bằng cách đưa các bên liên quan ngồi lại trong một cuộc đối thoại có cấu trúc và an toàn. Người điều phối hướng dẫn người gây lỗi lắng nghe tác động từ hành vi của mình lên người khác và thống nhất cách khắc phục thiết thực. Đánh giá tại nhiều khu học chính cho thấy các chương trình phục hồi giúp giảm tái phạm đồng thời nuôi dưỡng tinh thần trách nhiệm thực sự ở người trẻ.",
+        "questions": [
+          {
+            "id": "b2_10_q01",
+            "questionOrder": 1,
+            "question": "What limitation of traditional discipline is noted?",
+            "options": [
+              "It takes too many facilitators",
+              "It rarely repairs the harm done",
+              "It is only used in universities",
+              "It ignores school rules"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Kỷ luật truyền thống hiếm khi hàn gắn được tổn thương đã xảy ra."
+          },
+          {
+            "id": "b2_10_q02",
+            "questionOrder": 2,
+            "question": "What does restorative justice ask the responsible person to do?",
+            "options": [
+              "Pay a large fine immediately",
+              "Listen to the impact and agree on ways to make amends",
+              "Transfer to another school",
+              "Write a silent essay alone"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Họ lắng nghe tác động của hành vi và thống nhất cách khắc phục thiết thực."
+          },
+          {
+            "id": "b2_10_q03",
+            "questionOrder": 3,
+            "question": "What result have school districts observed from restorative programmes?",
+            "options": [
+              "Higher suspension rates",
+              "Fewer repeat offences",
+              "Shorter school terms",
+              "Less student participation"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Các chương trình phục hồi giúp giảm tỷ lệ tái phạm (reduce repeat offences)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_11",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 11,
+      "title": "Unit 11: Money, Shopping and Consumerism",
+      "description": "Cấu trúc so sánh nâng cao và câu chẻ nhấn mạnh (Cleft Sentences) trong tài chính & tiêu dùng.",
+      "vocab": [
+        {
+          "id": "b2_11_v01",
+          "word": "expenditure",
+          "reading": "",
+          "meaning": "Khoản chi tiêu",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Tracking weekly expenditure reveals small habits that drain your savings.",
+          "exampleVi": "Theo dõi chi tiêu hằng tuần giúp nhận ra những thói quen nhỏ làm hao hụt tiền tiết kiệm."
+        },
+        {
+          "id": "b2_11_v02",
+          "word": "impulse",
+          "reading": "",
+          "meaning": "Sự bốc đồng, thôi thúc nhất thời",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Waiting twenty-four hours before checking out prevents impulse buying.",
+          "exampleVi": "Chờ hai mươi bốn giờ trước khi thanh toán giúp tránh mua sắm bốc đồng."
+        },
+        {
+          "id": "b2_11_v03",
+          "word": "warranty",
+          "reading": "",
+          "meaning": "Giấy bảo hành",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Appliances with a five-year warranty often last longer than cheaper alternatives.",
+          "exampleVi": "Thiết bị có bảo hành năm năm thường bền hơn các lựa chọn rẻ tiền."
+        },
+        {
+          "id": "b2_11_v04",
+          "word": "transparent",
+          "reading": "",
+          "meaning": "Minh bạch, rõ ràng",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Shoppers prefer brands with transparent pricing and no hidden delivery fees.",
+          "exampleVi": "Người mua ưa chuộng thương hiệu có giá cả minh bạch và không phụ phí giao hàng ẩn."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_11_g01",
+          "pattern": "Double Comparatives (The more..., the more...)",
+          "explanation": "Diễn tả hai vế biến đổi tỷ lệ thuận hoặc nghịch với nhau.",
+          "exampleJp": "The longer you compare repairability, the wiser your purchase becomes.",
+          "exampleVi": "Bạn càng cân nhắc kỹ khả năng sửa chữa, quyết định mua hàng càng sáng suốt."
+        },
+        {
+          "id": "b2_11_g02",
+          "pattern": "Cleft Sentences for Emphasis (It is ... that ... / What ... is ...)",
+          "explanation": "Dùng để nhấn mạnh một thành phần cụ thể trong câu.",
+          "exampleJp": "It is hidden subscription fees that frustrate consumers most, not the base price.",
+          "exampleVi": "Chính các khoản phí đăng ký ẩn mới khiến người tiêu dùng khó chịu nhất, chứ không phải giá gốc."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_11_kw01",
+          "lineOrder": 1,
+          "speakerName": "Olivia",
+          "speakerGender": "female",
+          "textJp": "Why did you return the cordless vacuum? Was it not powerful enough?",
+          "reading": "",
+          "meaningVi": "Sao bạn lại trả lại máy hút bụi không dây thế? Nó không đủ mạnh à?"
+        },
+        {
+          "id": "b2_11_kw02",
+          "lineOrder": 2,
+          "speakerName": "Ben",
+          "speakerGender": "male",
+          "textJp": "Actually, it is the battery design that bothered me—it cannot be replaced when worn out.",
+          "reading": "",
+          "meaningVi": "Thật ra chính thiết kế pin mới làm mình băn khoăn—khi chai pin thì không thay được."
+        },
+        {
+          "id": "b2_11_kw03",
+          "lineOrder": 3,
+          "speakerName": "Olivia",
+          "speakerGender": "female",
+          "textJp": "Good catch! The more research we do on spare parts, the less waste we end up creating.",
+          "reading": "",
+          "meaningVi": "Phát hiện chuẩn đấy! Càng tìm hiểu kỹ về linh kiện thay thế, mình càng giảm được rác thải."
+        },
+        {
+          "id": "b2_11_kw04",
+          "lineOrder": 4,
+          "speakerName": "Ben",
+          "speakerGender": "male",
+          "textJp": "Exactly. What matters most to me now is durability rather than flashy features.",
+          "reading": "",
+          "meaningVi": "Chính xác. Điều mình quan tâm nhất bây giờ là độ bền chứ không phải tính năng hào nhoáng."
+        }
+      ],
+      "reading": {
+        "id": "b2_11_r01",
+        "title": "The Right to Repair Movement",
+        "passage": "For years, many electronics manufacturers glued batteries shut and restricted access to spare parts, forcing consumers to buy new devices after minor faults. In response, the Right to Repair movement has campaigned for clear repair manuals, standard screws, and affordable components. Several regions now require brands to display repairability scores on product labels. Consumers are discovering that fixing a cracked screen or swapping a worn battery costs a fraction of replacement and keeps valuable metals in circulation.",
+        "translationVi": "Trong nhiều năm, các hãng điện tử thường dán keo chặt pin và hạn chế linh kiện thay thế, buộc người tiêu dùng phải mua máy mới dù chỉ hỏng hóc nhỏ. Đáp lại, phong trào Quyền được Sửa chữa đã vận động để có sách hướng dẫn sửa chữa rõ ràng, ốc vít tiêu chuẩn và linh kiện giá hợp lý. Nhiều khu vực hiện yêu cầu thương hiệu hiển thị điểm khả năng sửa chữa trên nhãn sản phẩm. Người tiêu dùng nhận ra việc thay màn hình nứt hay đổi viên pin chai chỉ tốn một phần nhỏ chi phí mua mới và giữ lại các kim loại quý trong vòng tuần hoàn.",
+        "questions": [
+          {
+            "id": "b2_11_q01",
+            "questionOrder": 1,
+            "question": "Why did consumers previously have to replace devices after minor faults?",
+            "options": [
+              "Repair shops closed everywhere",
+              "Manufacturers glued batteries and restricted spare parts",
+              "Devices lasted twenty years anyway",
+              "Manuals were printed in too many languages"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Nhà sản xuất dán chặt pin và hạn chế tiếp cận linh kiện thay thế."
+          },
+          {
+            "id": "b2_11_q02",
+            "questionOrder": 2,
+            "question": "What do several regions now require on product labels?",
+            "options": [
+              "Factory worker names",
+              "Repairability scores",
+              "Weekly price charts",
+              "Free shipping codes"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Nhiều khu vực yêu cầu hiển thị điểm khả năng sửa chữa (repairability scores)."
+          },
+          {
+            "id": "b2_11_q03",
+            "questionOrder": 3,
+            "question": "What environmental benefit does repairing devices bring?",
+            "options": [
+              "It keeps valuable metals in circulation",
+              "It increases plastic packaging",
+              "It uses more electricity",
+              "It eliminates all factories"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Việc sửa chữa giúp giữ lại các kim loại quý trong vòng tuần hoàn."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_12",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 12,
+      "title": "Unit 12: Fashion, Art and Design",
+      "description": "Đảo ngữ với trạng từ phủ định (Never, Not only, Rarely) trong nghệ thuật & thiết kế.",
+      "vocab": [
+        {
+          "id": "b2_12_v01",
+          "word": "aesthetic",
+          "reading": "",
+          "meaning": "Thẩm mỹ; thuộc về cái đẹp",
+          "partOfSpeech": "Adjective / Noun",
+          "exampleJp": "Minimalist architecture balances clean aesthetic appeal with everyday function.",
+          "exampleVi": "Kiến trúc tối giản cân bằng giữa vẻ đẹp thẩm mỹ tinh gọn và công năng hằng ngày."
+        },
+        {
+          "id": "b2_12_v02",
+          "word": "craftsmanship",
+          "reading": "",
+          "meaning": "Tay nghề thủ công tinh xảo",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Visitors admired the fine craftsmanship of the hand-carved wooden screens.",
+          "exampleVi": "Khách tham quan trầm trồ trước tay nghề tinh xảo của những bức bình phong gỗ chạm tay."
+        },
+        {
+          "id": "b2_12_v03",
+          "word": "exhibition",
+          "reading": "",
+          "meaning": "Triển lãm",
+          "partOfSpeech": "Noun",
+          "exampleJp": "The textile exhibition traces how natural dyes evolved over three centuries.",
+          "exampleVi": "Triển lãm dệt may lần theo cách thuốc nhuộm tự nhiên phát triển qua ba thế kỷ."
+        },
+        {
+          "id": "b2_12_v04",
+          "word": "contemporary",
+          "reading": "",
+          "meaning": "Đương đại, cùng thời",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Contemporary ceramic artists often blend traditional glazes with bold shapes.",
+          "exampleVi": "Các nghệ sĩ gốm đương đại thường kết hợp men truyền thống với hình khối táo bạo."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_12_g01",
+          "pattern": "Negative Inversion (Never / Rarely / Seldom + auxiliary + S + V)",
+          "explanation": "Khi đặt trạng từ phủ định lên đầu câu để nhấn mạnh, đảo trợ động từ lên trước chủ ngữ.",
+          "exampleJp": "Rarely have gallery visitors seen such vibrant colours achieved with plant dyes.",
+          "exampleVi": "Hiếm khi khách tham quan phòng tranh thấy được những sắc màu rực rỡ như vậy tạo nên từ thuốc nhuộm thực vật."
+        },
+        {
+          "id": "b2_12_g02",
+          "pattern": "Not only ... but also / Little did ... (Inversion)",
+          "explanation": "Not only + trợ động từ + S + V, but ... also ... nhấn mạnh hai yếu tố song song.",
+          "exampleJp": "Not only does the fabric feel breathable, but it also decomposes naturally.",
+          "exampleVi": "Loại vải này không chỉ thoáng khí mà còn phân hủy tự nhiên."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_12_kw01",
+          "lineOrder": 1,
+          "speakerName": "Mia",
+          "speakerGender": "female",
+          "textJp": "What did you think of the recycled-glass sculpture exhibition downtown?",
+          "reading": "",
+          "meaningVi": "Bạn thấy triển lãm điêu khắc thủy tinh tái chế ở trung tâm thế nào?"
+        },
+        {
+          "id": "b2_12_kw02",
+          "lineOrder": 2,
+          "speakerName": "Lucas",
+          "speakerGender": "male",
+          "textJp": "It was extraordinary! Seldom have I seen discarded bottles transformed so gracefully.",
+          "reading": "",
+          "meaningVi": "Tuyệt vời lắm! Hiếm khi mình thấy chai lọ bỏ đi được biến hóa duyên dáng đến thế."
+        },
+        {
+          "id": "b2_12_kw03",
+          "lineOrder": 3,
+          "speakerName": "Mia",
+          "speakerGender": "female",
+          "textJp": "I heard the lighting inside the gallery changed colour throughout the afternoon.",
+          "reading": "",
+          "meaningVi": "Mình nghe nói ánh sáng trong phòng tranh đổi màu suốt buổi chiều."
+        },
+        {
+          "id": "b2_12_kw04",
+          "lineOrder": 4,
+          "speakerName": "Lucas",
+          "speakerGender": "male",
+          "textJp": "Yes! Not only did the light shift slowly, but it also cast gentle wave patterns on the walls.",
+          "reading": "",
+          "meaningVi": "Đúng vậy! Ánh sáng không chỉ chuyển màu chậm rãi mà còn hắt những vệt sóng dịu mắt lên tường."
+        }
+      ],
+      "reading": {
+        "id": "b2_12_r01",
+        "title": "Slow Fashion and Natural Dyes",
+        "passage": "Fast fashion relies on synthetic dyes that often pollute rivers near textile factories. Seeking a cleaner path, a new generation of independent designers is reviving plant-based dyeing with indigo leaves, marigold petals, and coffee husks. Not only do these natural pigments avoid harsh chemicals, but they also age softly with each wash. Although small-batch garments take longer to produce, buyers increasingly appreciate owning fewer pieces crafted with visible care and regional heritage.",
+        "translationVi": "Thời trang nhanh dựa vào thuốc nhuộm tổng hợp thường gây ô nhiễm sông ngòi gần nhà máy dệt. Tìm kiếm hướng đi sạch hơn, một thế hệ nhà thiết kế độc lập mới đang hồi sinh kỹ thuật nhuộm từ thực vật như lá chàm, cánh hoa cúc vạn thọ và vỏ cà phê. Các sắc tố tự nhiên này không chỉ tránh được hóa chất độc hại mà còn phai màu dịu dàng theo từng lần giặt. Dù trang phục sản xuất lô nhỏ mất nhiều thời gian hơn, người mua ngày càng trân trọng việc sở hữu ít món đồ hơn nhưng được chế tác tỉ mỉ và mang dấu ấn di sản vùng miền.",
+        "questions": [
+          {
+            "id": "b2_12_q01",
+            "questionOrder": 1,
+            "question": "What problem is linked to synthetic dyes in fast fashion?",
+            "options": [
+              "They fade after one hour",
+              "They often pollute nearby rivers",
+              "They only come in blue",
+              "They are too heavy for summer clothes"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Thuốc nhuộm tổng hợp thường gây ô nhiễm sông ngòi gần các nhà máy dệt."
+          },
+          {
+            "id": "b2_12_q02",
+            "questionOrder": 2,
+            "question": "Which materials are used for plant-based dyeing in the passage?",
+            "options": [
+              "Indigo leaves, marigold petals, and coffee husks",
+              "Plastic bottles and metal foil",
+              "Coal dust and sea salt",
+              "Paper pulp and chalk"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Lá chàm (indigo leaves), cánh hoa cúc vạn thọ (marigold petals) và vỏ cà phê (coffee husks)."
+          },
+          {
+            "id": "b2_12_q03",
+            "questionOrder": 3,
+            "question": "Why do buyers appreciate small-batch garments?",
+            "options": [
+              "They are cheaper than fast fashion",
+              "They are crafted with care and regional heritage",
+              "They never need washing",
+              "They are sold in every supermarket"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Người mua trân trọng sự chế tác tỉ mỉ và di sản vùng miền."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_13",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 13,
+      "title": "Unit 13: Psychology and Decision-Making",
+      "description": "Quá khứ giả định (Unreal Past: would rather, it's time, suppose) trong tâm lý học & ra quyết định.",
+      "vocab": [
+        {
+          "id": "b2_13_v01",
+          "word": "perception",
+          "reading": "",
+          "meaning": "Nhận thức, cách nhìn nhận",
+          "partOfSpeech": "Noun",
+          "exampleJp": "First impressions strongly shape our perception of unfamiliar situations.",
+          "exampleVi": "Ấn tượng đầu tiên định hình mạnh mẽ cách chúng ta nhìn nhận các tình huống mới lạ."
+        },
+        {
+          "id": "b2_13_v02",
+          "word": "rational",
+          "reading": "",
+          "meaning": "Hợp lý, có lý trí",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Writing down pros and cons encourages a calm, rational decision.",
+          "exampleVi": "Viết ra ưu và nhược điểm khuyến khích một quyết định bình tĩnh và hợp lý."
+        },
+        {
+          "id": "b2_13_v03",
+          "word": "hesitate",
+          "reading": "",
+          "meaning": "Do dự, chần chừ",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Consumers often hesitate when presented with too many similar choices.",
+          "exampleVi": "Người tiêu dùng thường do dự khi đứng trước quá nhiều lựa chọn giống nhau."
+        },
+        {
+          "id": "b2_13_v04",
+          "word": "resilience",
+          "reading": "",
+          "meaning": "Khả năng phục hồi, sự kiên cường",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Supportive friendships strengthen emotional resilience during career transitions.",
+          "exampleVi": "Tình bạn gắn bó củng cố sự kiên cường về cảm xúc trong giai đoạn chuyển việc."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_13_g01",
+          "pattern": "It's (high) time + S + Past Simple",
+          "explanation": "Diễn tả việc lẽ ra phải làm ngay bây giờ hoặc đã quá hạn cần làm.",
+          "exampleJp": "It is high time our team simplified the weekly planning checklist.",
+          "exampleVi": "Đã đến lúc nhóm chúng ta đơn giản hóa danh sách kiểm tra kế hoạch hằng tuần rồi."
+        },
+        {
+          "id": "b2_13_g02",
+          "pattern": "would rather + S + Past Simple / Past Perfect",
+          "explanation": "Dùng khi mong muốn người khác làm gì ở hiện tại (Past Simple) hoặc tiếc về việc người khác đã làm trong quá khứ (Past Perfect).",
+          "exampleJp": "I would rather you told me your honest doubts before we finalise the schedule.",
+          "exampleVi": "Tôi muốn bạn nói thẳng những băn khoăn của mình trước khi chúng ta chốt lịch trình."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_13_kw01",
+          "lineOrder": 1,
+          "speakerName": "Grace",
+          "speakerGender": "female",
+          "textJp": "We have been debating three software tools for two weeks now.",
+          "reading": "",
+          "meaningVi": "Chúng ta đã tranh luận về ba công cụ phần mềm suốt hai tuần nay rồi."
+        },
+        {
+          "id": "b2_13_kw02",
+          "lineOrder": 2,
+          "speakerName": "Mark",
+          "speakerGender": "male",
+          "textJp": "Agreed—it is high time we picked one and ran a two-week pilot.",
+          "reading": "",
+          "meaningVi": "Đồng ý—đã đến lúc chọn một công cụ và chạy thử nghiệm hai tuần rồi."
+        },
+        {
+          "id": "b2_13_kw03",
+          "lineOrder": 3,
+          "speakerName": "Grace",
+          "speakerGender": "female",
+          "textJp": "Would you rather we tested the lightweight option first?",
+          "reading": "",
+          "meaningVi": "Bạn có muốn chúng ta thử nghiệm phương án gọn nhẹ trước không?"
+        },
+        {
+          "id": "b2_13_kw04",
+          "lineOrder": 4,
+          "speakerName": "Mark",
+          "speakerGender": "male",
+          "textJp": "Yes, I would rather the team started simple than spent a month configuring features nobody uses.",
+          "reading": "",
+          "meaningVi": "Có, mình muốn cả nhóm bắt đầu đơn giản hơn là mất cả tháng cấu hình những tính năng không ai dùng."
+        }
+      ],
+      "reading": {
+        "id": "b2_13_r01",
+        "title": "Why Too Many Choices Exhaust Us",
+        "passage": "People generally assume that having thirty options is better than having three. Yet behavioural psychologists have found that excessive choice often triggers decision fatigue. In a famous supermarket study, shoppers faced with twenty-four jam flavours stopped to sample more often, but far fewer actually bought a jar compared with shoppers shown only six flavours. When options multiply, people fear making a suboptimal pick and postpone deciding altogether. Limiting choices to a few well-curated alternatives helps both buyers and teams move forward with confidence.",
+        "translationVi": "Mọi người thường cho rằng có ba mươi lựa chọn tốt hơn có ba lựa chọn. Tuy nhiên, các nhà tâm lý học hành vi phát hiện việc có quá nhiều lựa chọn thường gây ra mệt mỏi quyết định. Trong một nghiên cứu nổi tiếng tại siêu thị, khách hàng đứng trước hai mươi bốn vị mứt dừng lại nếm thử nhiều hơn, nhưng số người thực sự mua một hũ lại ít hơn hẳn so với nhóm chỉ được xem sáu vị. Khi lựa chọn nhân lên, con người sợ chọn nhầm phương án kém hơn và trì hoãn quyết định hoàn toàn. Giới hạn ở vài lựa chọn được tuyển chọn kỹ giúp cả người mua lẫn đội nhóm tiến bước tự tin hơn.",
+        "questions": [
+          {
+            "id": "b2_13_q01",
+            "questionOrder": 1,
+            "question": "What does excessive choice often cause according to psychologists?",
+            "options": [
+              "Faster checkout times",
+              "Decision fatigue",
+              "Higher customer loyalty",
+              "Lower product prices"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Quá nhiều lựa chọn thường gây ra sự mệt mỏi quyết định (decision fatigue)."
+          },
+          {
+            "id": "b2_13_q02",
+            "questionOrder": 2,
+            "question": "In the supermarket study, which display led to more actual purchases?",
+            "options": [
+              "Twenty-four jam flavours",
+              "Six jam flavours",
+              "Empty shelves",
+              "Free bread samples only"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Nhóm được xem sáu vị mứt có tỷ lệ mua thực tế cao hơn nhiều."
+          },
+          {
+            "id": "b2_13_q03",
+            "questionOrder": 3,
+            "question": "Why do people postpone deciding when options multiply?",
+            "options": [
+              "They fear making a suboptimal choice",
+              "They forget their shopping list",
+              "They prefer asking strangers",
+              "Stores close too early"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Họ sợ đưa ra lựa chọn chưa tối ưu nên trì hoãn việc quyết định."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2_14",
+      "language": "en",
+      "level": "B2",
+      "lessonNumber": 14,
+      "title": "Unit 14: Global Issues and Future Trends",
+      "description": "Từ nối nhượng bộ & tương phản (Although, Despite, Whereas, Nevertheless) về các xu hướng toàn cầu.",
+      "vocab": [
+        {
+          "id": "b2_14_v01",
+          "word": "urbanisation",
+          "reading": "",
+          "meaning": "Sự đô thị hóa",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Rapid urbanisation requires smarter public transport and affordable housing.",
+          "exampleVi": "Đô thị hóa nhanh chóng đòi hỏi giao thông công cộng thông minh hơn và nhà ở vừa túi tiền."
+        },
+        {
+          "id": "b2_14_v02",
+          "word": "infrastructure",
+          "reading": "",
+          "meaning": "Cơ sở hạ tầng",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Upgrading rail infrastructure reduces regional travel times dramatically.",
+          "exampleVi": "Nâng cấp hạ tầng đường sắt giúp rút ngắn đáng kể thời gian di chuyển liên vùng."
+        },
+        {
+          "id": "b2_14_v03",
+          "word": "inequality",
+          "reading": "",
+          "meaning": "Sự bất bình đẳng",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Expanding rural broadband helps narrow the digital inequality gap.",
+          "exampleVi": "Mở rộng băng thông rộng nông thôn giúp thu hẹp khoảng cách bất bình đẳng số."
+        },
+        {
+          "id": "b2_14_v04",
+          "word": "transition",
+          "reading": "",
+          "meaning": "Sự chuyển đổi, quá trình chuyển tiếp",
+          "partOfSpeech": "Noun / Verb",
+          "exampleJp": "Training programmes support workers during the transition to clean energy.",
+          "exampleVi": "Các chương trình đào tạo hỗ trợ người lao động trong quá trình chuyển đổi sang năng lượng sạch."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b2_14_g01",
+          "pattern": "Concession: Although / Even though vs. Despite / In spite of",
+          "explanation": "Although/Even though + mệnh đề (S + V); Despite/In spite of + danh từ / V-ing / the fact that...",
+          "exampleJp": "Despite facing tight budgets, many coastal cities are investing in flood barriers.",
+          "exampleVi": "Mặc dù đối mặt với ngân sách eo hẹp, nhiều thành phố ven biển vẫn đầu tư vào đê chắn lũ."
+        },
+        {
+          "id": "b2_14_g02",
+          "pattern": "Contrast: Whereas / While / Nevertheless",
+          "explanation": "whereas/while nối hai vế tương phản trong một câu; nevertheless/however đứng đầu câu mới để chuyển ý.",
+          "exampleJp": "Some regions rely heavily on hydropower, whereas others expand offshore wind.",
+          "exampleVi": "Một số khu vực phụ thuộc nhiều vào thủy điện, trong khi những nơi khác mở rộng điện gió ngoài khơi."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b2_14_kw01",
+          "lineOrder": 1,
+          "speakerName": "Victor",
+          "speakerGender": "male",
+          "textJp": "Did you read the report on remote work trends across Southeast Asia?",
+          "reading": "",
+          "meaningVi": "Bạn đã đọc báo cáo về xu hướng làm việc từ xa tại Đông Nam Á chưa?"
+        },
+        {
+          "id": "b2_14_kw02",
+          "lineOrder": 2,
+          "speakerName": "Lily",
+          "speakerGender": "female",
+          "textJp": "Yes! Despite some companies returning to offices, hybrid schedules remain popular.",
+          "reading": "",
+          "meaningVi": "Rồi! Mặc dù một số công ty quay lại văn phòng, lịch làm việc kết hợp vẫn rất phổ biến."
+        },
+        {
+          "id": "b2_14_kw03",
+          "lineOrder": 3,
+          "speakerName": "Victor",
+          "speakerGender": "male",
+          "textJp": "Large tech firms often provide coworking stipends, whereas smaller teams meet twice a week.",
+          "reading": "",
+          "meaningVi": "Các hãng công nghệ lớn thường hỗ trợ phí không gian làm việc chung, trong khi nhóm nhỏ gặp nhau hai lần một tuần."
+        },
+        {
+          "id": "b2_14_kw04",
+          "lineOrder": 4,
+          "speakerName": "Lily",
+          "speakerGender": "female",
+          "textJp": "True. Nevertheless, reliable rural internet is still essential so smaller towns benefit too.",
+          "reading": "",
+          "meaningVi": "Đúng thế. Tuy nhiên, mạng internet ổn định ở nông thôn vẫn rất thiết yếu để các thị trấn nhỏ cũng được hưởng lợi."
+        }
+      ],
+      "reading": {
+        "id": "b2_14_r01",
+        "title": "The Fifteen-Minute City",
+        "passage": "For much of the twentieth century, urban planners separated residential suburbs from offices and shopping districts, forcing commuters into long car journeys. Today, the fifteen-minute city concept proposes that daily essentials—groceries, schools, clinics, and parks—should sit within a short walk or bike ride of every home. Critics argue that dense historic centres adapt more easily than sprawling suburbs. Nevertheless, by converting empty ground-floor units into local workshops and adding safe cycle lanes, even outer neighbourhoods can become vibrant, connected communities.",
+        "translationVi": "Trong phần lớn thế kỷ hai mươi, các nhà quy hoạch đô thị tách biệt vùng ngoại ô dân cư khỏi khu văn phòng và mua sắm, buộc người đi làm phải di chuyển quãng đường dài bằng ô tô. Ngày nay, mô hình thành phố mười lăm phút đề xuất rằng các nhu cầu thiết yếu hằng ngày—cửa hàng thực phẩm, trường học, phòng khám và công viên—nên nằm trong khoảng cách đi bộ hoặc đạp xe ngắn từ mỗi ngôi nhà. Có ý kiến cho rằng các trung tâm lịch sử đông đúc dễ thích nghi hơn vùng ngoại ô trải rộng. Tuy nhiên, bằng cách chuyển đổi mặt bằng tầng trệt bỏ trống thành xưởng địa phương và bổ sung làn xe đạp an toàn, ngay cả các khu vực ngoại thành cũng có thể trở thành cộng đồng sôi động và gắn kết.",
+        "questions": [
+          {
+            "id": "b2_14_q01",
+            "questionOrder": 1,
+            "question": "What did twentieth-century urban planning often force commuters to do?",
+            "options": [
+              "Walk to every workplace",
+              "Make long car journeys between separated zones",
+              "Live above shopping centres",
+              "Work exclusively from home"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Quy hoạch tách biệt khu dân cư và nơi làm việc buộc người dân phải đi ô tô đường dài."
+          },
+          {
+            "id": "b2_14_q02",
+            "questionOrder": 2,
+            "question": "What is the core idea of the fifteen-minute city?",
+            "options": [
+              "Banning all bicycles downtown",
+              "Placing daily essentials within a short walk or bike ride",
+              "Building fifteen-lane highways",
+              "Closing suburban schools"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Các nhu cầu thiết yếu nằm trong phạm vi đi bộ hoặc đạp xe ngắn."
+          },
+          {
+            "id": "b2_14_q03",
+            "questionOrder": 3,
+            "question": "How can outer neighbourhoods adopt this model?",
+            "options": [
+              "By converting empty ground-floor units and adding safe cycle lanes",
+              "By demolishing all parks",
+              "By removing public clinics",
+              "By building larger car parks"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Chuyển đổi mặt bằng tầng trệt bỏ trống và bổ sung làn xe đạp an toàn."
+          }
+        ]
+      }
+    }
+  ]
+}

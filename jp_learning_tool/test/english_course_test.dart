@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,12 +37,21 @@ void main() {
   late CurriculumRepository curriculumRepo;
   late StudyRepository studyRepo;
 
+  Future<Map<String, String>> loadAllSeedJsons() async {
+    return {
+      'seed_version':
+          await File('assets/data/curriculum_seed.json').readAsString(),
+      'seed_version:en_b1':
+          await File('assets/data/curriculum_en_b1.json').readAsString(),
+      'seed_version:en_b2':
+          await File('assets/data/curriculum_en_b2.json').readAsString(),
+    };
+  }
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase(NativeDatabase.memory());
-    final seedJson =
-        await File('assets/data/curriculum_seed.json').readAsString();
-    await SeedLoader(db).seedFromJsonString(seedJson);
+    await SeedLoader(db).seedFromJsonStrings(await loadAllSeedJsons());
 
     authRepo = AuthRepository(db, SessionService());
     curriculumRepo = CurriculumRepository(db);
@@ -192,9 +202,7 @@ void main() {
 
     final migratedDb = AppDatabase(NativeDatabase(dbFile));
     try {
-      final seedJson =
-          await File('assets/data/curriculum_seed.json').readAsString();
-      await SeedLoader(migratedDb).seedFromJsonString(seedJson);
+      await SeedLoader(migratedDb).seedFromJsonStrings(await loadAllSeedJsons());
 
       final n5Lesson = await (migratedDb.select(migratedDb.lessons)
             ..where((l) => l.id.equals('n5_01')))
@@ -214,21 +222,27 @@ void main() {
       final b2Lessons = await (migratedDb.select(migratedDb.lessons)
             ..where((l) => l.level.equals('B2')))
           .get();
-      expect(b1Lessons.length, 3);
-      expect(b2Lessons.length, 3);
+      expect(b1Lessons.length, 14);
+      expect(b2Lessons.length, 14);
       expect(b1Lessons.every((l) => l.language == 'en'), isTrue);
       expect(b2Lessons.every((l) => l.language == 'en'), isTrue);
 
       final passages = await migratedDb.select(migratedDb.readingPassages).get();
       final questions =
           await migratedDb.select(migratedDb.readingQuestions).get();
-      expect(passages.length, 6);
-      expect(questions.length, 18);
+      expect(passages.length, 28);
+      expect(questions.length, 84);
 
-      final meta = await (migratedDb.select(migratedDb.appMetadata)
-            ..where((m) => m.key.equals('seed_version')))
-          .getSingle();
-      expect(meta.value, '4');
+      for (final key in [
+        'seed_version',
+        'seed_version:en_b1',
+        'seed_version:en_b2',
+      ]) {
+        final meta = await (migratedDb.select(migratedDb.appMetadata)
+              ..where((m) => m.key.equals(key)))
+            .getSingle();
+        expect(meta.value, '5');
+      }
     } finally {
       await migratedDb.close();
       if (await tempDir.exists()) {
@@ -505,5 +519,99 @@ void main() {
     );
     expect(find.text('Đọc'), findsNothing);
     expect(find.byType(FuriganaText), findsWidgets);
+  });
+
+  test(
+      'SeedLoader.seedFromAssetIfNeeded seeds 50 ja, 14 B1, and 14 B2 lessons with complete English sections',
+      () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final freshDb = AppDatabase(NativeDatabase.memory());
+    addTearDown(() => freshDb.close());
+
+    await SeedLoader(freshDb).seedFromAssetIfNeeded();
+
+    final jaLessons = await (freshDb.select(freshDb.lessons)
+          ..where((l) => l.language.equals('ja')))
+        .get();
+    final b1Lessons = await (freshDb.select(freshDb.lessons)
+          ..where((l) => l.level.equals('B1')))
+        .get();
+    final b2Lessons = await (freshDb.select(freshDb.lessons)
+          ..where((l) => l.level.equals('B2')))
+        .get();
+
+    expect(jaLessons.length, 50);
+    expect(b1Lessons.map((l) => l.lessonNumber).toList()..sort(),
+        List.generate(14, (i) => i + 1));
+    expect(b2Lessons.map((l) => l.lessonNumber).toList()..sort(),
+        List.generate(14, (i) => i + 1));
+
+    final repo = CurriculumRepository(freshDb);
+    for (final lesson in [...b1Lessons, ...b2Lessons]) {
+      final detail = await repo.getLessonDetail(lesson.id);
+      expect(detail, isNotNull, reason: 'Missing detail for ${lesson.id}');
+      expect(detail!.vocab.length, greaterThanOrEqualTo(4));
+      expect(detail.vocab.every((v) => v.reading.isEmpty), isTrue);
+      expect(detail.grammar.length, greaterThanOrEqualTo(2));
+      expect(detail.kaiwa.length, 4);
+      expect(detail.readingPassage, isNotNull);
+      expect(detail.readingQuestions.length, 3);
+    }
+  });
+
+  test(
+      'Upgrade from v4 single-file seed expands B1/B2 to 14 lessons each while preserving LessonProgress',
+      () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final upgradeDb = AppDatabase(NativeDatabase.memory());
+    addTearDown(() => upgradeDb.close());
+
+    final user = await AuthRepository(upgradeDb, SessionService()).register(
+      username: 'v4_user',
+      password: 'password123',
+      displayName: 'V4 User',
+      targetLevel: 'B1',
+    );
+    await upgradeDb.into(upgradeDb.lessons).insert(
+          LessonsCompanion.insert(
+            id: 'b1_01',
+            language: const Value('en'),
+            level: 'B1',
+            lessonNumber: 1,
+            title: 'Unit 1: Fun and Games',
+          ),
+        );
+    await upgradeDb.into(upgradeDb.lessonProgress).insert(
+          LessonProgressCompanion.insert(
+            id: 'prog_b1_01',
+            userId: user.id,
+            lessonId: 'b1_01',
+            status: const Value('completed'),
+            quizScore: const Value(100),
+            kaiwaDone: const Value(true),
+            readingDone: const Value(true),
+          ),
+        );
+    await upgradeDb.into(upgradeDb.appMetadata).insert(
+          AppMetadataCompanion.insert(key: 'seed_version', value: '4'),
+        );
+
+    await SeedLoader(upgradeDb).seedFromAssetIfNeeded();
+
+    final b1Count = await (upgradeDb.select(upgradeDb.lessons)
+          ..where((l) => l.level.equals('B1')))
+        .get();
+    final b2Count = await (upgradeDb.select(upgradeDb.lessons)
+          ..where((l) => l.level.equals('B2')))
+        .get();
+    expect(b1Count.length, 14);
+    expect(b2Count.length, 14);
+
+    final preserved = await (upgradeDb.select(upgradeDb.lessonProgress)
+          ..where((p) => p.id.equals('prog_b1_01')))
+        .getSingle();
+    expect(preserved.status, 'completed');
+    expect(preserved.quizScore, 100);
+    expect(preserved.readingDone, isTrue);
   });
 }

@@ -8,35 +8,72 @@ import 'app_database.dart';
 /// Loads bundled curriculum JSON into the local Drift database when seed version changes.
 class SeedLoader {
   static const _seedVersionKey = 'seed_version';
-  static const _defaultAssetPath = 'assets/data/curriculum_seed.json';
+  static const defaultAssetPaths = [
+    'assets/data/curriculum_seed.json',
+    'assets/data/curriculum_en_b1.json',
+    'assets/data/curriculum_en_b2.json',
+  ];
+  static const _assetVersionKeys = <String, String>{
+    'assets/data/curriculum_seed.json': _seedVersionKey,
+    'assets/data/curriculum_en_b1.json': 'seed_version:en_b1',
+    'assets/data/curriculum_en_b2.json': 'seed_version:en_b2',
+  };
 
   final AppDatabase _db;
 
   SeedLoader(this._db);
 
   Future<void> seedFromAssetIfNeeded({
-    String assetPath = _defaultAssetPath,
+    List<String> assetPaths = defaultAssetPaths,
   }) async {
-    final jsonString = await rootBundle.loadString(assetPath);
-    await seedFromJsonString(jsonString);
+    final keyedJsons = <String, String>{};
+    for (final path in assetPaths) {
+      final versionKey = _assetVersionKeys[path] ?? 'seed_version:$path';
+      keyedJsons[versionKey] = await rootBundle.loadString(path);
+    }
+    await seedFromJsonStrings(keyedJsons);
   }
 
   Future<void> seedFromJsonString(String jsonString) async {
-    final data = jsonDecode(jsonString) as Map<String, dynamic>;
-    final version = data['version']?.toString() ?? '1';
+    await seedFromJsonStrings({_seedVersionKey: jsonString});
+  }
 
-    final existingMeta = await (_db.select(_db.appMetadata)
-          ..where((t) => t.key.equals(_seedVersionKey)))
-        .getSingleOrNull();
+  Future<void> seedFromJsonStrings(Map<String, String> keyedJsons) async {
+    final pending = <String, Map<String, dynamic>>{};
 
-    if (existingMeta != null && existingMeta.value == version) {
+    for (final entry in keyedJsons.entries) {
+      final data = jsonDecode(entry.value) as Map<String, dynamic>;
+      final version = data['version']?.toString() ?? '1';
+
+      final existingMeta = await (_db.select(_db.appMetadata)
+            ..where((t) => t.key.equals(entry.key)))
+          .getSingleOrNull();
+
+      if (existingMeta != null && existingMeta.value == version) {
+        continue;
+      }
+      pending[entry.key] = data;
+    }
+
+    if (pending.isEmpty) {
       return;
     }
 
+    await _db.transaction(() async {
+      for (final entry in pending.entries) {
+        await _upsertSeedData(entry.key, entry.value);
+      }
+    });
+  }
+
+  Future<void> _upsertSeedData(
+    String versionKey,
+    Map<String, dynamic> data,
+  ) async {
+    final version = data['version']?.toString() ?? '1';
     final lessonsJson = (data['lessons'] as List<dynamic>? ?? const []);
 
-    await _db.transaction(() async {
-      for (final rawLesson in lessonsJson) {
+    for (final rawLesson in lessonsJson) {
         final lesson = rawLesson as Map<String, dynamic>;
         final lessonId = lesson['id'] as String;
 
@@ -148,12 +185,11 @@ class SeedLoader {
         }
       }
 
-      await _db.into(_db.appMetadata).insertOnConflictUpdate(
-            AppMetadataCompanion.insert(
-              key: _seedVersionKey,
-              value: version,
-            ),
-          );
-    });
+    await _db.into(_db.appMetadata).insertOnConflictUpdate(
+          AppMetadataCompanion.insert(
+            key: versionKey,
+            value: version,
+          ),
+        );
   }
 }

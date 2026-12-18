@@ -1,0 +1,2063 @@
+{
+  "version": "5",
+  "lessons": [
+    {
+      "id": "b1_01",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 1,
+      "title": "Unit 1: Fun and Games",
+      "description": "Thì hiện tại đơn, hiện tại tiếp diễn và động từ chỉ trạng thái trong chủ đề giải trí & thể thao.",
+      "vocab": [
+        {
+          "id": "b1_01_v01",
+          "word": "competitor",
+          "reading": "",
+          "meaning": "Đối thủ, thí sinh tham gia thi đấu",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Every competitor must register before the tournament starts.",
+          "exampleVi": "Mỗi thí sinh phải đăng ký trước khi giải đấu bắt đầu."
+        },
+        {
+          "id": "b1_01_v02",
+          "word": "defeat",
+          "reading": "",
+          "meaning": "Đánh bại; thất bại",
+          "partOfSpeech": "Verb / Noun",
+          "exampleJp": "Our school team managed to defeat the defending champions.",
+          "exampleVi": "Đội trường chúng tôi đã đánh bại được nhà đương kim vô địch."
+        },
+        {
+          "id": "b1_01_v03",
+          "word": "entertain",
+          "reading": "",
+          "meaning": "Giải trí, làm vui lòng",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Board games are a great way to entertain guests on rainy evenings.",
+          "exampleVi": "Trò chơi bàn cờ là cách tuyệt vời để giải trí cho khách vào những buổi tối mưa."
+        },
+        {
+          "id": "b1_01_v04",
+          "word": "referee",
+          "reading": "",
+          "meaning": "Trọng tài",
+          "partOfSpeech": "Noun",
+          "exampleJp": "The referee blew the whistle to end the match.",
+          "exampleVi": "Trọng tài đã thổi còi kết thúc trận đấu."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_01_g01",
+          "pattern": "Present Simple vs. Present Continuous",
+          "explanation": "Hiện tại đơn diễn tả thói quen, sự thật hiển nhiên; hiện tại tiếp diễn diễn tả hành động đang xảy ra ngay lúc nói hoặc kế hoạch tạm thời.",
+          "exampleJp": "Liam usually plays chess on Fridays, but today he is practising table tennis.",
+          "exampleVi": "Liam thường chơi cờ vào thứ Sáu, nhưng hôm nay cậu ấy đang tập bóng bàn."
+        },
+        {
+          "id": "b1_01_g02",
+          "pattern": "Stative Verbs (know, believe, prefer, belong)",
+          "explanation": "Động từ chỉ trạng thái, suy nghĩ hoặc cảm xúc thường không dùng ở thì tiếp diễn.",
+          "exampleJp": "I prefer strategy games because they require careful planning.",
+          "exampleVi": "Tôi thích các trò chơi chiến thuật hơn vì chúng đòi hỏi sự tính toán kỹ lưỡng."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_01_kw01",
+          "lineOrder": 1,
+          "speakerName": "Maya",
+          "speakerGender": "female",
+          "textJp": "Are you joining the community badminton club this Saturday?",
+          "reading": "",
+          "meaningVi": "Thứ Bảy này bạn có tham gia câu lạc bộ cầu lông cộng đồng không?"
+        },
+        {
+          "id": "b1_01_kw02",
+          "lineOrder": 2,
+          "speakerName": "Leo",
+          "speakerGender": "male",
+          "textJp": "Yes! I normally go jogging on weekends, but I want to try something new.",
+          "reading": "",
+          "meaningVi": "Có chứ! Bình thường cuối tuần mình hay chạy bộ, nhưng mình muốn thử điều gì đó mới."
+        },
+        {
+          "id": "b1_01_kw03",
+          "lineOrder": 3,
+          "speakerName": "Maya",
+          "speakerGender": "female",
+          "textJp": "Great. Do you know if we need to bring our own rackets?",
+          "reading": "",
+          "meaningVi": "Tuyệt. Bạn có biết chúng ta có cần tự mang vợt không?"
+        },
+        {
+          "id": "b1_01_kw04",
+          "lineOrder": 4,
+          "speakerName": "Leo",
+          "speakerGender": "male",
+          "textJp": "The organiser lends spare rackets to beginners, so you do not have to worry.",
+          "reading": "",
+          "meaningVi": "Ban tổ chức cho người mới mượn vợt dự phòng nên bạn không cần lo đâu."
+        }
+      ],
+      "reading": {
+        "id": "b1_01_r01",
+        "title": "Why Board Games Are Making a Comeback",
+        "passage": "Even though digital entertainment is everywhere, tabletop board games are becoming more popular among young adults. Every Friday evening, local cafés host game nights where friends gather around wooden tables instead of staring at separate screens. Players enjoy the face-to-face interaction and friendly competition. Unlike video games that rely on fast reflexes, many modern board games reward teamwork, patience, and creative strategy. For people who spend all day working on computers, spending two hours rolling dice and negotiating with friends feels refreshing.",
+        "translationVi": "Mặc dù giải trí kỹ thuật số có mặt ở khắp nơi, các trò chơi bàn cờ truyền thống đang trở nên phổ biến hơn với giới trẻ. Mỗi tối thứ Sáu, các quán cà phê địa phương tổ chức đêm chơi game nơi bạn bè quây quần quanh bàn gỗ thay vì nhìn vào màn hình riêng lẻ. Người chơi thích sự tương tác trực tiếp và cạnh tranh thân thiện. Khác với trò chơi điện tử đòi hỏi phản xạ nhanh, nhiều trò chơi bàn cờ hiện đại đề cao tinh thần đồng đội, sự kiên nhẫn và chiến thuật sáng tạo. Với những người làm việc trên máy tính cả ngày, việc dành hai giờ tung xúc xắc và thương lượng cùng bạn bè mang lại cảm giác sảng khoái.",
+        "questions": [
+          {
+            "id": "b1_01_q01",
+            "questionOrder": 1,
+            "question": "When do local cafés host board game nights?",
+            "options": [
+              "Every Monday morning",
+              "Every Friday evening",
+              "Every Sunday afternoon",
+              "Only during national holidays"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Đoạn văn nêu rõ: 'Every Friday evening, local cafés host game nights'."
+          },
+          {
+            "id": "b1_01_q02",
+            "questionOrder": 2,
+            "question": "What do many modern board games reward?",
+            "options": [
+              "Fast screen reflexes",
+              "Playing alone without talking",
+              "Teamwork, patience, and creative strategy",
+              "Spending money on upgrades"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Đoạn văn viết: 'many modern board games reward teamwork, patience, and creative strategy'."
+          },
+          {
+            "id": "b1_01_q03",
+            "questionOrder": 3,
+            "question": "Why do office workers find board games refreshing?",
+            "options": [
+              "Because they give a break from computer screens",
+              "Because they are always shorter than video games",
+              "Because they require no thinking",
+              "Because they are played outdoors"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Người làm việc trên máy tính cả ngày thấy thư giãn khi rời màn hình và tương tác trực tiếp với bạn bè."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_02",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 2,
+      "title": "Unit 2: Travel and Transport",
+      "description": "Thì quá khứ đơn, quá khứ tiếp diễn và cấu trúc used to trong chủ đề du lịch & phương tiện.",
+      "vocab": [
+        {
+          "id": "b1_02_v01",
+          "word": "itinerary",
+          "reading": "",
+          "meaning": "Lịch trình chuyến đi",
+          "partOfSpeech": "Noun",
+          "exampleJp": "We planned a detailed itinerary before flying to Lisbon.",
+          "exampleVi": "Chúng tôi đã lên lịch trình chi tiết trước khi bay đến Lisbon."
+        },
+        {
+          "id": "b1_02_v02",
+          "word": "delay",
+          "reading": "",
+          "meaning": "Hoãn lại; sự chậm trễ",
+          "partOfSpeech": "Verb / Noun",
+          "exampleJp": "Heavy fog caused a two-hour delay at the ferry terminal.",
+          "exampleVi": "Sương mù dày đặc gây ra sự chậm trễ hai tiếng tại bến phà."
+        },
+        {
+          "id": "b1_02_v03",
+          "word": "destination",
+          "reading": "",
+          "meaning": "Điểm đến",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Kyoto remains a favourite destination for cultural travellers.",
+          "exampleVi": "Kyoto vẫn là điểm đến yêu thích của những du khách thích văn hóa."
+        },
+        {
+          "id": "b1_02_v04",
+          "word": "passenger",
+          "reading": "",
+          "meaning": "Hành khách",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Each passenger may carry one small suitcase onto the train.",
+          "exampleVi": "Mỗi hành khách được mang một vali nhỏ lên tàu."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_02_g01",
+          "pattern": "Past Simple vs. Past Continuous",
+          "explanation": "Quá khứ tiếp diễn diễn tả hành động đang diễn ra tại một thời điểm trong quá khứ; quá khứ đơn diễn tả hành động ngắn xen vào.",
+          "exampleJp": "While we were waiting at the platform, the express train arrived early.",
+          "exampleVi": "Trong khi chúng tôi đang đợi ở sân ga, chuyến tàu tốc hành đã đến sớm."
+        },
+        {
+          "id": "b1_02_g02",
+          "pattern": "used to + V (infinitive)",
+          "explanation": "Diễn tả thói quen hoặc trạng thái từng tồn tại trong quá khứ nhưng nay không còn nữa.",
+          "exampleJp": "Travellers used to buy paper tickets, but now most people scan QR codes.",
+          "exampleVi": "Du khách trước đây thường mua vé giấy, nhưng nay hầu hết mọi người quét mã QR."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_02_kw01",
+          "lineOrder": 1,
+          "speakerName": "Daniel",
+          "speakerGender": "male",
+          "textJp": "How was your train journey to the coast yesterday?",
+          "reading": "",
+          "meaningVi": "Chuyến tàu đi biển hôm qua của bạn thế nào?"
+        },
+        {
+          "id": "b1_02_kw02",
+          "lineOrder": 2,
+          "speakerName": "Claire",
+          "speakerGender": "female",
+          "textJp": "It was scenic, though we were crossing the bridge when a sudden storm hit.",
+          "reading": "",
+          "meaningVi": "Cảnh rất đẹp, dù lúc chúng mình đang qua cầu thì gặp cơn bão bất chợt."
+        },
+        {
+          "id": "b1_02_kw03",
+          "lineOrder": 3,
+          "speakerName": "Daniel",
+          "speakerGender": "male",
+          "textJp": "Did you reach the hotel on time?",
+          "reading": "",
+          "meaningVi": "Bạn có đến khách sạn đúng giờ không?"
+        },
+        {
+          "id": "b1_02_kw04",
+          "lineOrder": 4,
+          "speakerName": "Claire",
+          "speakerGender": "female",
+          "textJp": "Luckily, yes. The driver used to work on that route, so he knew a shortcut.",
+          "reading": "",
+          "meaningVi": "May mắn là có. Bác tài xế từng chạy tuyến đó nên biết đường tắt."
+        }
+      ],
+      "reading": {
+        "id": "b1_02_r01",
+        "title": "Slow Travel by Night Train",
+        "passage": "For decades, budget airlines replaced long-distance trains across Europe. People used to choose flights because they wanted to reach their destination as quickly as possible. Recently, however, sleeper trains have returned to major routes. Passengers board in the evening, read in a quiet cabin, and wake up in another city centre without passing through airport security. Although the journey takes longer than a flight, many travellers say the relaxed pace makes the trip part of the holiday itself.",
+        "translationVi": "Trong nhiều thập kỷ, các hãng hàng không giá rẻ đã thay thế tàu hỏa đường dài khắp châu Âu. Mọi người từng chọn máy bay vì muốn đến nơi nhanh nhất có thể. Tuy nhiên gần đây, tàu giường nằm đã quay trở lại trên các tuyến chính. Hành khách lên tàu vào buổi tối, đọc sách trong khoang yên tĩnh và thức dậy ngay tại trung tâm thành phố khác mà không cần qua cửa an ninh sân bay. Dù hành trình lâu hơn đi máy bay, nhiều du khách nói nhịp độ thư thái khiến chuyến đi trở thành một phần của kỳ nghỉ.",
+        "questions": [
+          {
+            "id": "b1_02_q01",
+            "questionOrder": 1,
+            "question": "Why did people use to prefer budget airlines?",
+            "options": [
+              "They offered bigger cabins",
+              "They wanted to arrive as fast as possible",
+              "Trains did not stop in city centres",
+              "Airports had no security checks"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Đoạn văn nói: 'People used to choose flights because they wanted to reach their destination as quickly as possible.'"
+          },
+          {
+            "id": "b1_02_q02",
+            "questionOrder": 2,
+            "question": "What advantage of sleeper trains is mentioned?",
+            "options": [
+              "Free meals all day",
+              "Arriving in a city centre without airport security",
+              "Faster travel time than planes",
+              "Guaranteed sunny weather"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Hành khách thức dậy ở trung tâm thành phố mà không phải qua kiểm tra an ninh sân bay."
+          },
+          {
+            "id": "b1_02_q03",
+            "questionOrder": 3,
+            "question": "How do many travellers feel about the longer journey time?",
+            "options": [
+              "They find it stressful",
+              "They regret booking a train",
+              "They see the relaxed pace as part of the holiday",
+              "They only use trains for short commutes"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Nhịp độ thư thái giúp bản thân chuyến đi trở thành một phần của kỳ nghỉ."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_03",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 3,
+      "title": "Unit 3: Coming and Going",
+      "description": "Thì hiện tại hoàn thành đơn & tiếp diễn khi nói về trải nghiệm và thay đổi đô thị.",
+      "vocab": [
+        {
+          "id": "b1_03_v01",
+          "word": "commute",
+          "reading": "",
+          "meaning": "Đi lại hằng ngày giữa nhà và nơi làm việc",
+          "partOfSpeech": "Verb / Noun",
+          "exampleJp": "Cycling has made my morning commute much healthier.",
+          "exampleVi": "Đạp xe khiến quãng đường đi làm buổi sáng của tôi lành mạnh hơn nhiều."
+        },
+        {
+          "id": "b1_03_v02",
+          "word": "abroad",
+          "reading": "",
+          "meaning": "Ở nước ngoài",
+          "partOfSpeech": "Adverb",
+          "exampleJp": "She has lived abroad for three years to study architecture.",
+          "exampleVi": "Cô ấy đã sống ở nước ngoài ba năm để học kiến trúc."
+        },
+        {
+          "id": "b1_03_v03",
+          "word": "pedestrian",
+          "reading": "",
+          "meaning": "Người đi bộ",
+          "partOfSpeech": "Noun",
+          "exampleJp": "The city council created a wide pedestrian zone near the river.",
+          "exampleVi": "Hội đồng thành phố đã tạo một khu vực đi bộ rộng lớn gần sông."
+        },
+        {
+          "id": "b1_03_v04",
+          "word": "reliable",
+          "reading": "",
+          "meaning": "Đáng tin cậy",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Electric buses have become a reliable option for daily commuters.",
+          "exampleVi": "Xe buýt điện đã trở thành lựa chọn đáng tin cậy cho người đi làm hằng ngày."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_03_g01",
+          "pattern": "Present Perfect Simple (have/has + V3)",
+          "explanation": "Nhấn mạnh kết quả hoặc trải nghiệm tính đến hiện tại (với already, yet, ever, since, for).",
+          "exampleJp": "The town has built twelve kilometres of new cycle lanes since 2022.",
+          "exampleVi": "Thị trấn đã xây dựng 12 km làn đường xe đạp mới kể từ năm 2022."
+        },
+        {
+          "id": "b1_03_g02",
+          "pattern": "Present Perfect Continuous (have/has been + V-ing)",
+          "explanation": "Nhấn mạnh tính liên tục của hành động bắt đầu trong quá khứ và vẫn tiếp diễn ở hiện tại.",
+          "exampleJp": "Residents have been testing the new tram line all week.",
+          "exampleVi": "Người dân đã đi thử tuyến tàu điện mới suốt cả tuần nay."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_03_kw01",
+          "lineOrder": 1,
+          "speakerName": "Hannah",
+          "speakerGender": "female",
+          "textJp": "Have you tried the new bike-sharing station near the central park?",
+          "reading": "",
+          "meaningVi": "Bạn đã thử trạm xe đạp công cộng mới gần công viên trung tâm chưa?"
+        },
+        {
+          "id": "b1_03_kw02",
+          "lineOrder": 2,
+          "speakerName": "Tom",
+          "speakerGender": "male",
+          "textJp": "Yes, I have been riding to the office every morning this month.",
+          "reading": "",
+          "meaningVi": "Rồi, tháng này sáng nào mình cũng đạp xe đến văn phòng."
+        },
+        {
+          "id": "b1_03_kw03",
+          "lineOrder": 3,
+          "speakerName": "Hannah",
+          "speakerGender": "female",
+          "textJp": "Has it saved you much time compared with taking the bus?",
+          "reading": "",
+          "meaningVi": "Nó có giúp bạn tiết kiệm nhiều thời gian hơn so với đi xe buýt không?"
+        },
+        {
+          "id": "b1_03_kw04",
+          "lineOrder": 4,
+          "speakerName": "Tom",
+          "speakerGender": "male",
+          "textJp": "Definitely. I have not been stuck in rush-hour traffic once!",
+          "reading": "",
+          "meaningVi": "Chắc chắn rồi. Mình chưa bị kẹt xe giờ cao điểm lần nào luôn!"
+        }
+      ],
+      "reading": {
+        "id": "b1_03_r01",
+        "title": "Car-Free Sundays in Midtown",
+        "passage": "Over the past year, Midtown has been experimenting with Car-Free Sundays on its busiest shopping street. Between eight in the morning and six in the evening, private cars are not allowed to enter, and only pedestrians and cyclists can use the road. Local cafés have placed extra tables outside, and street musicians perform near the fountains. Shop owners initially worried about losing customers, yet sales have actually increased by fifteen percent since the project began.",
+        "translationVi": "Trong năm qua, khu Midtown đã thử nghiệm ngày Chủ nhật không xe hơi trên con phố mua sắm sầm uất nhất. Từ tám giờ sáng đến sáu giờ tối, xe ô tô cá nhân không được phép đi vào, chỉ người đi bộ và người đi xe đạp được sử dụng đường. Các quán cà phê địa phương đã kê thêm bàn ngoài trời và nghệ sĩ đường phố biểu diễn gần đài phun nước. Chủ cửa hàng ban đầu lo mất khách, nhưng doanh số thực tế đã tăng 15% kể từ khi dự án bắt đầu.",
+        "questions": [
+          {
+            "id": "b1_03_q01",
+            "questionOrder": 1,
+            "question": "Who can use the shopping street on Car-Free Sundays?",
+            "options": [
+              "Private cars and taxis",
+              "Pedestrians and cyclists",
+              "Delivery trucks only",
+              "Motorcycles and buses"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Chỉ người đi bộ (pedestrians) và người đi xe đạp (cyclists) được sử dụng con đường."
+          },
+          {
+            "id": "b1_03_q02",
+            "questionOrder": 2,
+            "question": "What did shop owners worry about at first?",
+            "options": [
+              "Noise from street musicians",
+              "Losing customers",
+              "High rent prices",
+              "Rainy weather"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Đoạn văn nêu: 'Shop owners initially worried about losing customers'."
+          },
+          {
+            "id": "b1_03_q03",
+            "questionOrder": 3,
+            "question": "How have sales changed since the project began?",
+            "options": [
+              "They dropped by fifteen percent",
+              "They stayed exactly the same",
+              "They increased by fifteen percent",
+              "They only grew in winter"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Doanh số thực tế đã tăng 15% kể từ khi dự án bắt đầu."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_04",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 4,
+      "title": "Unit 4: Friends and Relations",
+      "description": "Thì quá khứ hoàn thành đơn & tiếp diễn khi kể về tình bạn và các mối quan hệ.",
+      "vocab": [
+        {
+          "id": "b1_04_v01",
+          "word": "apologise",
+          "reading": "",
+          "meaning": "Xin lỗi",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Sam called immediately to apologise for missing his sister's graduation.",
+          "exampleVi": "Sam gọi điện ngay lập tức để xin lỗi vì đã lỡ lễ tốt nghiệp của em gái."
+        },
+        {
+          "id": "b1_04_v02",
+          "word": "generous",
+          "reading": "",
+          "meaning": "Hào phóng, rộng lượng",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Our neighbours were generous enough to water our plants while we travelled.",
+          "exampleVi": "Hàng xóm của chúng tôi rất tốt bụng khi tưới cây giúp trong lúc chúng tôi đi du lịch."
+        },
+        {
+          "id": "b1_04_v03",
+          "word": "trustworthy",
+          "reading": "",
+          "meaning": "Đáng tin cậy",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "A trustworthy friend keeps your secrets even when you disagree.",
+          "exampleVi": "Một người bạn đáng tin cậy sẽ giữ bí mật của bạn ngay cả khi hai người bất đồng."
+        },
+        {
+          "id": "b1_04_v04",
+          "word": "relative",
+          "reading": "",
+          "meaning": "Họ hàng, người thân",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Every relative from my mother's side gathered for the Lunar New Year dinner.",
+          "exampleVi": "Mọi người thân bên ngoại đều quây quần cho bữa tối Tết Nguyên Đán."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_04_g01",
+          "pattern": "Past Perfect Simple (had + V3)",
+          "explanation": "Diễn tả một hành động đã xảy ra và hoàn tất trước một thời điểm hoặc hành động khác trong quá khứ.",
+          "exampleJp": "By the time Linh arrived at the café, her friends had already ordered drinks.",
+          "exampleVi": "Khi Linh đến quán cà phê, các bạn của cô ấy đã gọi đồ uống xong rồi."
+        },
+        {
+          "id": "b1_04_g02",
+          "pattern": "Past Perfect Continuous (had been + V-ing)",
+          "explanation": "Nhấn mạnh quá trình kéo dài của một hành động trước khi một sự việc khác xảy ra trong quá khứ.",
+          "exampleJp": "They had been writing letters to each other for five years before they finally met.",
+          "exampleVi": "Họ đã viết thư cho nhau suốt năm năm trước khi cuối cùng được gặp mặt."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_04_kw01",
+          "lineOrder": 1,
+          "speakerName": "Sophie",
+          "speakerGender": "female",
+          "textJp": "Did you recognise Emma at the reunion dinner last night?",
+          "reading": "",
+          "meaningVi": "Tối qua ở bữa tiệc họp lớp bạn có nhận ra Emma không?"
+        },
+        {
+          "id": "b1_04_kw02",
+          "lineOrder": 2,
+          "speakerName": "Ben",
+          "speakerGender": "male",
+          "textJp": "Not at first! I had not seen her since we finished high school six years ago.",
+          "reading": "",
+          "meaningVi": "Lúc đầu thì không! Mình chưa gặp lại cậu ấy kể từ khi tốt nghiệp cấp ba sáu năm trước."
+        },
+        {
+          "id": "b1_04_kw03",
+          "lineOrder": 3,
+          "speakerName": "Sophie",
+          "speakerGender": "female",
+          "textJp": "She told me you two had been studying in the same library group back then.",
+          "reading": "",
+          "meaningVi": "Cậu ấy kể hồi đó hai bạn từng học chung nhóm ở thư viện."
+        },
+        {
+          "id": "b1_04_kw04",
+          "lineOrder": 4,
+          "speakerName": "Ben",
+          "speakerGender": "male",
+          "textJp": "Yes, and once we started talking, it felt as if no time had passed at all.",
+          "reading": "",
+          "meaningVi": "Đúng vậy, và khi bắt đầu nói chuyện lại thì cảm giác như chưa hề có thời gian trôi qua vậy."
+        }
+      ],
+      "reading": {
+        "id": "b1_04_r01",
+        "title": "Reconnecting Across Continents",
+        "passage": "Ten years ago, David and Kenji were university roommates who cooked dinner together every Sunday. After graduation, Kenji returned to Osaka while David moved to Toronto for work. Although they had promised to stay in touch, busy schedules slowly reduced their messages to brief birthday greetings. Last month, David noticed a photo of Osaka's harbour online and decided to send a voice message. Within an hour, Kenji replied excitedly. He had been planning a business trip to Canada for months and asked if they could finally catch up in person.",
+        "translationVi": "Mười năm trước, David và Kenji là bạn cùng phòng đại học thường nấu bữa tối cùng nhau mỗi Chủ nhật. Sau khi tốt nghiệp, Kenji trở về Osaka còn David chuyển đến Toronto làm việc. Dù đã hứa giữ liên lạc, lịch trình bận rộn dần khiến tin nhắn của họ chỉ còn là những lời chúc sinh nhật ngắn ngủi. Tháng trước, David thấy một bức ảnh cảng Osaka trên mạng và quyết định gửi tin nhắn thoại. Chỉ trong vòng một giờ, Kenji hào hứng trả lời. Anh ấy đã lên kế hoạch công tác tại Canada suốt nhiều tháng và hỏi liệu họ có thể cuối cùng gặp lại nhau trực tiếp không.",
+        "questions": [
+          {
+            "id": "b1_04_q01",
+            "questionOrder": 1,
+            "question": "How did David and Kenji know each other?",
+            "options": [
+              "They worked at the same Toronto office",
+              "They were university roommates",
+              "They met on a flight to Osaka",
+              "They were neighbours in childhood"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Đoạn văn nêu rõ: 'David and Kenji were university roommates'."
+          },
+          {
+            "id": "b1_04_q02",
+            "questionOrder": 2,
+            "question": "Why did their messages become less frequent?",
+            "options": [
+              "They had a serious argument",
+              "Busy schedules got in the way",
+              "Their phones stopped working",
+              "They lost each other's addresses"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Lịch trình bận rộn (busy schedules) khiến tin nhắn thưa dần."
+          },
+          {
+            "id": "b1_04_q03",
+            "questionOrder": 3,
+            "question": "What had Kenji been planning for months?",
+            "options": [
+              "Moving permanently to Toronto",
+              "Opening a restaurant in Osaka",
+              "A business trip to Canada",
+              "A university reunion party"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Kenji đã lên kế hoạch cho một chuyến công tác tới Canada suốt nhiều tháng."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_05",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 5,
+      "title": "Unit 5: Buying and Selling",
+      "description": "Các cách diễn đạt tương lai (will, going to, hiện tại tiếp diễn) trong mua sắm & thương mại.",
+      "vocab": [
+        {
+          "id": "b1_05_v01",
+          "word": "bargain",
+          "reading": "",
+          "meaning": "Món hời; mặc cả",
+          "partOfSpeech": "Noun / Verb",
+          "exampleJp": "Finding a winter coat at half price was a real bargain.",
+          "exampleVi": "Tìm được chiếc áo khoác mùa đông giảm nửa giá đúng là một món hời."
+        },
+        {
+          "id": "b1_05_v02",
+          "word": "receipt",
+          "reading": "",
+          "meaning": "Hóa đơn biên nhận",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Please keep your receipt in case you need to exchange the shoes.",
+          "exampleVi": "Vui lòng giữ hóa đơn phòng trường hợp bạn cần đổi giày."
+        },
+        {
+          "id": "b1_05_v03",
+          "word": "refund",
+          "reading": "",
+          "meaning": "Hoàn tiền; khoản tiền hoàn lại",
+          "partOfSpeech": "Noun / Verb",
+          "exampleJp": "The online store offered a full refund when the parcel arrived damaged.",
+          "exampleVi": "Cửa hàng trực tuyến đã hoàn tiền toàn bộ khi bưu kiện đến nơi bị hư hỏng."
+        },
+        {
+          "id": "b1_05_v04",
+          "word": "afford",
+          "reading": "",
+          "meaning": "Đủ khả năng chi trả",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Students often compare prices carefully because they cannot afford expensive brands.",
+          "exampleVi": "Sinh viên thường so sánh giá cẩn thận vì không đủ khả năng mua các thương hiệu đắt tiền."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_05_g01",
+          "pattern": "will vs. be going to",
+          "explanation": "Dùng will cho quyết định tức thì hoặc dự đoán chung; dùng be going to cho dự định đã lên kế hoạch trước hoặc dự đoán có dấu hiệu rõ ràng.",
+          "exampleJp": "Look at that long queue—we are going to wait at least twenty minutes. I will check the self-checkout instead.",
+          "exampleVi": "Nhìn hàng dài kia kìa—chúng ta sẽ phải đợi ít nhất hai mươi phút đấy. Để tôi ra quầy tự thanh toán xem sao."
+        },
+        {
+          "id": "b1_05_g02",
+          "pattern": "Present Continuous & Present Simple for Future",
+          "explanation": "Hiện tại tiếp diễn dùng cho lịch hẹn cá nhân đã chốt; hiện tại đơn dùng cho lịch trình cố định của cửa hàng, tàu xe.",
+          "exampleJp": "The weekend market opens at seven, and I am meeting Anna there at eight.",
+          "exampleVi": "Chợ cuối tuần mở cửa lúc bảy giờ, và tôi sẽ gặp Anna ở đó lúc tám giờ."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_05_kw01",
+          "lineOrder": 1,
+          "speakerName": "Olivia",
+          "speakerGender": "female",
+          "textJp": "Are you going to buy that denim jacket today?",
+          "reading": "",
+          "meaningVi": "Hôm nay bạn định mua chiếc áo khoác bò đó à?"
+        },
+        {
+          "id": "b1_05_kw02",
+          "lineOrder": 2,
+          "speakerName": "Lucas",
+          "speakerGender": "male",
+          "textJp": "I checked the price tag, and it is a bit steep. I think I will wait for the seasonal sale.",
+          "reading": "",
+          "meaningVi": "Mình xem nhãn giá rồi, hơi cao một chút. Chắc mình sẽ đợi đợt giảm giá theo mùa."
+        },
+        {
+          "id": "b1_05_kw03",
+          "lineOrder": 3,
+          "speakerName": "Olivia",
+          "speakerGender": "female",
+          "textJp": "Good idea. The shop's autumn clearance starts next Friday morning.",
+          "reading": "",
+          "meaningVi": "Ý hay đấy. Đợt xả hàng mùa thu của cửa hàng bắt đầu vào sáng thứ Sáu tới."
+        },
+        {
+          "id": "b1_05_kw04",
+          "lineOrder": 4,
+          "speakerName": "Lucas",
+          "speakerGender": "male",
+          "textJp": "Great! I am visiting my cousin nearby on Friday, so I will drop by early.",
+          "reading": "",
+          "meaningVi": "Tuyệt! Thứ Sáu mình sang thăm anh họ gần đó nên sẽ ghé qua sớm."
+        }
+      ],
+      "reading": {
+        "id": "b1_05_r01",
+        "title": "The Rise of Neighbourhood Swap Markets",
+        "passage": "Instead of buying brand-new items every season, more city residents are joining monthly swap markets. At these community events, people bring clean clothes, books, or kitchen tools they no longer use and trade them for tokens. Organisers say the system helps families save money while keeping usable goods out of landfills. Next Sunday, the Riverside Community Hall is hosting its largest swap yet, and local volunteers will also run a free repair corner for broken zippers and small electronics.",
+        "translationVi": "Thay vì mua đồ mới tinh mỗi mùa, ngày càng nhiều cư dân thành phố tham gia các phiên chợ trao đổi hằng tháng. Tại các sự kiện cộng đồng này, mọi người mang quần áo sạch, sách hoặc dụng cụ nhà bếp không dùng nữa để đổi lấy phiếu điểm. Ban tổ chức cho biết mô hình này giúp các gia đình tiết kiệm tiền đồng thời giảm rác thải ra bãi rác. Chủ nhật tới, Nhà văn hóa Riverside sẽ tổ chức phiên trao đổi lớn nhất từ trước đến nay, và các tình nguyện viên địa phương cũng mở góc sửa chữa miễn phí khóa kéo hỏng và đồ điện tử nhỏ.",
+        "questions": [
+          {
+            "id": "b1_05_q01",
+            "questionOrder": 1,
+            "question": "What do people receive in exchange for the items they bring?",
+            "options": [
+              "Cash refunds",
+              "Tokens to trade",
+              "Store gift cards",
+              "Discount coupons for cafés"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Người tham gia đổi đồ cũ lấy phiếu điểm (tokens)."
+          },
+          {
+            "id": "b1_05_q02",
+            "questionOrder": 2,
+            "question": "What extra service will volunteers offer next Sunday?",
+            "options": [
+              "Free home delivery",
+              "A free repair corner",
+              "Cooking classes",
+              "Online auctions"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Tình nguyện viên sẽ mở góc sửa chữa miễn phí (a free repair corner)."
+          },
+          {
+            "id": "b1_05_q03",
+            "questionOrder": 3,
+            "question": "Why do organisers support swap markets?",
+            "options": [
+              "They save money and reduce landfill waste",
+              "They help big brands sell more clothes",
+              "They replace all online shopping",
+              "They only accept luxury items"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Chợ trao đổi giúp các gia đình tiết kiệm tiền và giảm rác thải ra bãi chôn lấp."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_06",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 6,
+      "title": "Unit 6: Inventions and Discoveries",
+      "description": "Giới từ chỉ thời gian & nơi chốn cùng mạo từ (a/an/the) trong chủ đề phát minh khoa học.",
+      "vocab": [
+        {
+          "id": "b1_06_v01",
+          "word": "experiment",
+          "reading": "",
+          "meaning": "Thí nghiệm; thử nghiệm",
+          "partOfSpeech": "Noun / Verb",
+          "exampleJp": "The chemistry class carried out a simple experiment with solar cells.",
+          "exampleVi": "Lớp hóa học đã thực hiện một thí nghiệm đơn giản với pin mặt trời."
+        },
+        {
+          "id": "b1_06_v02",
+          "word": "invent",
+          "reading": "",
+          "meaning": "Phát minh",
+          "partOfSpeech": "Verb",
+          "exampleJp": "It took decades to invent a lightweight battery for portable laptops.",
+          "exampleVi": "Phải mất nhiều thập kỷ để phát minh ra viên pin nhẹ cho máy tính xách tay."
+        },
+        {
+          "id": "b1_06_v03",
+          "word": "laboratory",
+          "reading": "",
+          "meaning": "Phòng thí nghiệm",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Safety goggles must be worn inside the laboratory at all times.",
+          "exampleVi": "Phải luôn đeo kính bảo hộ bên trong phòng thí nghiệm."
+        },
+        {
+          "id": "b1_06_v04",
+          "word": "device",
+          "reading": "",
+          "meaning": "Thiết bị",
+          "partOfSpeech": "Noun",
+          "exampleJp": "This compact device translates spoken phrases without needing Wi-Fi.",
+          "exampleVi": "Thiết bị nhỏ gọn này dịch các cụm từ nói mà không cần Wi-Fi."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_06_g01",
+          "pattern": "Prepositions of Time & Place (at / on / in)",
+          "explanation": "Dùng at cho giờ cụ thể/địa điểm nhỏ, on cho ngày/bề mặt, in cho tháng/năm/không gian bao quanh.",
+          "exampleJp": "The telescope was launched in 2021 and sits on a mountain peak at 2,400 metres.",
+          "exampleVi": "Kính thiên văn được phóng vào năm 2021 và đặt trên đỉnh núi ở độ cao 2.400 mét."
+        },
+        {
+          "id": "b1_06_g02",
+          "pattern": "Articles (a / an / the / zero article)",
+          "explanation": "Dùng a/an khi nhắc lần đầu; dùng the khi đã xác định hoặc là duy nhất; không dùng mạo từ với danh từ số nhiều/không đếm được nói chung.",
+          "exampleJp": "An engineer designed a water filter, and the filter soon helped villages across the region.",
+          "exampleVi": "Một kỹ sư đã thiết kế bộ lọc nước, và bộ lọc đó sớm giúp ích cho nhiều ngôi làng trong vùng."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_06_kw01",
+          "lineOrder": 1,
+          "speakerName": "Mia",
+          "speakerGender": "female",
+          "textJp": "When does the science museum open its robotics exhibition?",
+          "reading": "",
+          "meaningVi": "Khi nào bảo tàng khoa học mở triển lãm robot?"
+        },
+        {
+          "id": "b1_06_kw02",
+          "lineOrder": 2,
+          "speakerName": "Ethan",
+          "speakerGender": "male",
+          "textJp": "It opens on Saturday morning at nine o'clock in the East Wing.",
+          "reading": "",
+          "meaningVi": "Nó mở cửa vào sáng thứ Bảy lúc chín giờ tại Khu Đông."
+        },
+        {
+          "id": "b1_06_kw03",
+          "lineOrder": 3,
+          "speakerName": "Mia",
+          "speakerGender": "female",
+          "textJp": "Is there an interactive workshop where visitors can build a small circuit?",
+          "reading": "",
+          "meaningVi": "Có hội thảo tương tác nào cho khách tự lắp mạch điện nhỏ không?"
+        },
+        {
+          "id": "b1_06_kw04",
+          "lineOrder": 4,
+          "speakerName": "Ethan",
+          "speakerGender": "male",
+          "textJp": "Yes! The workshop starts in the afternoon, and all tools are provided on the tables.",
+          "reading": "",
+          "meaningVi": "Có chứ! Hội thảo bắt đầu vào buổi chiều, và mọi dụng cụ đều được chuẩn bị sẵn trên bàn."
+        }
+      ],
+      "reading": {
+        "id": "b1_06_r01",
+        "title": "A Student's Clever Fog Catcher",
+        "passage": "In dry coastal towns where rain rarely falls, thick morning fog often rolls in from the sea. Inspired by desert beetles that collect moisture on their backs, a high-school student named Nadia built an inexpensive fog catcher in her school workshop. Her device uses a fine nylon mesh stretched between two wooden poles. As the fog passes through the mesh, tiny water droplets stick to the fibres and drip into a clean tank below. During a two-week trial on a windy hill, the simple frame collected forty litres of fresh water.",
+        "translationVi": "Ở những thị trấn ven biển khô hạn hiếm khi có mưa, sương mù buổi sáng dày đặc thường tràn vào từ biển. Lấy cảm hứng từ loài bọ sa mạc thu hơi ẩm trên lưng, nữ sinh trung học tên Nadia đã chế tạo một thiết bị hứng sương giá rẻ trong xưởng trường. Thiết bị của em dùng lưới nylon mịn căng giữa hai cọc gỗ. Khi sương đi qua lưới, các giọt nước nhỏ li ti bám vào sợi lưới và nhỏ giọt xuống bể sạch bên dưới. Trong thử nghiệm hai tuần trên một ngọn đồi lộng gió, khung lưới đơn giản này đã thu được bốn mươi lít nước ngọt.",
+        "questions": [
+          {
+            "id": "b1_06_q01",
+            "questionOrder": 1,
+            "question": "What inspired Nadia's invention?",
+            "options": [
+              "Deep-sea fish",
+              "Desert beetles that collect moisture",
+              "Solar panels on rooftops",
+              "Traditional fishing nets"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Nadia lấy cảm hứng từ loài bọ sa mạc thu hơi ẩm trên lưng."
+          },
+          {
+            "id": "b1_06_q02",
+            "questionOrder": 2,
+            "question": "What is the main part of the fog catcher made of?",
+            "options": [
+              "Glass sheets",
+              "A fine nylon mesh",
+              "Copper pipes",
+              "Plastic bottles"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Thiết bị sử dụng lưới nylon mịn căng giữa hai cọc gỗ."
+          },
+          {
+            "id": "b1_06_q03",
+            "questionOrder": 3,
+            "question": "How much water did the frame collect in two weeks?",
+            "options": [
+              "Four litres",
+              "Fourteen litres",
+              "Forty litres",
+              "Four hundred litres"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Trong hai tuần thử nghiệm, khung hứng sương thu được bốn mươi lít (forty litres) nước ngọt."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_07",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 7,
+      "title": "Unit 7: Sending and Receiving",
+      "description": "Câu bị động (The Passive) qua các thì trong chủ đề bưu chính, tin tức và giao tiếp.",
+      "vocab": [
+        {
+          "id": "b1_07_v01",
+          "word": "deliver",
+          "reading": "",
+          "meaning": "Giao hàng, chuyển phát",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Urgent parcels are delivered to the office before midday.",
+          "exampleVi": "Các bưu kiện khẩn được giao tới văn phòng trước buổi trưa."
+        },
+        {
+          "id": "b1_07_v02",
+          "word": "announce",
+          "reading": "",
+          "meaning": "Thông báo, công bố",
+          "partOfSpeech": "Verb",
+          "exampleJp": "The winners of the photography contest will be announced tomorrow.",
+          "exampleVi": "Những người thắng giải cuộc thi nhiếp ảnh sẽ được công bố vào ngày mai."
+        },
+        {
+          "id": "b1_07_v03",
+          "word": "publish",
+          "reading": "",
+          "meaning": "Xuất bản, đăng tải",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Her article on community radio was published in a national magazine.",
+          "exampleVi": "Bài viết của cô ấy về đài phát thanh cộng đồng đã được đăng trên tạp chí quốc gia."
+        },
+        {
+          "id": "b1_07_v04",
+          "word": "envelope",
+          "reading": "",
+          "meaning": "Phong bì",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Please write the postal code clearly on the front of the envelope.",
+          "exampleVi": "Vui lòng viết mã bưu chính rõ ràng ở mặt trước phong bì."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_07_g01",
+          "pattern": "Passive Voice (be + V3)",
+          "explanation": "Dùng câu bị động khi hành động hoặc đối tượng chịu tác động quan trọng hơn người thực hiện.",
+          "exampleJp": "Thousands of postcards are sent from the island post office every summer.",
+          "exampleVi": "Hàng nghìn tấm bưu thiếp được gửi từ bưu điện trên đảo mỗi mùa hè."
+        },
+        {
+          "id": "b1_07_g02",
+          "pattern": "Passive with Modals & by + agent",
+          "explanation": "Với động từ khuyết thiếu: modal + be + V3. Dùng by khi cần nêu rõ tác nhân thực hiện.",
+          "exampleJp": "Every package must be scanned by a clerk before it leaves the warehouse.",
+          "exampleVi": "Mọi kiện hàng phải được nhân viên quét mã trước khi rời kho."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_07_kw01",
+          "lineOrder": 1,
+          "speakerName": "Chloe",
+          "speakerGender": "female",
+          "textJp": "Has the signed contract been sent to the printer yet?",
+          "reading": "",
+          "meaningVi": "Hợp đồng đã ký đã được gửi tới nhà in chưa?"
+        },
+        {
+          "id": "b1_07_kw02",
+          "lineOrder": 2,
+          "speakerName": "Ryan",
+          "speakerGender": "male",
+          "textJp": "Yes, it was posted by express courier this morning.",
+          "reading": "",
+          "meaningVi": "Rồi, nó đã được gửi qua chuyển phát nhanh sáng nay."
+        },
+        {
+          "id": "b1_07_kw03",
+          "lineOrder": 3,
+          "speakerName": "Chloe",
+          "speakerGender": "female",
+          "textJp": "When will the tracking number be emailed to us?",
+          "reading": "",
+          "meaningVi": "Khi nào mã vận đơn sẽ được gửi email cho chúng ta?"
+        },
+        {
+          "id": "b1_07_kw04",
+          "lineOrder": 4,
+          "speakerName": "Ryan",
+          "speakerGender": "male",
+          "textJp": "It should be uploaded to our account before five o'clock.",
+          "reading": "",
+          "meaningVi": "Nó sẽ được tải lên tài khoản của chúng ta trước năm giờ chiều."
+        }
+      ],
+      "reading": {
+        "id": "b1_07_r01",
+        "title": "How Undersea Cables Carry the Internet",
+        "passage": "When you send a message to a friend abroad, it rarely travels through satellites in space. Instead, almost all international data is carried by thick fibre-optic cables laid across the ocean floor. These cables are protected by layers of steel wire so they are not damaged by strong currents or anchors. Whenever a cable is cut, specialised repair ships are sent out immediately to lift it from the seabed and reconnect the glass fibres. Even today, global communication depends on this hidden underwater network.",
+        "translationVi": "Khi bạn gửi tin nhắn cho một người bạn ở nước ngoài, dữ liệu hiếm khi đi qua vệ tinh ngoài không gian. Thay vào đó, hầu hết dữ liệu quốc tế được truyền qua các tuyến cáp quang dày đặt dưới đáy đại dương. Những sợi cáp này được bảo vệ bởi nhiều lớp dây thép để không bị hư hại bởi dòng hải lưu mạnh hay mỏ neo. Bất cứ khi nào một tuyến cáp bị đứt, tàu sửa chữa chuyên dụng được cử đi ngay lập tức để kéo cáp lên từ đáy biển và nối lại các sợi thủy tinh. Ngay cả ngày nay, truyền thông toàn cầu vẫn phụ thuộc vào mạng lưới ngầm dưới nước này.",
+        "questions": [
+          {
+            "id": "b1_07_q01",
+            "questionOrder": 1,
+            "question": "How is most international internet data carried?",
+            "options": [
+              "Through satellites in space",
+              "By fibre-optic cables on the ocean floor",
+              "By radio towers on mountains",
+              "Through telephone poles"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Hầu hết dữ liệu quốc tế được truyền qua cáp quang đặt dưới đáy đại dương."
+          },
+          {
+            "id": "b1_07_q02",
+            "questionOrder": 2,
+            "question": "What protects undersea cables from currents and anchors?",
+            "options": [
+              "Wooden boxes",
+              "Concrete tunnels",
+              "Layers of steel wire",
+              "Plastic foam"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Cáp được bảo vệ bởi nhiều lớp dây thép (layers of steel wire)."
+          },
+          {
+            "id": "b1_07_q03",
+            "questionOrder": 3,
+            "question": "What happens when a cable is cut?",
+            "options": [
+              "All internet stops for a month",
+              "Specialised ships lift and reconnect it",
+              "Satellites replace it permanently",
+              "Divers glue the plastic cover"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Tàu sửa chữa chuyên dụng được cử ra để nâng cáp lên và nối lại các sợi thủy tinh."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_08",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 8,
+      "title": "Unit 8: People and Daily Life",
+      "description": "Mệnh đề quan hệ xác định & không xác định (who, which, that, where, whose) trong đời sống hằng ngày.",
+      "vocab": [
+        {
+          "id": "b1_08_v01",
+          "word": "routine",
+          "reading": "",
+          "meaning": "Thói quen sinh hoạt hằng ngày",
+          "partOfSpeech": "Noun",
+          "exampleJp": "A calm morning routine helps me focus better at work.",
+          "exampleVi": "Một thói quen buổi sáng thư thái giúp tôi tập trung làm việc tốt hơn."
+        },
+        {
+          "id": "b1_08_v02",
+          "word": "volunteer",
+          "reading": "",
+          "meaning": "Tình nguyện viên; tình nguyện",
+          "partOfSpeech": "Noun / Verb",
+          "exampleJp": "The volunteers who clean the riverbanks meet every second Saturday.",
+          "exampleVi": "Các tình nguyện viên dọn bờ sông gặp nhau mỗi thứ Bảy cách tuần."
+        },
+        {
+          "id": "b1_08_v03",
+          "word": "citizen",
+          "reading": "",
+          "meaning": "Công dân",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Every citizen can suggest ideas at the town hall meeting.",
+          "exampleVi": "Mỗi công dân đều có thể đóng góp ý kiến tại cuộc họp hội đồng thị trấn."
+        },
+        {
+          "id": "b1_08_v04",
+          "word": "household",
+          "reading": "",
+          "meaning": "Hộ gia đình",
+          "partOfSpeech": "Noun / Adjective",
+          "exampleJp": "Sharing household chores fairly leaves everyone with more free time.",
+          "exampleVi": "Chia sẻ việc nhà công bằng giúp mọi người đều có thêm thời gian rảnh."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_08_g01",
+          "pattern": "Defining Relative Clauses (who / which / that / where)",
+          "explanation": "Cung cấp thông tin thiết yếu để xác định danh từ đứng trước; không dùng dấu phẩy.",
+          "exampleJp": "The bakery that sells fresh sourdough is right across from the station.",
+          "exampleVi": "Tiệm bánh bán bánh mì men tự nhiên tươi nằm ngay đối diện nhà ga."
+        },
+        {
+          "id": "b1_08_g02",
+          "pattern": "Non-defining Relative Clauses (, who / which / whose,)",
+          "explanation": "Bổ sung thông tin thêm cho danh từ đã xác định; luôn ngăn cách bằng dấu phẩy và không dùng that.",
+          "exampleJp": "My uncle, who lives in Da Nang, grows herbs on his rooftop.",
+          "exampleVi": "Chú tôi, người sống ở Đà Nẵng, trồng rau thơm trên sân thượng."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_08_kw01",
+          "lineOrder": 1,
+          "speakerName": "Grace",
+          "speakerGender": "female",
+          "textJp": "Is that the community garden where you spend your Sunday mornings?",
+          "reading": "",
+          "meaningVi": "Đó có phải khu vườn cộng đồng nơi bạn dành các buổi sáng Chủ nhật không?"
+        },
+        {
+          "id": "b1_08_kw02",
+          "lineOrder": 2,
+          "speakerName": "Mark",
+          "speakerGender": "male",
+          "textJp": "Yes! The woman who started it used to be a biology teacher.",
+          "reading": "",
+          "meaningVi": "Đúng rồi! Người phụ nữ sáng lập khu vườn từng là giáo viên sinh học."
+        },
+        {
+          "id": "b1_08_kw03",
+          "lineOrder": 3,
+          "speakerName": "Grace",
+          "speakerGender": "female",
+          "textJp": "What do you grow in the plots that get the most sunlight?",
+          "reading": "",
+          "meaningVi": "Các bạn trồng gì ở những luống đón nhiều nắng nhất?"
+        },
+        {
+          "id": "b1_08_kw04",
+          "lineOrder": 4,
+          "speakerName": "Mark",
+          "speakerGender": "male",
+          "textJp": "Mostly tomatoes and peppers, which we share with elderly neighbours on our street.",
+          "reading": "",
+          "meaningVi": "Chủ yếu là cà chua và ớt chuông, thứ mà bọn mình chia sẻ với các bác lớn tuổi trong phố."
+        }
+      ],
+      "reading": {
+        "id": "b1_08_r01",
+        "title": "The Library of Things",
+        "passage": "Most people own tools like drills, ladders, or camping tents that sit unused in cupboards for months. To solve this, a neighbourhood group opened a Library of Things in a small shop near the market. Members pay a modest annual fee, which allows them to borrow practical items for a week at a time. The volunteers who run the desk check every tool when it returns. Residents say the project, which began with just twenty donated items, has saved households money and brought neighbours closer together.",
+        "translationVi": "Hầu hết mọi người đều sở hữu những dụng cụ như máy khoan, thang hay lều cắm trại nằm phủ bụi trong tủ suốt nhiều tháng. Để giải quyết điều này, một nhóm cư dân đã mở Thư viện Đồ dùng tại một cửa hàng nhỏ gần chợ. Thành viên đóng một khoản phí hằng năm vừa phải, cho phép họ mượn các vật dụng thiết thực trong một tuần mỗi lần. Các tình nguyện viên trực quầy kiểm tra từng dụng cụ khi được trả lại. Người dân cho biết dự án, vốn bắt đầu chỉ với hai mươi món đồ được tặng, đã giúp các hộ gia đình tiết kiệm tiền và gắn kết hàng xóm hơn.",
+        "questions": [
+          {
+            "id": "b1_08_q01",
+            "questionOrder": 1,
+            "question": "Why did the group open the Library of Things?",
+            "options": [
+              "To sell second-hand books",
+              "Because many household tools sit unused for months",
+              "To teach carpentry to tourists",
+              "Because hardware stores closed down"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Nhiều dụng cụ như máy khoan, thang, lều ít khi được dùng tới trong nhiều tháng."
+          },
+          {
+            "id": "b1_08_q02",
+            "questionOrder": 2,
+            "question": "How long can members borrow an item?",
+            "options": [
+              "One day",
+              "One week",
+              "One month",
+              "One year"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Thành viên có thể mượn đồ dùng trong một tuần mỗi lần (for a week at a time)."
+          },
+          {
+            "id": "b1_08_q03",
+            "questionOrder": 3,
+            "question": "How many items did the project start with?",
+            "options": [
+              "Ten",
+              "Twenty",
+              "Fifty",
+              "One hundred"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Dự án bắt đầu chỉ với hai mươi món đồ được quyên góp (twenty donated items)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_09",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 9,
+      "title": "Unit 9: Work and Duties",
+      "description": "Động từ khuyết thiếu chỉ khả năng, lời khuyên, sự cho phép và nghĩa vụ trong công việc.",
+      "vocab": [
+        {
+          "id": "b1_09_v01",
+          "word": "colleague",
+          "reading": "",
+          "meaning": "Đồng nghiệp",
+          "partOfSpeech": "Noun",
+          "exampleJp": "You can always ask a senior colleague for feedback on your draft.",
+          "exampleVi": "Bạn luôn có thể nhờ đồng nghiệp lâu năm góp ý cho bản nháp của mình."
+        },
+        {
+          "id": "b1_09_v02",
+          "word": "salary",
+          "reading": "",
+          "meaning": "Tiền lương",
+          "partOfSpeech": "Noun",
+          "exampleJp": "The job offers a fair starting salary and flexible working hours.",
+          "exampleVi": "Công việc này có mức lương khởi điểm hợp lý và giờ làm việc linh hoạt."
+        },
+        {
+          "id": "b1_09_v03",
+          "word": "apply",
+          "reading": "",
+          "meaning": "Ứng tuyển, nộp đơn",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Anyone interested in the internship must apply before Friday.",
+          "exampleVi": "Bất kỳ ai quan tâm đến kỳ thực tập phải nộp đơn trước thứ Sáu."
+        },
+        {
+          "id": "b1_09_v04",
+          "word": "qualify",
+          "reading": "",
+          "meaning": "Đủ điều kiện, đạt tiêu chuẩn",
+          "partOfSpeech": "Verb",
+          "exampleJp": "She studied hard for two years to qualify as a certified accountant.",
+          "exampleVi": "Cô ấy đã học tập chăm chỉ hai năm để đủ tiêu chuẩn trở thành kế toán viên được chứng nhận."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_09_g01",
+          "pattern": "Modals of Ability & Advice (can / could / be able to / should)",
+          "explanation": "Dùng can/could/be able to cho khả năng; dùng should/ought to để đưa ra lời khuyên hợp lý.",
+          "exampleJp": "New trainees should shadow an experienced technician before handling calls alone.",
+          "exampleVi": "Thực tập sinh mới nên đi cùng một kỹ thuật viên có kinh nghiệm trước khi tự xử lý cuộc gọi."
+        },
+        {
+          "id": "b1_09_g02",
+          "pattern": "Modals of Obligation & Permission (must / have to / may / mustn't)",
+          "explanation": "Phân biệt mustn't (cấm đoán) và don't have to (không bắt buộc).",
+          "exampleJp": "Staff must wear badges in the lab, though visitors do not have to sign in twice.",
+          "exampleVi": "Nhân viên phải đeo thẻ trong phòng thí nghiệm, nhưng khách không cần ký tên hai lần."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_09_kw01",
+          "lineOrder": 1,
+          "speakerName": "Alex",
+          "speakerGender": "male",
+          "textJp": "Do I have to wear a suit for my first day at the design studio?",
+          "reading": "",
+          "meaningVi": "Ngày đầu đi làm ở studio thiết kế mình có phải mặc vest không?"
+        },
+        {
+          "id": "b1_09_kw02",
+          "lineOrder": 2,
+          "speakerName": "Nina",
+          "speakerGender": "female",
+          "textJp": "No, you do not have to dress formally, though smart casual is recommended.",
+          "reading": "",
+          "meaningVi": "Không, bạn không bắt buộc mặc trang trọng đâu, nhưng nên mặc lịch sự thoải mái."
+        },
+        {
+          "id": "b1_09_kw03",
+          "lineOrder": 3,
+          "speakerName": "Alex",
+          "speakerGender": "male",
+          "textJp": "Should I bring my own laptop to the orientation session?",
+          "reading": "",
+          "meaningVi": "Mình có nên mang máy tính xách tay riêng tới buổi định hướng không?"
+        },
+        {
+          "id": "b1_09_kw04",
+          "lineOrder": 4,
+          "speakerName": "Nina",
+          "speakerGender": "female",
+          "textJp": "You must bring a photo ID for security, and IT will provide your work laptop.",
+          "reading": "",
+          "meaningVi": "Bạn phải mang giấy tờ tùy thân có ảnh để qua cổng an ninh, còn bộ phận IT sẽ cấp máy tính làm việc."
+        }
+      ],
+      "reading": {
+        "id": "b1_09_r01",
+        "title": "Writing a Clear Cover Letter",
+        "passage": "Many job seekers spend hours polishing their CV yet rush through the cover letter. Recruiters say a short, focused letter can help a candidate stand out. First, you should address the letter to a specific person whenever possible and mention the exact role you are applying for. Next, highlight two real achievements rather than listing every duty from past jobs. Finally, you must proofread the text carefully because spelling mistakes suggest a lack of attention to detail. Even entry-level applicants can make a strong impression with clear, honest writing.",
+        "translationVi": "Nhiều người tìm việc dành hàng giờ trau chuốt CV nhưng lại viết qua loa thư xin việc. Nhà tuyển dụng cho biết một bức thư ngắn gọn, đúng trọng tâm có thể giúp ứng viên nổi bật. Trước tiên, bạn nên gửi thư tới một người cụ thể nếu có thể và nêu chính xác vị trí ứng tuyển. Tiếp theo, hãy làm nổi bật hai thành tích thực tế thay vì liệt kê mọi nhiệm vụ ở công việc cũ. Cuối cùng, bạn phải đọc soát kỹ văn bản vì lỗi chính tả thể hiện sự thiếu cẩn thận với chi tiết. Ngay cả ứng viên mới ra trường cũng có thể tạo ấn tượng tốt bằng cách viết rõ ràng, chân thành.",
+        "questions": [
+          {
+            "id": "b1_09_q01",
+            "questionOrder": 1,
+            "question": "What mistake do many job seekers make?",
+            "options": [
+              "They write CVs that are too short",
+              "They rush through the cover letter",
+              "They apply for too few jobs",
+              "They send letters by post"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Nhiều người tìm việc vội vàng khi viết thư xin việc (rush through the cover letter)."
+          },
+          {
+            "id": "b1_09_q02",
+            "questionOrder": 2,
+            "question": "What should you highlight in the middle of the letter?",
+            "options": [
+              "Every duty from past jobs",
+              "Your favourite hobbies",
+              "Two real achievements",
+              "Expected salary figures"
+            ],
+            "correctIndex": 2,
+            "explanationVi": "Bài đọc khuyên nên làm nổi bật hai thành tích thực tế (two real achievements)."
+          },
+          {
+            "id": "b1_09_q03",
+            "questionOrder": 3,
+            "question": "Why is proofreading important?",
+            "options": [
+              "It makes the letter longer",
+              "Spelling mistakes suggest a lack of attention to detail",
+              "Recruiters only read the last sentence",
+              "It replaces the need for a CV"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Lỗi chính tả cho thấy sự thiếu chú ý tới chi tiết."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_10",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 10,
+      "title": "Unit 10: Nature and the Universe",
+      "description": "So sánh hơn/nhất và cấu trúc so/such, too/enough trong chủ đề thiên nhiên & vũ trụ.",
+      "vocab": [
+        {
+          "id": "b1_10_v01",
+          "word": "climate",
+          "reading": "",
+          "meaning": "Khí hậu",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Mountain regions often have a cooler climate than coastal plains.",
+          "exampleVi": "Các vùng núi thường có khí hậu mát mẻ hơn đồng bằng ven biển."
+        },
+        {
+          "id": "b1_10_v02",
+          "word": "forecast",
+          "reading": "",
+          "meaning": "Dự báo (thời tiết); dự báo",
+          "partOfSpeech": "Noun / Verb",
+          "exampleJp": "According to the weather forecast, the sky will clear up tonight.",
+          "exampleVi": "Theo dự báo thời tiết, bầu trời sẽ quang đãng vào tối nay."
+        },
+        {
+          "id": "b1_10_v03",
+          "word": "landscape",
+          "reading": "",
+          "meaning": "Phong cảnh, cảnh quan",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Autumn turns the valley into a golden landscape of pine and maple.",
+          "exampleVi": "Mùa thu biến thung lũng thành một khung cảnh vàng rực của thông và phong."
+        },
+        {
+          "id": "b1_10_v04",
+          "word": "atmosphere",
+          "reading": "",
+          "meaning": "Khí quyển; bầu không khí",
+          "partOfSpeech": "Noun",
+          "exampleJp": "The Earth's atmosphere protects living things from harmful radiation.",
+          "exampleVi": "Bầu khí quyển Trái Đất bảo vệ sinh vật khỏi bức xạ có hại."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_10_g01",
+          "pattern": "Comparatives & Superlatives",
+          "explanation": "So sánh hơn dùng -er / more ... than; so sánh nhất dùng the -est / the most ...; dùng as ... as khi bằng nhau.",
+          "exampleJp": "Jupiter is the largest planet in our solar system, much bigger than Mars.",
+          "exampleVi": "Sao Mộc là hành tinh lớn nhất trong hệ mặt trời của chúng ta, lớn hơn nhiều so với Sao Hỏa."
+        },
+        {
+          "id": "b1_10_g02",
+          "pattern": "so / such / too / enough",
+          "explanation": "so + adj; such + (a/an) + adj + noun; too + adj (quá mức); adj + enough (đủ để).",
+          "exampleJp": "The night sky was clear enough to see the Milky Way without a telescope.",
+          "exampleVi": "Bầu trời đêm đủ quang để nhìn thấy Dải Ngân Hà mà không cần kính thiên văn."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_10_kw01",
+          "lineOrder": 1,
+          "speakerName": "Emma",
+          "speakerGender": "female",
+          "textJp": "Was the trail up Silver Peak too steep for beginners?",
+          "reading": "",
+          "meaningVi": "Đường mòn lên đỉnh Silver có quá dốc với người mới không?"
+        },
+        {
+          "id": "b1_10_kw02",
+          "lineOrder": 2,
+          "speakerName": "Liam",
+          "speakerGender": "male",
+          "textJp": "Not at all. The slope was gentle enough, and the view was much wider than I expected.",
+          "reading": "",
+          "meaningVi": "Không hề. Độ dốc đủ thoai thoải, và tầm nhìn rộng hơn nhiều so với mình nghĩ."
+        },
+        {
+          "id": "b1_10_kw03",
+          "lineOrder": 3,
+          "speakerName": "Emma",
+          "speakerGender": "female",
+          "textJp": "Did you stay until sunset to watch the stars?",
+          "reading": "",
+          "meaningVi": "Các bạn có ở lại đến hoàng hôn để ngắm sao không?"
+        },
+        {
+          "id": "b1_10_kw04",
+          "lineOrder": 4,
+          "speakerName": "Liam",
+          "speakerGender": "male",
+          "textJp": "Yes, it was such a clear evening that we spotted three shooting stars!",
+          "reading": "",
+          "meaningVi": "Có chứ, buổi tối quang đãng đến mức bọn mình thấy tận ba ngôi sao băng!"
+        }
+      ],
+      "reading": {
+        "id": "b1_10_r01",
+        "title": "Dark-Sky Reserves",
+        "passage": "Streetlights and neon signs make modern cities bright, yet they also hide the night sky. In many urban areas, residents can only see a handful of the brightest stars. To protect natural darkness, several national parks have become Dark-Sky Reserves. Inside these reserves, outdoor lamps are shaded downward and use warm bulbs that are less harmful to wildlife. Because the air is clean and light pollution is low, amateur astronomers travel hundreds of kilometres just to camp under the stars and photograph distant galaxies.",
+        "translationVi": "Đèn đường và biển hiệu neon khiến các thành phố hiện đại rực sáng, nhưng chúng cũng che khuất bầu trời đêm. Ở nhiều khu đô thị, cư dân chỉ thấy được vài ngôi sao sáng nhất. Để bảo vệ bóng tối tự nhiên, nhiều vườn quốc gia đã trở thành Khu bảo tồn Bầu trời tối. Bên trong các khu này, đèn ngoài trời được che chụp hướng xuống và dùng bóng ánh sáng ấm ít gây hại cho động vật hoang dã. Nhờ không khí sạch và ô nhiễm ánh sáng thấp, các nhà thiên văn nghiệp dư đi hàng trăm cây số chỉ để cắm trại dưới bầu trời sao và chụp ảnh các thiên hà xa xôi.",
+        "questions": [
+          {
+            "id": "b1_10_q01",
+            "questionOrder": 1,
+            "question": "What problem do streetlights and neon signs cause?",
+            "options": [
+              "They make parks too cold at night",
+              "They hide most stars in the night sky",
+              "They attract too many campers",
+              "They damage camera lenses"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Ánh sáng đô thị che khuất bầu trời đêm nên người dân chỉ thấy được vài ngôi sao sáng nhất."
+          },
+          {
+            "id": "b1_10_q02",
+            "questionOrder": 2,
+            "question": "How are outdoor lamps designed in Dark-Sky Reserves?",
+            "options": [
+              "They shine straight up into the sky",
+              "They are shaded downward with warm bulbs",
+              "They flash every five minutes",
+              "They are turned on only in winter"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Đèn ngoài trời được che hướng xuống và dùng bóng ánh sáng ấm."
+          },
+          {
+            "id": "b1_10_q03",
+            "questionOrder": 3,
+            "question": "Why do amateur astronomers travel to these reserves?",
+            "options": [
+              "To buy telescopes",
+              "To camp under the stars and photograph galaxies",
+              "To study city traffic",
+              "To build new hotels"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Họ đến để cắm trại dưới bầu trời sao và chụp ảnh các thiên hà xa xôi."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_11",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 11,
+      "title": "Unit 11: Laughing and Crying",
+      "description": "Câu điều kiện loại 0, 1, 2 khi nói về cảm xúc, phản ứng và tình huống giả định.",
+      "vocab": [
+        {
+          "id": "b1_11_v01",
+          "word": "embarrassed",
+          "reading": "",
+          "meaning": "Xấu hổ, ngượng ngùng",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "I felt slightly embarrassed when I forgot my neighbour's name.",
+          "exampleVi": "Tôi thấy hơi ngượng khi quên mất tên của người hàng xóm."
+        },
+        {
+          "id": "b1_11_v02",
+          "word": "cheerful",
+          "reading": "",
+          "meaning": "Vui vẻ, tươi tỉnh",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "Her cheerful laugh always lifts the mood in the studio.",
+          "exampleVi": "Tiếng cười vui vẻ của cô ấy luôn làm không khí trong studio phấn chấn hơn."
+        },
+        {
+          "id": "b1_11_v03",
+          "word": "sympathy",
+          "reading": "",
+          "meaning": "Sự cảm thông, đồng cảm",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Friends offered their sympathy after his team lost the final.",
+          "exampleVi": "Bạn bè đã bày tỏ sự cảm thông sau khi đội của anh ấy thua trận chung kết."
+        },
+        {
+          "id": "b1_11_v04",
+          "word": "relieved",
+          "reading": "",
+          "meaning": "Nhẹ nhõm",
+          "partOfSpeech": "Adjective",
+          "exampleJp": "We were hugely relieved when the lost puppy was found safe.",
+          "exampleVi": "Chúng tôi vô cùng nhẹ nhõm khi chú chó con bị lạc được tìm thấy an toàn."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_11_g01",
+          "pattern": "Zero & First Conditionals",
+          "explanation": "Loại 0 (If + hiện tại đơn, hiện tại đơn) nói về sự thật hiển nhiên; loại 1 (If + hiện tại đơn, will + V) nói về khả năng có thật ở hiện tại/tương lai.",
+          "exampleJp": "If you smile at strangers, they usually smile back. If I finish early, I will join the comedy show.",
+          "exampleVi": "Nếu bạn mỉm cười với người lạ, họ thường cười đáp lại. Nếu tôi xong sớm, tôi sẽ đi xem buổi hài kịch."
+        },
+        {
+          "id": "b1_11_g02",
+          "pattern": "Second Conditional (If + Past Simple, would + V)",
+          "explanation": "Diễn tả tình huống giả định không có thật hoặc khó xảy ra ở hiện tại.",
+          "exampleJp": "If I lived closer to the theatre, I would attend live performances every week.",
+          "exampleVi": "Nếu tôi sống gần nhà hát hơn, tôi sẽ đi xem biểu diễn trực tiếp mỗi tuần."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_11_kw01",
+          "lineOrder": 1,
+          "speakerName": "Lily",
+          "speakerGender": "female",
+          "textJp": "You look much more relaxed today! Did you pass the driving test?",
+          "reading": "",
+          "meaningVi": "Hôm nay trông bạn thư thái hơn hẳn! Bạn đậu bằng lái xe rồi à?"
+        },
+        {
+          "id": "b1_11_kw02",
+          "lineOrder": 2,
+          "speakerName": "Owen",
+          "speakerGender": "male",
+          "textJp": "Yes! If I had failed a third time, I would have taken a break until autumn.",
+          "reading": "",
+          "meaningVi": "Đúng rồi! Nếu mà trượt lần thứ ba chắc mình nghỉ thi đến tận mùa thu luôn."
+        },
+        {
+          "id": "b1_11_kw03",
+          "lineOrder": 3,
+          "speakerName": "Lily",
+          "speakerGender": "female",
+          "textJp": "Congratulations! If you have time tonight, we will celebrate with ice cream.",
+          "reading": "",
+          "meaningVi": "Chúc mừng nhé! Nếu tối nay bạn rảnh, tụi mình sẽ ăn kem ăn mừng."
+        },
+        {
+          "id": "b1_11_kw04",
+          "lineOrder": 4,
+          "speakerName": "Owen",
+          "speakerGender": "male",
+          "textJp": "Count me in! Whenever I feel stressed, sharing a laugh with friends fixes everything.",
+          "reading": "",
+          "meaningVi": "Cho mình tham gia với! Mỗi khi căng thẳng, cười đùa với bạn bè là mọi chuyện ổn ngay."
+        }
+      ],
+      "reading": {
+        "id": "b1_11_r01",
+        "title": "Why Laughter Connects Us",
+        "passage": "People often assume we laugh mainly at clever jokes, yet studies show most laughter happens during ordinary conversation. When two people share a laugh, their brains release chemicals that lower stress and build trust. Researchers found that if someone watches a funny film alone, they laugh far less than if they watch it with friends. Laughter acts as a social signal that says we feel safe together. Even during difficult weeks, a brief moment of humour can remind teams that they are on the same side.",
+        "translationVi": "Mọi người thường cho rằng chúng ta cười chủ yếu vì những câu đùa thông minh, nhưng các nghiên cứu cho thấy phần lớn tiếng cười xuất hiện trong cuộc trò chuyện bình thường. Khi hai người cùng cười, não bộ tiết ra các chất giúp giảm căng thẳng và xây dựng niềm tin. Các nhà nghiên cứu nhận thấy nếu ai đó xem phim hài một mình, họ cười ít hơn nhiều so với khi xem cùng bạn bè. Tiếng cười đóng vai trò như tín hiệu xã hội cho thấy chúng ta cảm thấy an toàn bên nhau. Ngay cả trong những tuần khó khăn, một khoảnh khắc hài hước ngắn cũng nhắc nhở cả nhóm rằng họ đang ở cùng một phía.",
+        "questions": [
+          {
+            "id": "b1_11_q01",
+            "questionOrder": 1,
+            "question": "When does most laughter happen according to studies?",
+            "options": [
+              "Only at comedy clubs",
+              "During ordinary conversation",
+              "While reading newspapers alone",
+              "During formal exams"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Nghiên cứu cho thấy phần lớn tiếng cười xảy ra trong các cuộc trò chuyện bình thường."
+          },
+          {
+            "id": "b1_11_q02",
+            "questionOrder": 2,
+            "question": "What happens when someone watches a funny film with friends?",
+            "options": [
+              "They laugh more than when watching alone",
+              "They forget the plot",
+              "They feel more stressed",
+              "They stop talking completely"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Xem phim hài một mình thì cười ít hơn nhiều so với xem cùng bạn bè."
+          },
+          {
+            "id": "b1_11_q03",
+            "questionOrder": 3,
+            "question": "What social signal does laughter send?",
+            "options": [
+              "That a meeting is over",
+              "That people feel safe together",
+              "That someone is angry",
+              "That a joke is too long"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Tiếng cười là tín hiệu xã hội cho thấy mọi người cảm thấy an toàn bên nhau."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_12",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 12,
+      "title": "Unit 12: Problems and Solutions",
+      "description": "Câu tường thuật (Reported Speech) với câu trần thuật và câu hỏi khi giải quyết vấn đề.",
+      "vocab": [
+        {
+          "id": "b1_12_v01",
+          "word": "complain",
+          "reading": "",
+          "meaning": "Phàn nàn, khiếu nại",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Several tenants complained that the hallway light was flickering.",
+          "exampleVi": "Nhiều người thuê nhà phàn nàn rằng đèn hành lang bị nhấp nháy."
+        },
+        {
+          "id": "b1_12_v02",
+          "word": "solve",
+          "reading": "",
+          "meaning": "Giải quyết",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Breaking a big problem into smaller steps makes it easier to solve.",
+          "exampleVi": "Chia một vấn đề lớn thành các bước nhỏ giúp giải quyết dễ hơn."
+        },
+        {
+          "id": "b1_12_v03",
+          "word": "persuade",
+          "reading": "",
+          "meaning": "Thuyết phục",
+          "partOfSpeech": "Verb",
+          "exampleJp": "The team persuaded the manager to extend the testing period by two days.",
+          "exampleVi": "Nhóm đã thuyết phục được quản lý gia hạn thời gian thử nghiệm thêm hai ngày."
+        },
+        {
+          "id": "b1_12_v04",
+          "word": "repair",
+          "reading": "",
+          "meaning": "Sửa chữa",
+          "partOfSpeech": "Verb / Noun",
+          "exampleJp": "The technician promised to repair the heating system before evening.",
+          "exampleVi": "Kỹ thuật viên hứa sẽ sửa hệ thống sưởi trước buổi tối."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_12_g01",
+          "pattern": "Reported Statements (said / told + backshift)",
+          "explanation": "Khi tường thuật lại lời nói ở quá khứ, lùi thì động từ (hiện tại -> quá khứ, will -> would) và đổi đại từ/trạng từ chỉ thời gian phù hợp.",
+          "exampleJp": "The mechanic said that he would replace the broken belt the next day.",
+          "exampleVi": "Người thợ máy nói rằng anh ấy sẽ thay dây đai bị hỏng vào ngày hôm sau."
+        },
+        {
+          "id": "b1_12_g02",
+          "pattern": "Reported Questions (asked if / whether / wh-word)",
+          "explanation": "Câu hỏi tường thuật dùng trật tự câu trần thuật (chủ ngữ trước động từ), không dùng trợ động từ do/did.",
+          "exampleJp": "The customer asked whether the warranty covered accidental water damage.",
+          "exampleVi": "Khách hàng hỏi liệu bảo hành có bao gồm hư hỏng do nước vô tình gây ra không."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_12_kw01",
+          "lineOrder": 1,
+          "speakerName": "Clara",
+          "speakerGender": "female",
+          "textJp": "What did the building supervisor say about the leaking pipe?",
+          "reading": "",
+          "meaningVi": "Người quản lý tòa nhà đã nói gì về ống nước bị rò?"
+        },
+        {
+          "id": "b1_12_kw02",
+          "lineOrder": 2,
+          "speakerName": "David",
+          "speakerGender": "male",
+          "textJp": "He told me that a plumber was already on the way and would arrive by three.",
+          "reading": "",
+          "meaningVi": "Anh ấy bảo mình thợ sửa ống nước đang trên đường tới và sẽ đến trước ba giờ."
+        },
+        {
+          "id": "b1_12_kw03",
+          "lineOrder": 3,
+          "speakerName": "Clara",
+          "speakerGender": "female",
+          "textJp": "Did he ask whether we needed to turn off the main water valve?",
+          "reading": "",
+          "meaningVi": "Anh ấy có hỏi liệu chúng ta có cần khóa van nước chính không?"
+        },
+        {
+          "id": "b1_12_kw04",
+          "lineOrder": 4,
+          "speakerName": "David",
+          "speakerGender": "male",
+          "textJp": "Yes, he asked us to turn it off for an hour so the repair goes smoothly.",
+          "reading": "",
+          "meaningVi": "Có, anh ấy nhờ chúng ta khóa lại một tiếng để việc sửa chữa diễn ra suôn sẻ."
+        }
+      ],
+      "reading": {
+        "id": "b1_12_r01",
+        "title": "Design Thinking in Everyday Life",
+        "passage": "When a town noticed that litter bins in its park were constantly overflowing, officials first thought about buying larger bins. However, a local designer suggested observing how visitors actually used the park. She noticed that people threw away empty cups near the exits, while bins in quiet corners stayed nearly empty. When she asked visitors why they dropped litter near the gates, many replied that they did not want to carry rubbish while walking. By simply moving existing bins closer to the gates and food stalls, the town cut litter in half.",
+        "translationVi": "Khi một thị trấn nhận thấy thùng rác trong công viên liên tục quá tải, giới chức ban đầu nghĩ đến việc mua thùng lớn hơn. Tuy nhiên, một nhà thiết kế địa phương gợi ý quan sát cách du khách thực sự sử dụng công viên. Cô nhận thấy mọi người vứt cốc rỗng gần các lối ra, trong khi thùng ở góc vắng gần như trống không. Khi cô hỏi du khách tại sao hay bỏ rác gần cổng, nhiều người trả lời rằng họ không muốn cầm rác theo khi đi dạo. Chỉ bằng cách dời các thùng hiện có lại gần cổng và quầy đồ ăn, thị trấn đã giảm một nửa lượng rác bừa bãi.",
+        "questions": [
+          {
+            "id": "b1_12_q01",
+            "questionOrder": 1,
+            "question": "What was the officials' first idea to solve the litter problem?",
+            "options": [
+              "Closing the park earlier",
+              "Buying larger litter bins",
+              "Banning food stalls",
+              "Hiring more guards"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Ban đầu giới chức nghĩ tới việc mua thùng rác lớn hơn (buying larger bins)."
+          },
+          {
+            "id": "b1_12_q02",
+            "questionOrder": 2,
+            "question": "Where did visitors actually throw away empty cups?",
+            "options": [
+              "In quiet corners",
+              "Near the park exits",
+              "Inside the fountains",
+              "In the car park"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Mọi người vứt cốc rỗng gần các lối ra (near the exits)."
+          },
+          {
+            "id": "b1_12_q03",
+            "questionOrder": 3,
+            "question": "How did the town cut litter in half?",
+            "options": [
+              "By moving existing bins closer to gates and food stalls",
+              "By doubling the fine for littering",
+              "By removing all benches",
+              "By handing out paper bags"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Chỉ cần chuyển các thùng rác hiện có lại gần cổng và quầy đồ ăn."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_13",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 13,
+      "title": "Unit 13: Health and Fitness",
+      "description": "Danh động từ (-ing) và động từ nguyên mẫu (to V) cùng cấu trúc prefer/would rather về sức khỏe.",
+      "vocab": [
+        {
+          "id": "b1_13_v01",
+          "word": "nutrition",
+          "reading": "",
+          "meaning": "Dinh dưỡng",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Balanced nutrition gives athletes steady energy throughout training.",
+          "exampleVi": "Dinh dưỡng cân bằng cung cấp cho vận động viên năng lượng ổn định suốt quá trình tập luyện."
+        },
+        {
+          "id": "b1_13_v02",
+          "word": "recover",
+          "reading": "",
+          "meaning": "Hồi phục",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Getting eight hours of sleep helps your muscles recover faster.",
+          "exampleVi": "Ngủ đủ tám tiếng giúp cơ bắp của bạn hồi phục nhanh hơn."
+        },
+        {
+          "id": "b1_13_v03",
+          "word": "stamina",
+          "reading": "",
+          "meaning": "Sức bền, thể lực dẻo dai",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Swimming three times a week is an effective way to build stamina.",
+          "exampleVi": "Bơi ba lần một tuần là cách hiệu quả để rèn luyện sức bền."
+        },
+        {
+          "id": "b1_13_v04",
+          "word": "symptom",
+          "reading": "",
+          "meaning": "Triệu chứng",
+          "partOfSpeech": "Noun",
+          "exampleJp": "A mild headache can be a symptom of not drinking enough water.",
+          "exampleVi": "Đau đầu nhẹ có thể là triệu chứng của việc uống không đủ nước."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_13_g01",
+          "pattern": "Verb + -ing vs. Verb + to-infinitive",
+          "explanation": "Một số động từ đi với V-ing (enjoy, avoid, suggest, finish); một số đi với to V (decide, hope, manage, promise).",
+          "exampleJp": "I avoid drinking coffee after four o'clock because I hope to sleep earlier.",
+          "exampleVi": "Tôi tránh uống cà phê sau bốn giờ chiều vì tôi muốn đi ngủ sớm hơn."
+        },
+        {
+          "id": "b1_13_g02",
+          "pattern": "prefer / would rather",
+          "explanation": "prefer V-ing to V-ing (thích cái gì hơn cái gì); would rather + V (bare) than + V (thà làm gì hơn).",
+          "exampleJp": "Most runners would rather train in the cool morning than jog at noon.",
+          "exampleVi": "Hầu hết người chạy bộ thích tập vào buổi sáng mát mẻ hơn là chạy vào buổi trưa."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_13_kw01",
+          "lineOrder": 1,
+          "speakerName": "Victor",
+          "speakerGender": "male",
+          "textJp": "Have you managed to keep up your morning stretching habit?",
+          "reading": "",
+          "meaningVi": "Bạn có duy trì được thói quen giãn cơ buổi sáng không?"
+        },
+        {
+          "id": "b1_13_kw02",
+          "lineOrder": 2,
+          "speakerName": "Sara",
+          "speakerGender": "female",
+          "textJp": "Yes! I enjoy doing ten minutes of yoga right after waking up.",
+          "reading": "",
+          "meaningVi": "Có chứ! Mình thích tập mười phút yoga ngay sau khi thức dậy."
+        },
+        {
+          "id": "b1_13_kw03",
+          "lineOrder": 3,
+          "speakerName": "Victor",
+          "speakerGender": "male",
+          "textJp": "Would you rather go swimming or cycling after work today?",
+          "reading": "",
+          "meaningVi": "Hôm nay sau giờ làm bạn thích đi bơi hay đạp xe hơn?"
+        },
+        {
+          "id": "b1_13_kw04",
+          "lineOrder": 4,
+          "speakerName": "Sara",
+          "speakerGender": "female",
+          "textJp": "I prefer cycling along the river to swimming in an indoor pool when it is sunny.",
+          "reading": "",
+          "meaningVi": "Trời nắng thế này mình thích đạp xe dọc bờ sông hơn là bơi trong bể trong nhà."
+        }
+      ],
+      "reading": {
+        "id": "b1_13_r01",
+        "title": "Short Walks, Big Benefits",
+        "passage": "Many office workers believe they need an hour-long gym session to stay healthy, yet doctors increasingly recommend taking short walking breaks throughout the day. Sitting continuously for several hours slows circulation and makes muscles feel stiff. Walking briskly for just ten minutes after lunch helps regulate blood sugar and clears afternoon tiredness. Instead of forcing yourself to follow an exhausting routine, building small movements into your daily schedule is easier to maintain over the long term.",
+        "translationVi": "Nhiều nhân viên văn phòng tin rằng họ cần tập gym suốt một tiếng mới giữ được sức khỏe, nhưng các bác sĩ ngày càng khuyên nên đi bộ giải lao ngắn trong ngày. Ngồi liên tục nhiều giờ làm chậm tuần hoàn và khiến cơ bắp cứng mỏi. Đi bộ nhanh chỉ mười phút sau bữa trưa giúp điều hòa đường huyết và xua tan mệt mỏi buổi chiều. Thay vì ép bản thân theo một lịch tập kiệt sức, việc lồng ghép các vận động nhỏ vào lịch trình hằng ngày dễ duy trì lâu dài hơn.",
+        "questions": [
+          {
+            "id": "b1_13_q01",
+            "questionOrder": 1,
+            "question": "What problem does sitting continuously for hours cause?",
+            "options": [
+              "It slows circulation and stiffens muscles",
+              "It improves afternoon focus",
+              "It strengthens leg muscles",
+              "It prevents blood sugar changes"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Ngồi liên tục làm chậm tuần hoàn máu và khiến cơ bắp bị cứng mỏi."
+          },
+          {
+            "id": "b1_13_q02",
+            "questionOrder": 2,
+            "question": "What does a ten-minute walk after lunch help do?",
+            "options": [
+              "Replace dinner completely",
+              "Regulate blood sugar and clear tiredness",
+              "Cure broken bones",
+              "Double gym membership costs"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Đi bộ nhanh mười phút sau bữa trưa giúp điều hòa đường huyết và giảm mệt mỏi buổi chiều."
+          },
+          {
+            "id": "b1_13_q03",
+            "questionOrder": 3,
+            "question": "Why are small daily movements recommended over exhausting routines?",
+            "options": [
+              "They require expensive gear",
+              "They are easier to maintain long term",
+              "They take two hours every morning",
+              "They only work indoors"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Vận động nhỏ hằng ngày dễ duy trì trong thời gian dài hơn."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1_14",
+      "language": "en",
+      "level": "B1",
+      "lessonNumber": 14,
+      "title": "Unit 14: Learning and Doing",
+      "description": "Câu hỏi đuôi (Question Tags), câu hỏi gián tiếp và cấu trúc nhờ vả (have/get something done).",
+      "vocab": [
+        {
+          "id": "b1_14_v01",
+          "word": "certificate",
+          "reading": "",
+          "meaning": "Chứng chỉ, giấy chứng nhận",
+          "partOfSpeech": "Noun",
+          "exampleJp": "Every student who completes the workshop receives a digital certificate.",
+          "exampleVi": "Mỗi học viên hoàn thành khóa học đều nhận được chứng chỉ điện tử."
+        },
+        {
+          "id": "b1_14_v02",
+          "word": "revise",
+          "reading": "",
+          "meaning": "Ôn tập; chỉnh sửa lại",
+          "partOfSpeech": "Verb",
+          "exampleJp": "It is wiser to revise a little every evening than cram before the exam.",
+          "exampleVi": "Ôn tập một chút mỗi tối khôn ngoan hơn nhiều so với học dồn trước kỳ thi."
+        },
+        {
+          "id": "b1_14_v03",
+          "word": "concentrate",
+          "reading": "",
+          "meaning": "Tập trung",
+          "partOfSpeech": "Verb",
+          "exampleJp": "Turning off phone alerts helps me concentrate during reading practice.",
+          "exampleVi": "Tắt thông báo điện thoại giúp tôi tập trung khi luyện đọc."
+        },
+        {
+          "id": "b1_14_v04",
+          "word": "progress",
+          "reading": "",
+          "meaning": "Sự tiến bộ; tiến triển",
+          "partOfSpeech": "Noun / Verb",
+          "exampleJp": "Keeping a short study log lets you see your weekly progress clearly.",
+          "exampleVi": "Ghi nhật ký học tập ngắn giúp bạn thấy rõ sự tiến bộ hằng tuần của mình."
+        }
+      ],
+      "grammar": [
+        {
+          "id": "b1_14_g01",
+          "pattern": "Question Tags & Indirect Questions",
+          "explanation": "Câu hỏi đuôi: mệnh đề chính khẳng định -> đuôi phủ định và ngược lại. Câu hỏi gián tiếp (Could you tell me where...) giữ trật tự chủ ngữ + động từ.",
+          "exampleJp": "You finished the grammar quiz, didn't you? Could you tell me how you prepared for it?",
+          "exampleVi": "Bạn đã làm xong bài kiểm tra ngữ pháp rồi phải không? Bạn có thể cho tôi biết bạn chuẩn bị thế nào không?"
+        },
+        {
+          "id": "b1_14_g02",
+          "pattern": "Causative: have / get something done",
+          "explanation": "Diễn tả việc nhờ hoặc thuê người khác làm gì cho mình (have/get + object + V3).",
+          "exampleJp": "I need to have my laptop keyboard repaired before the online exam.",
+          "exampleVi": "Tôi cần mang bàn phím máy tính đi sửa trước kỳ thi trực tuyến."
+        }
+      ],
+      "kaiwa": [
+        {
+          "id": "b1_14_kw01",
+          "lineOrder": 1,
+          "speakerName": "Maya",
+          "speakerGender": "female",
+          "textJp": "The library stays open until nine on Thursdays, doesn't it?",
+          "reading": "",
+          "meaningVi": "Thứ Năm thư viện mở cửa đến chín giờ tối phải không?"
+        },
+        {
+          "id": "b1_14_kw02",
+          "lineOrder": 2,
+          "speakerName": "Leo",
+          "speakerGender": "male",
+          "textJp": "Yes, it does. Could you tell me if the quiet study room is on the second floor?",
+          "reading": "",
+          "meaningVi": "Đúng rồi. Bạn có biết phòng tự học yên tĩnh có ở tầng hai không?"
+        },
+        {
+          "id": "b1_14_kw03",
+          "lineOrder": 3,
+          "speakerName": "Maya",
+          "speakerGender": "female",
+          "textJp": "It is right beside the lift. By the way, did you get your thesis printed yet?",
+          "reading": "",
+          "meaningVi": "Nó ở ngay cạnh thang máy đấy. Nhân tiện, bạn đã mang luận văn đi in chưa?"
+        },
+        {
+          "id": "b1_14_kw04",
+          "lineOrder": 4,
+          "speakerName": "Leo",
+          "speakerGender": "male",
+          "textJp": "I am having it bound at the campus print shop this afternoon.",
+          "reading": "",
+          "meaningVi": "Chiều nay mình sẽ nhờ cửa hàng in trong trường đóng quyển luôn."
+        }
+      ],
+      "reading": {
+        "id": "b1_14_r01",
+        "title": "Learning by Teaching Others",
+        "passage": "Have you ever noticed how quickly you understand a topic when you try to explain it to a classmate? Educators call this the protégé effect. When students prepare to teach a concept, they organise their notes logically and spot gaps in their own knowledge. Even explaining a grammar rule aloud to yourself in simple words forces your brain to move beyond memorising definitions. Study groups that take turns summarising chapters often remember far more than students who only highlight textbooks silently.",
+        "translationVi": "Bạn có từng nhận ra mình hiểu một chủ đề nhanh đến mức nào khi cố gắng giải thích nó cho bạn cùng lớp không? Các nhà giáo dục gọi đây là hiệu ứng người hướng dẫn. Khi học sinh chuẩn bị giảng lại một khái niệm, các em sắp xếp ghi chú một cách logic và phát hiện ra lỗ hổng kiến thức của chính mình. Ngay cả việc tự giải thích thành tiếng một quy tắc ngữ pháp bằng lời đơn giản cũng buộc não bộ vượt ra khỏi việc học vẹt định nghĩa. Các nhóm học tập thay phiên nhau tóm tắt từng chương thường nhớ lâu hơn nhiều so với những bạn chỉ âm thầm tô sáng sách giáo khoa.",
+        "questions": [
+          {
+            "id": "b1_14_q01",
+            "questionOrder": 1,
+            "question": "What is the 'protégé effect'?",
+            "options": [
+              "Learning faster by teaching or explaining to others",
+              "Memorising definitions before sleeping",
+              "Using bright highlighters in textbooks",
+              "Studying only in silent libraries"
+            ],
+            "correctIndex": 0,
+            "explanationVi": "Hiệu ứng này chỉ việc hiểu và học nhanh hơn khi giải thích hoặc dạy lại cho người khác."
+          },
+          {
+            "id": "b1_14_q02",
+            "questionOrder": 2,
+            "question": "What do students discover when preparing to teach a concept?",
+            "options": [
+              "How to finish exams in half the time",
+              "Gaps in their own knowledge",
+              "Which teachers are strictest",
+              "How to avoid taking notes"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Họ sắp xếp ghi chú logic và phát hiện ra các lỗ hổng trong kiến thức của mình."
+          },
+          {
+            "id": "b1_14_q03",
+            "questionOrder": 3,
+            "question": "Which study habit helps students remember more?",
+            "options": [
+              "Highlighting silently alone",
+              "Taking turns summarising chapters in groups",
+              "Reading only the table of contents",
+              "Skipping difficult chapters"
+            ],
+            "correctIndex": 1,
+            "explanationVi": "Các nhóm học tập thay phiên tóm tắt từng chương giúp ghi nhớ tốt hơn nhiều."
+          }
+        ]
+      }
+    }
+  ]
+}
