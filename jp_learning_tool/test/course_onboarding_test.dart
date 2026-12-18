@@ -44,8 +44,10 @@ void main() {
 
   Future<Map<String, String>> loadAllSeedJsons() async {
     return {
-      'seed_version':
-          await File('assets/data/curriculum_seed.json').readAsString(),
+      'seed_version:ja_n5':
+          await File('assets/data/curriculum_ja_n5.json').readAsString(),
+      'seed_version:ja_n4':
+          await File('assets/data/curriculum_ja_n4.json').readAsString(),
       'seed_version:en_b1':
           await File('assets/data/curriculum_en_b1.json').readAsString(),
       'seed_version:en_b2':

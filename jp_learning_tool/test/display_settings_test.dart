@@ -30,7 +30,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase(NativeDatabase.memory());
     final seedJson =
-        await File('assets/data/curriculum_seed.json').readAsString();
+        await File('assets/data/curriculum_ja_n5.json').readAsString();
     await SeedLoader(db).seedFromJsonString(seedJson);
 
     authRepo = AuthRepository(db, SessionService());

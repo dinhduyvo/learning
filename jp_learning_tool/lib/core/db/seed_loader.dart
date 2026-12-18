@@ -9,12 +9,14 @@ import 'app_database.dart';
 class SeedLoader {
   static const _seedVersionKey = 'seed_version';
   static const defaultAssetPaths = [
-    'assets/data/curriculum_seed.json',
+    'assets/data/curriculum_ja_n5.json',
+    'assets/data/curriculum_ja_n4.json',
     'assets/data/curriculum_en_b1.json',
     'assets/data/curriculum_en_b2.json',
   ];
   static const _assetVersionKeys = <String, String>{
-    'assets/data/curriculum_seed.json': _seedVersionKey,
+    'assets/data/curriculum_ja_n5.json': 'seed_version:ja_n5',
+    'assets/data/curriculum_ja_n4.json': 'seed_version:ja_n4',
     'assets/data/curriculum_en_b1.json': 'seed_version:en_b1',
     'assets/data/curriculum_en_b2.json': 'seed_version:en_b2',
   };

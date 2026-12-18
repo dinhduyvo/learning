@@ -34,9 +34,12 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase(NativeDatabase.memory());
-    final seedJson =
-        await File('assets/data/curriculum_seed.json').readAsString();
-    await SeedLoader(db).seedFromJsonString(seedJson);
+    await SeedLoader(db).seedFromJsonStrings({
+      'seed_version:ja_n5':
+          await File('assets/data/curriculum_ja_n5.json').readAsString(),
+      'seed_version:ja_n4':
+          await File('assets/data/curriculum_ja_n4.json').readAsString(),
+    });
 
     authRepo = AuthRepository(db, SessionService());
     curriculumRepo = CurriculumRepository(db);
@@ -57,9 +60,9 @@ void main() {
 
     final detail = await curriculumRepo.getLessonDetail('n5_01');
     expect(detail, isNotNull);
-    expect(detail!.vocab.length, 4);
-    expect(detail.grammar.length, 2);
-    expect(detail.kanji.length, 2);
+    expect(detail!.vocab.length, greaterThanOrEqualTo(35));
+    expect(detail.grammar.length, greaterThanOrEqualTo(5));
+    expect(detail.kanji.length, greaterThanOrEqualTo(4));
   });
 
   test('AuthRepository registers, rejects duplicates, logs in, and logs out',
@@ -816,7 +819,7 @@ void main() {
     addTearDown(() => migratedDb.close());
 
     final seedJson =
-        await File('assets/data/curriculum_seed.json').readAsString();
+        await File('assets/data/curriculum_ja_n5.json').readAsString();
     await SeedLoader(migratedDb).seedFromJsonString(seedJson);
 
     final progress = await (migratedDb.select(migratedDb.lessonProgress)

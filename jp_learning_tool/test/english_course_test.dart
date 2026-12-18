@@ -39,8 +39,10 @@ void main() {
 
   Future<Map<String, String>> loadAllSeedJsons() async {
     return {
-      'seed_version':
-          await File('assets/data/curriculum_seed.json').readAsString(),
+      'seed_version:ja_n5':
+          await File('assets/data/curriculum_ja_n5.json').readAsString(),
+      'seed_version:ja_n4':
+          await File('assets/data/curriculum_ja_n4.json').readAsString(),
       'seed_version:en_b1':
           await File('assets/data/curriculum_en_b1.json').readAsString(),
       'seed_version:en_b2':
@@ -233,15 +235,16 @@ void main() {
       expect(passages.length, 28);
       expect(questions.length, 84);
 
-      for (final key in [
-        'seed_version',
-        'seed_version:en_b1',
-        'seed_version:en_b2',
-      ]) {
+      for (final entry in {
+        'seed_version:ja_n5': '6',
+        'seed_version:ja_n4': '6',
+        'seed_version:en_b1': '5',
+        'seed_version:en_b2': '5',
+      }.entries) {
         final meta = await (migratedDb.select(migratedDb.appMetadata)
-              ..where((m) => m.key.equals(key)))
+              ..where((m) => m.key.equals(entry.key)))
             .getSingle();
-        expect(meta.value, '5');
+        expect(meta.value, entry.value);
       }
     } finally {
       await migratedDb.close();
