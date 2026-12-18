@@ -427,7 +427,13 @@ void main() {
     expect(find.text('Đã hoàn thành (Chạm để học lại)'), findsNothing);
     expect(find.text('Đang học'), findsOneWidget);
 
-    // Tab 1: Vocab -> tap vocab card to mark mastered
+    // Tab 1: Vocab -> single tap does not toggle; double tap marks mastered
+    await tester.tap(find.text('水'));
+    await tester.pumpAndSettle();
+    expect(find.text('Từ vựng 0/1'), findsOneWidget);
+
+    await tester.tap(find.text('水'));
+    await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(find.text('水'));
     await tester.pumpAndSettle();
     expect(find.text('Từ vựng 1/1'), findsOneWidget);
@@ -438,9 +444,11 @@ void main() {
     await tester.tap(find.text('Đã hiểu'));
     await tester.pumpAndSettle();
 
-    // Tab 3: Kanji -> tap kanji card to mark mastered
+    // Tab 3: Kanji -> double tap kanji card to mark mastered
     await tester.tap(find.text('Kanji (1)'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('THỦY'));
+    await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(find.text('THỦY'));
     await tester.pumpAndSettle();
 
@@ -453,11 +461,13 @@ void main() {
     var progress = (await studyRepo.getProgressMap(user.id))['test_lesson']!;
     expect(progress.status, 'completed');
 
-    // Switch back to Tab 1 to verify banner shows "Hoàn thành" and tap vocab card to unmark
+    // Switch back to Tab 1 to verify banner shows "Hoàn thành" and double tap vocab card to unmark
     await tester.tap(find.text('Từ vựng (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Hoàn thành'), findsOneWidget);
 
+    await tester.tap(find.text('水'));
+    await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(find.text('水'));
     await tester.pumpAndSettle();
     expect(find.text('Đang học'), findsOneWidget);

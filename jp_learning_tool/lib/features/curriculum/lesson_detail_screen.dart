@@ -965,7 +965,7 @@ class _VocabCard extends StatelessWidget {
             )
           : null,
       child: InkWell(
-        onTap: onToggleDone,
+        onDoubleTap: onToggleDone,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -1235,7 +1235,7 @@ class _KanjiGridCard extends StatelessWidget {
             )
           : null,
       child: InkWell(
-        onTap: onToggleDone,
+        onDoubleTap: onToggleDone,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
