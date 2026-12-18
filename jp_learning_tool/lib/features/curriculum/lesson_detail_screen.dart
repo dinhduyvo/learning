@@ -376,46 +376,105 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             DisplayToggleButtons(),
             SizedBox(width: 8),
           ],
-          bottom: TabBar(
-            isScrollable: false,
-            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-            dividerColor: colors.outline,
-            tabs: [
-              _SectionTab(
-                label: 'Từ vựng (${detail.vocab.length})',
-                isDone: isVocabDone,
-                doneColor: completedColor,
-              ),
-              _SectionTab(
-                label: 'Ngữ pháp (${detail.grammar.length})',
-                isDone: isGrammarDone,
-                doneColor: completedColor,
-              ),
-              if (isEnglish)
-                _SectionTab(
-                  label: 'Hội thoại (${detail.kaiwa.length})',
-                  isDone: isKaiwaDone,
-                  doneColor: completedColor,
-                )
-              else
-                _SectionTab(
-                  label: 'Kanji (${detail.kanji.length})',
-                  isDone: isKanjiDone,
-                  doneColor: completedColor,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(54),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+              child: Container(
+                height: 42,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppPalette.darkSurface
+                      : AppPalette.lightSurfaceMuted,
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: colors.outline),
                 ),
-              if (isEnglish)
-                _SectionTab(
-                  label: 'Đọc',
-                  isDone: isReadingDone,
-                  doneColor: completedColor,
-                )
-              else
-                _SectionTab(
-                  label: 'Kaiwa (${detail.kaiwa.length})',
-                  isDone: isKaiwaDone,
-                  doneColor: completedColor,
+                child: TabBar(
+                  isScrollable: false,
+                  padding: const EdgeInsets.all(3),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  dividerHeight: 0,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  splashBorderRadius: BorderRadius.circular(10),
+                  indicator: BoxDecoration(
+                    color: isDark
+                        ? AppPalette.darkSurfaceMuted
+                        : AppPalette.lightSurface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: isDark
+                          ? AppPalette.indigoSoft.withValues(alpha: 0.35)
+                          : colors.outline,
+                    ),
+                    boxShadow: isDark
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                  ),
+                  labelColor:
+                      isDark ? AppPalette.darkText : AppPalette.indigo,
+                  unselectedLabelColor: isDark
+                      ? AppPalette.darkTextMuted
+                      : AppPalette.lightTextMuted,
+                  labelStyle: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.1,
+                  ),
+                  unselectedLabelStyle: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -0.1,
+                  ),
+                  tabs: [
+                    _SectionTab(
+                      label: 'Từ vựng',
+                      count: detail.vocab.length,
+                      isDone: isVocabDone,
+                      doneColor: completedColor,
+                    ),
+                    _SectionTab(
+                      label: 'Ngữ pháp',
+                      count: detail.grammar.length,
+                      isDone: isGrammarDone,
+                      doneColor: completedColor,
+                    ),
+                    if (isEnglish)
+                      _SectionTab(
+                        label: 'Hội thoại',
+                        count: detail.kaiwa.length,
+                        isDone: isKaiwaDone,
+                        doneColor: completedColor,
+                      )
+                    else
+                      _SectionTab(
+                        label: 'Kanji',
+                        count: detail.kanji.length,
+                        isDone: isKanjiDone,
+                        doneColor: completedColor,
+                      ),
+                    if (isEnglish)
+                      _SectionTab(
+                        label: 'Đọc',
+                        isDone: isReadingDone,
+                        doneColor: completedColor,
+                      )
+                    else
+                      _SectionTab(
+                        label: 'Kaiwa',
+                        count: detail.kaiwa.length,
+                        isDone: isKaiwaDone,
+                        doneColor: completedColor,
+                      ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
         ),
         body: Center(
@@ -435,7 +494,6 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                           _LessonSummaryBanner(
                             detail: detail,
                             status: _status,
-                            sectionStatus: sectionStatus,
                           ),
                           if (detail.vocab.isNotEmpty) ...[
                             const SizedBox(height: 12),
@@ -705,30 +763,71 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 
 class _SectionTab extends StatelessWidget {
   final String label;
+  final int? count;
   final bool isDone;
   final Color doneColor;
 
   const _SectionTab({
     required this.label,
+    this.count,
     required this.isDone,
     required this.doneColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final hasBadge = count != null || isDone;
+
     return Tab(
+      height: 36,
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              label,
-              style: const TextStyle(fontSize: 12.5),
-            ),
-            if (isDone) ...[
-              const SizedBox(width: 4),
-              Icon(Icons.check_circle_rounded, size: 14, color: doneColor),
+            Text(label),
+            if (hasBadge) ...[
+              const SizedBox(width: 5),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: count != null ? 5 : 3,
+                  vertical: 1.5,
+                ),
+                decoration: BoxDecoration(
+                  color: isDone
+                      ? doneColor.withValues(alpha: isDark ? 0.20 : 0.14)
+                      : theme.colorScheme.outline.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isDone)
+                      Icon(
+                        Icons.check_rounded,
+                        size: 11,
+                        color: doneColor,
+                      ),
+                    if (isDone && count != null) const SizedBox(width: 2),
+                    if (count != null)
+                      Text(
+                        '$count',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                          color: isDone
+                              ? doneColor
+                              : (isDark
+                                  ? AppPalette.darkTextMuted
+                                  : AppPalette.lightTextMuted),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ],
         ),
@@ -811,12 +910,10 @@ class _MasteryToggleChip extends StatelessWidget {
 class _LessonSummaryBanner extends StatelessWidget {
   final LessonDetailData detail;
   final String status;
-  final LessonSectionStatus? sectionStatus;
 
   const _LessonSummaryBanner({
     required this.detail,
     required this.status,
-    required this.sectionStatus,
   });
 
   @override
@@ -903,107 +1000,8 @@ class _LessonSummaryBanner extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
             ],
-            if (sectionStatus != null) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _SectionProgressChip(
-                    label:
-                        'Từ vựng ${sectionStatus!.vocabDoneCount}/${sectionStatus!.vocabTotalCount}',
-                    isDone: sectionStatus!.isVocabDone,
-                  ),
-                  _SectionProgressChip(
-                    label:
-                        'Ngữ pháp ${sectionStatus!.grammarDoneCount}/${sectionStatus!.grammarTotalCount}',
-                    isDone: sectionStatus!.isGrammarDone,
-                  ),
-                  if (detail.lesson.language == 'en') ...[
-                    _SectionProgressChip(
-                      label: sectionStatus!.isKaiwaDone
-                          ? 'Hội thoại ✓'
-                          : 'Hội thoại Chưa xong',
-                      isDone: sectionStatus!.isKaiwaDone,
-                    ),
-                    _SectionProgressChip(
-                      label: sectionStatus!.isReadingDone
-                          ? (sectionStatus!.quizScore != null
-                              ? 'Đọc ${sectionStatus!.quizScore}%'
-                              : 'Đọc ✓')
-                          : 'Đọc Chưa xong',
-                      isDone: sectionStatus!.isReadingDone,
-                    ),
-                  ] else ...[
-                    _SectionProgressChip(
-                      label:
-                          'Kanji ${sectionStatus!.kanjiDoneCount}/${sectionStatus!.kanjiTotalCount}',
-                      isDone: sectionStatus!.isKanjiDone,
-                    ),
-                    _SectionProgressChip(
-                      label: sectionStatus!.isKaiwaDone
-                          ? 'Kaiwa ✓'
-                          : 'Kaiwa Chưa xong',
-                      isDone: sectionStatus!.isKaiwaDone,
-                    ),
-                  ],
-                ],
-              ),
-            ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SectionProgressChip extends StatelessWidget {
-  final String label;
-  final bool isDone;
-
-  const _SectionProgressChip({
-    required this.label,
-    required this.isDone,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
-    final fgColor = isDone
-        ? doneColor
-        : (theme.textTheme.bodySmall?.color ?? colors.onSurface);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: isDone
-            ? doneColor.withValues(alpha: 0.12)
-            : colors.outline.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isDone
-                ? Icons.check_circle_rounded
-                : Icons.radio_button_unchecked_rounded,
-            size: 13,
-            color: fgColor,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: fgColor,
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -592,7 +592,43 @@ class _ProgressHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final percent = (completionRatio * 100).round();
+
+    final cardGradient = isDark
+        ? const [
+            Color(0xFF1D2235),
+            AppPalette.darkSurface,
+          ]
+        : const [
+            Color(0xFF3730A3),
+            AppPalette.indigo,
+          ];
+
+    final pillBg = isDark
+        ? AppPalette.indigoSoft.withValues(alpha: 0.14)
+        : Colors.white.withValues(alpha: 0.20);
+    final pillBorder = isDark
+        ? AppPalette.indigoSoft.withValues(alpha: 0.30)
+        : Colors.white.withValues(alpha: 0.28);
+    final pillFg = isDark ? AppPalette.darkText : Colors.white;
+
+    final badgeBg = isDark
+        ? AppPalette.sakura.withValues(alpha: 0.18)
+        : AppPalette.sakura;
+    final badgeFg = isDark ? AppPalette.sakuraSoft : Colors.white;
+
+    final primaryText = isDark ? AppPalette.darkText : Colors.white;
+    final secondaryText = isDark
+        ? AppPalette.darkTextMuted
+        : Colors.white.withValues(alpha: 0.88);
+
+    final ctaBg = isDark ? AppPalette.darkSurfaceMuted : Colors.white;
+    final ctaBadgeBg = isDark
+        ? AppPalette.indigoSoft.withValues(alpha: 0.18)
+        : colors.primary.withValues(alpha: 0.12);
+    final ctaAccent = isDark ? AppPalette.indigoSoft : colors.primary;
+    final ctaTitleColor = isDark ? AppPalette.darkText : colors.primary;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -600,17 +636,19 @@ class _ProgressHeroCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            colors.primary,
-            colors.primary.withValues(alpha: 0.84),
-          ],
+          colors: cardGradient,
         ),
         borderRadius: BorderRadius.circular(22),
+        border: isDark
+            ? Border.all(color: AppPalette.indigoSoft.withValues(alpha: 0.22))
+            : null,
         boxShadow: [
           BoxShadow(
-            color: colors.primary.withValues(alpha: 0.22),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.32)
+                : colors.primary.withValues(alpha: 0.16),
+            blurRadius: isDark ? 16 : 18,
+            offset: Offset(0, isDark ? 8 : 8),
           ),
         ],
       ),
@@ -620,12 +658,10 @@ class _ProgressHeroCard extends StatelessWidget {
           Row(
             children: [
               Material(
-                color: Colors.white.withValues(alpha: 0.20),
+                color: pillBg,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.28),
-                  ),
+                  side: BorderSide(color: pillBorder),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -642,18 +678,18 @@ class _ProgressHeroCard extends StatelessWidget {
                           _CourseSwitcherSheet._cefrOrder.containsKey(level)
                               ? 'CEFR $level'
                               : 'JLPT $level',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: pillFg,
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.6,
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(
+                        Icon(
                           Icons.keyboard_arrow_down_rounded,
                           size: 16,
-                          color: Colors.white,
+                          color: pillFg,
                         ),
                       ],
                     ),
@@ -666,22 +702,27 @@ class _ProgressHeroCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppPalette.sakura,
+                    color: badgeBg,
                     borderRadius: BorderRadius.circular(20),
+                    border: isDark
+                        ? Border.all(
+                            color: AppPalette.sakuraSoft.withValues(alpha: 0.35),
+                          )
+                        : null,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.auto_awesome,
                         size: 13,
-                        color: Colors.white,
+                        color: badgeFg,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         'Cần ôn: $dueSrsCount thẻ',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: badgeFg,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -697,8 +738,8 @@ class _ProgressHeroCard extends StatelessWidget {
             children: [
               Text(
                 '$percent%',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: primaryText,
                   fontSize: 34,
                   fontWeight: FontWeight.w800,
                   height: 1.0,
@@ -710,7 +751,7 @@ class _ProgressHeroCard extends StatelessWidget {
                 child: Text(
                   '$completedCount / $totalCount bài hoàn thành',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.88),
+                    color: secondaryText,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -729,8 +770,12 @@ class _ProgressHeroCard extends StatelessWidget {
                 return LinearProgressIndicator(
                   value: value,
                   minHeight: 8,
-                  backgroundColor: Colors.white.withValues(alpha: 0.22),
-                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                  backgroundColor: isDark
+                      ? Colors.white.withValues(alpha: 0.10)
+                      : Colors.white.withValues(alpha: 0.22),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    isDark ? AppPalette.indigoSoft : Colors.white,
+                  ),
                 );
               },
             ),
@@ -759,8 +804,15 @@ class _ProgressHeroCard extends StatelessWidget {
           if (nextLesson != null && onTapNextLesson != null) ...[
             const SizedBox(height: 16),
             Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
+              color: ctaBg,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: isDark
+                    ? BorderSide(
+                        color: AppPalette.indigoSoft.withValues(alpha: 0.25),
+                      )
+                    : BorderSide.none,
+              ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: onTapNextLesson,
@@ -775,14 +827,14 @@ class _ProgressHeroCard extends StatelessWidget {
                         width: 28,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: colors.primary.withValues(alpha: 0.12),
+                          color: ctaBadgeBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           nextLesson!.lessonNumber.toString().padLeft(2, '0'),
                           style: TextStyle(
-                            color: colors.primary,
+                            color: ctaAccent,
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                           ),
@@ -795,7 +847,7 @@ class _ProgressHeroCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: colors.primary,
+                            color: ctaTitleColor,
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -805,7 +857,7 @@ class _ProgressHeroCard extends StatelessWidget {
                       Icon(
                         Icons.arrow_forward_rounded,
                         size: 18,
-                        color: colors.primary,
+                        color: ctaAccent,
                       ),
                     ],
                   ),
@@ -1024,15 +1076,24 @@ class _HeroStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: Colors.white.withValues(alpha: 0.85)),
+        Icon(
+          icon,
+          size: 15,
+          color: isDark
+              ? AppPalette.indigoSoft.withValues(alpha: 0.90)
+              : Colors.white.withValues(alpha: 0.85),
+        ),
         const SizedBox(width: 5),
         Text(
           label,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.92),
+            color: isDark
+                ? AppPalette.darkText.withValues(alpha: 0.88)
+                : Colors.white.withValues(alpha: 0.92),
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),

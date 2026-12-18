@@ -14,13 +14,13 @@ class AppPalette {
   static const Color amber = Color(0xFFD97706);
   static const Color amberSoft = Color(0xFFF59E0B);
 
-  // Light Surfaces (Warm Washi)
-  static const Color lightBg = Color(0xFFF8F7F4);
+  // Light Surfaces (Crisp Indigo-Slate)
+  static const Color lightBg = Color(0xFFF4F6FB);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceMuted = Color(0xFFF1EFEA);
-  static const Color lightBorder = Color(0xFFE5E2DA);
-  static const Color lightText = Color(0xFF1E1B4B);
-  static const Color lightTextMuted = Color(0xFF64748B);
+  static const Color lightSurfaceMuted = Color(0xFFEAEFF7);
+  static const Color lightBorder = Color(0xFFDDE4F0);
+  static const Color lightText = Color(0xFF0F172A);
+  static const Color lightTextMuted = Color(0xFF475569);
 
   // Dark Surfaces (Sumi Ink)
   static const Color darkBg = Color(0xFF0F1117);

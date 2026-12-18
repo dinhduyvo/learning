@@ -130,6 +130,17 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     });
   }
 
+  void _retryCurrentKanji() {
+    if (_isSubmitting) return;
+    setState(() {
+      _strokes.clear();
+      _isRevealed = false;
+      _isAccurateComplete = false;
+      _strokeFeedback = null;
+      _errorMessage = null;
+    });
+  }
+
   Future<void> _rateCard(int quality) async {
     if (_isSubmitting) return;
     final item = widget.kanji[_currentIndex];
@@ -503,41 +514,24 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                   const SizedBox(height: 8),
                 ],
                 Text(
-                  'Tự đánh giá mức độ ghi nhớ?',
+                  'Mức độ ghi nhớ của bạn?',
                   style: theme.textTheme.bodySmall,
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: _KanjiSrsRatingButton(
-                        label: 'Quên',
-                        color: colors.error,
-                        onTap: _isSubmitting ? null : () => _rateCard(1),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _KanjiSrsRatingButton(
-                        label: 'Khó',
-                        color:
-                            isDark ? AppPalette.amberSoft : AppPalette.amber,
-                        onTap: _isSubmitting ? null : () => _rateCard(3),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _KanjiSrsRatingButton(
-                        label: 'Tốt',
+                        label: 'Viết lại',
                         color: colors.primary,
-                        onTap: _isSubmitting ? null : () => _rateCard(4),
+                        onTap: _isSubmitting ? null : _retryCurrentKanji,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: _KanjiSrsRatingButton(
-                        label: 'Dễ',
+                        label: 'Đã thuộc',
                         color:
                             isDark ? AppPalette.matchaSoft : AppPalette.matcha,
                         onTap: _isSubmitting ? null : () => _rateCard(5),
