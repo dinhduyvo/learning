@@ -119,7 +119,6 @@ class _HomeScreenState extends State<HomeScreen> {
         allLessons: _allLessons,
         progress: _progress,
         selectedLevel: _selectedLevel,
-        targetLevel: widget.user.targetLevel,
       ),
     );
     if (!mounted || selected == null || selected == _selectedLevel) return;
@@ -128,6 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _statusFilter = 'all';
       _lessons = _allLessons.where((l) => l.level == selected).toList();
     });
+    await widget.authRepository.updateTargetLevel(widget.user.id, selected);
   }
 
   Future<void> _openProfileSettings() async {
@@ -139,6 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       builder: (_) => _ProfileSettingsSheet(
         user: widget.user,
+        currentLevel: _selectedLevel,
         themeMode: widget.themeMode,
         onToggleTheme: widget.onToggleTheme,
         onLogout: _logout,
@@ -343,7 +344,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Row(
                         children: [
                           Text(
-                            'Mục tiêu: ${_formatCourseLevel(widget.user.targetLevel)}',
+                            'Đang học: ${_formatCourseLevel(_selectedLevel)}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontSize: 12,
                             ),
@@ -1247,13 +1248,11 @@ class _CourseSwitcherSheet extends StatelessWidget {
   final List<Lesson> allLessons;
   final Map<String, LessonProgressData> progress;
   final String selectedLevel;
-  final String targetLevel;
 
   const _CourseSwitcherSheet({
     required this.allLessons,
     required this.progress,
     required this.selectedLevel,
-    required this.targetLevel,
   });
 
   static const _jlptOrder = {'N5': 1, 'N4': 2, 'N3': 3, 'N2': 4, 'N1': 5};
@@ -1355,7 +1354,6 @@ class _CourseSwitcherSheet extends StatelessWidget {
                   final ratio = total == 0 ? 0.0 : completed / total;
                   final percent = (ratio * 100).round();
                   final isSelected = level == selectedLevel;
-                  final isTarget = level == targetLevel;
 
                   return Material(
                     color: isSelected
@@ -1412,29 +1410,6 @@ class _CourseSwitcherSheet extends StatelessWidget {
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
-                                      if (isTarget) ...[
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 7,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: colors.secondary
-                                                .withValues(alpha: 0.14),
-                                            borderRadius:
-                                                BorderRadius.circular(6),
-                                          ),
-                                          child: Text(
-                                            'Mục tiêu',
-                                            style: TextStyle(
-                                              color: colors.secondary,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
                                     ],
                                   ),
                                   const SizedBox(height: 2),
@@ -1483,12 +1458,14 @@ class _CourseSwitcherSheet extends StatelessWidget {
 
 class _ProfileSettingsSheet extends StatelessWidget {
   final User user;
+  final String currentLevel;
   final ThemeMode themeMode;
   final VoidCallback onToggleTheme;
   final Future<void> Function() onLogout;
 
   const _ProfileSettingsSheet({
     required this.user,
+    required this.currentLevel,
     required this.themeMode,
     required this.onToggleTheme,
     required this.onLogout,
@@ -1545,7 +1522,7 @@ class _ProfileSettingsSheet extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Mục tiêu: ${_formatCourseLevel(user.targetLevel)}',
+                        'Đang học: ${_formatCourseLevel(currentLevel)}',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],

@@ -312,6 +312,33 @@ void main() {
     expect(find.text('Unit 1: Fun and Games'), findsOneWidget);
     expect(find.textContaining('Ôn viết Kanji'), findsNothing);
     expect(find.text('Kanji (1)'), findsNothing);
+    expect(find.textContaining('Mục tiêu'), findsNothing);
+    expect(find.text('Đang học: CEFR B1'), findsOneWidget);
+
+    // Simulate closing and reopening the app with the persisted current user.
+    final reloadedUser = await authRepo.getCurrentUser();
+    expect(reloadedUser, isNotNull);
+    expect(reloadedUser!.targetLevel, 'B1');
+
+    await tester.pumpWidget(
+      _wrapWithApp(
+        HomeScreen(
+          key: const ValueKey('reopened_home'),
+          user: reloadedUser,
+          authRepository: authRepo,
+          curriculumRepository: curriculumRepo,
+          studyRepository: studyRepo,
+          onLoggedOut: () {},
+          themeMode: ThemeMode.light,
+          onToggleTheme: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('CEFR B1'), findsOneWidget);
+    expect(find.text('Đang học: CEFR B1'), findsOneWidget);
+    expect(find.text('Unit 1: Fun and Games'), findsOneWidget);
   });
 
   testWidgets(

@@ -28,7 +28,6 @@ class _AuthScreenState extends State<AuthScreen> {
 
   bool _isRegister = false;
   bool _obscurePassword = true;
-  String _targetLevel = 'N5';
   bool _isLoading = false;
   String? _error;
 
@@ -52,7 +51,6 @@ class _AuthScreenState extends State<AuthScreen> {
               username: _usernameController.text,
               password: _passwordController.text,
               displayName: _displayNameController.text,
-              targetLevel: _targetLevel,
             )
           : await widget.authRepository.login(
               username: _usernameController.text,
@@ -289,37 +287,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ),
                                   textInputAction: TextInputAction.done,
                                 ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Mục tiêu hiện tại',
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _LevelOptionTile(
-                                        level: 'N5',
-                                        subtitle: 'Bài 1–25',
-                                        selected: _targetLevel == 'N5',
-                                        onTap: () =>
-                                            setState(() => _targetLevel = 'N5'),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: _LevelOptionTile(
-                                        level: 'N4',
-                                        subtitle: 'Bài 26–50',
-                                        selected: _targetLevel == 'N4',
-                                        onTap: () =>
-                                            setState(() => _targetLevel = 'N4'),
-                                      ),
-                                    ),
-                                  ],
-                                ),
                               ],
 
                               if (_error != null) ...[
@@ -394,71 +361,6 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _LevelOptionTile extends StatelessWidget {
-  final String level;
-  final String subtitle;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _LevelOptionTile({
-    required this.level,
-    required this.subtitle,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected
-              ? colors.primary.withValues(alpha: 0.10)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? colors.primary : colors.outline,
-            width: selected ? 1.8 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              selected ? Icons.check_circle : Icons.circle_outlined,
-              size: 18,
-              color: selected ? colors.primary : theme.textTheme.bodySmall?.color,
-            ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'JLPT $level',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: selected ? colors.primary : colors.onSurface,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }
