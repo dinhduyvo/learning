@@ -44,6 +44,18 @@ class CurriculumRepository {
     return _cachedVocabReadingMap!;
   }
 
+  Future<List<VocabItem>> findVocabExamplesForKanji(
+    String character, {
+    int limit = 5,
+  }) {
+    if (character.isEmpty) return Future.value(const []);
+    return (_db.select(_db.vocabItems)
+          ..where((v) =>
+              v.word.contains(character) | v.exampleJp.contains(character))
+          ..limit(limit))
+        .get();
+  }
+
   Future<List<Lesson>> getLessonsByLevel(String level) {
     return (_db.select(_db.lessons)
           ..where((l) => l.level.equals(level))

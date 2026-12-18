@@ -12,6 +12,7 @@ import '../../repositories/curriculum_repository.dart';
 import '../../repositories/study_repository.dart';
 import 'widgets/grammar_detail_sheet.dart';
 import 'widgets/kaiwa_sheet.dart';
+import 'widgets/kanji_detail_sheet.dart';
 import 'widgets/kanji_flashcard_sheet.dart';
 import 'widgets/kanji_writing_sheet.dart';
 import 'widgets/vocab_detail_sheet.dart';
@@ -245,6 +246,32 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         onToggleFavorite: (id, isFavorite) =>
             _toggleItemFavorite('vocab', id, isFavorite),
         languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
+      ),
+    );
+  }
+
+  void _openKanjiDetail(
+    LessonDetailData detail,
+    KanjiItem kanji,
+    bool isMastered,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => KanjiDetailSheet(
+        lessonTitle: detail.lesson.title,
+        kanji: kanji,
+        lessonVocab: detail.vocab,
+        lessonKaiwa: detail.kaiwa,
+        loadExtraVocabExamples: (ch) =>
+            widget.curriculumRepository.findVocabExamplesForKanji(ch),
+        readings: _vocabReadings,
+        isMastered: isMastered,
+        onSetMastered: (isDone) => _toggleItemMastery('kanji', kanji.id, isDone),
       ),
     );
   }
@@ -661,6 +688,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                     return _KanjiGridCard(
                                       kanji: k,
                                       isDone: isDone,
+                                      onTap: () =>
+                                          _openKanjiDetail(detail, k, isDone),
                                       onToggleDone: () => _toggleItemMastery(
                                           'kanji', k.id, !isDone),
                                     );
@@ -1380,11 +1409,13 @@ class _GrammarCard extends StatelessWidget {
 class _KanjiGridCard extends StatelessWidget {
   final KanjiItem kanji;
   final bool isDone;
+  final VoidCallback? onTap;
   final VoidCallback onToggleDone;
 
   const _KanjiGridCard({
     required this.kanji,
     required this.isDone,
+    this.onTap,
     required this.onToggleDone,
   });
 
@@ -1413,6 +1444,7 @@ class _KanjiGridCard extends StatelessWidget {
             )
           : null,
       child: InkWell(
+        onTap: onTap,
         onDoubleTap: onToggleDone,
         child: Padding(
           padding: const EdgeInsets.all(14),
