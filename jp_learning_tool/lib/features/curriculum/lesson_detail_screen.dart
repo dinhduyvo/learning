@@ -14,6 +14,7 @@ import 'widgets/grammar_detail_sheet.dart';
 import 'widgets/kaiwa_sheet.dart';
 import 'widgets/kanji_flashcard_sheet.dart';
 import 'widgets/kanji_writing_sheet.dart';
+import 'widgets/vocab_detail_sheet.dart';
 import 'widgets/vocab_flashcard_sheet.dart';
 
 class LessonDetailScreen extends StatefulWidget {
@@ -170,6 +171,31 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         _sectionStatus = _sectionStatus!.copyWith(favoriteKanjiIds: next);
       }
     });
+  }
+
+  void _openVocabDetail(
+    LessonDetailData detail,
+    VocabItem item,
+    bool isMastered,
+  ) {
+    final isEnglish = detail.lesson.language == 'en';
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => VocabDetailSheet(
+        lessonTitle: detail.lesson.title,
+        item: item,
+        readings: _vocabReadings,
+        isEnglish: isEnglish,
+        languageCode: isEnglish ? 'en-US' : 'ja-JP',
+        isMastered: isMastered,
+        onSetMastered: (isDone) => _toggleItemMastery('vocab', item.id, isDone),
+      ),
+    );
   }
 
   void _openGrammarDetail(
@@ -483,44 +509,55 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             child: TabBarView(
               children: [
                 // TAB 1: VOCABULARY
-                ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-                  itemCount: detail.vocab.length + 1,
-                  itemBuilder: (_, index) {
-                    if (index == 0) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _LessonSummaryBanner(
-                            detail: detail,
-                            status: _status,
+                Builder(
+                  builder: (_) {
+                    final masteredVocabIds =
+                        sectionStatus?.masteredVocabIds ?? const <String>{};
+                    final sortedVocab = [
+                      ...detail.vocab
+                          .where((v) => !masteredVocabIds.contains(v.id)),
+                      ...detail.vocab
+                          .where((v) => masteredVocabIds.contains(v.id)),
+                    ];
+                    return ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                      itemCount: sortedVocab.length + 1,
+                      itemBuilder: (_, index) {
+                        if (index == 0) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _LessonSummaryBanner(
+                                detail: detail,
+                                status: _status,
+                              ),
+                              if (sortedVocab.isNotEmpty) ...[
+                                const SizedBox(height: 12),
+                                _FlashcardLaunchCard(
+                                  count: sortedVocab.length,
+                                  onTap: () => _openFlashcards(detail),
+                                ),
+                              ],
+                              const SizedBox(height: 14),
+                            ],
+                          );
+                        }
+                        final v = sortedVocab[index - 1];
+                        final isDone = masteredVocabIds.contains(v.id);
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _VocabCard(
+                            item: v,
+                            readings: _vocabReadings,
+                            isEnglish: isEnglish,
+                            languageCode: languageCode,
+                            isDone: isDone,
+                            onTap: () => _openVocabDetail(detail, v, isDone),
+                            onToggleDone: () =>
+                                _toggleItemMastery('vocab', v.id, !isDone),
                           ),
-                          if (detail.vocab.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            _FlashcardLaunchCard(
-                              count: detail.vocab.length,
-                              onTap: () => _openFlashcards(detail),
-                            ),
-                          ],
-                          const SizedBox(height: 14),
-                        ],
-                      );
-                    }
-                    final v = detail.vocab[index - 1];
-                    final isDone =
-                        sectionStatus?.masteredVocabIds.contains(v.id) ??
-                            false;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _VocabCard(
-                        item: v,
-                        readings: _vocabReadings,
-                        isEnglish: isEnglish,
-                        languageCode: languageCode,
-                        isDone: isDone,
-                        onToggleDone: () =>
-                            _toggleItemMastery('vocab', v.id, !isDone),
-                      ),
+                        );
+                      },
                     );
                   },
                 ),
@@ -993,13 +1030,6 @@ class _LessonSummaryBanner extends StatelessWidget {
                 ),
               ],
             ),
-            if (detail.lesson.description.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(
-                detail.lesson.description,
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
           ],
         ),
       ),
@@ -1080,6 +1110,7 @@ class _VocabCard extends StatelessWidget {
   final bool isEnglish;
   final String languageCode;
   final bool isDone;
+  final VoidCallback? onTap;
   final VoidCallback onToggleDone;
 
   const _VocabCard({
@@ -1088,6 +1119,7 @@ class _VocabCard extends StatelessWidget {
     this.isEnglish = false,
     this.languageCode = 'ja-JP',
     required this.isDone,
+    this.onTap,
     required this.onToggleDone,
   });
 
@@ -1116,126 +1148,52 @@ class _VocabCard extends StatelessWidget {
             )
           : null,
       child: InkWell(
+        onTap: onTap,
         onDoubleTap: onToggleDone,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 10,
-                    runSpacing: 6,
-                    children: [
-                      Text(
-                        item.word,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 10,
+                      runSpacing: 6,
+                      children: [
+                        Text(
+                          item.word,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                      if (!isEnglish &&
-                          settings.showReading &&
-                          item.reading.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.primary.withValues(alpha: 0.10),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            item.reading,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: colors.primary,
+                        if (!isEnglish &&
+                            settings.showReading &&
+                            item.reading.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.primary.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              item.reading,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: colors.primary,
+                              ),
                             ),
                           ),
-                        ),
-                      JapaneseAudioButton(
-                        text: item.word.isNotEmpty ? item.word : item.reading,
-                        languageCode: languageCode,
-                        tooltip:
-                            isEnglish ? 'Phát âm tiếng Anh' : 'Phát âm tiếng Nhật',
-                      ),
-                    ],
-                  ),
-                ),
-                if (item.partOfSpeech.isNotEmpty)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.outline.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      item.partOfSpeech,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            if (settings.showMeaningVi) ...[
-              const SizedBox(height: 8),
-              Text(
-                item.meaning,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-            if (item.exampleJp.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border(
-                    left: BorderSide(color: colors.primary, width: 3),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: isEnglish
-                              ? Text(
-                                  item.exampleJp,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                )
-                              : FuriganaText(
-                                  text: item.exampleJp,
-                                  readings: readings,
-                                  showFurigana: settings.showReading,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                        ),
-                        const SizedBox(width: 4),
                         JapaneseAudioButton(
-                          text: item.exampleJp,
-                          size: 18,
+                          text: item.word.isNotEmpty ? item.word : item.reading,
                           languageCode: languageCode,
                           tooltip: isEnglish
                               ? 'Phát âm tiếng Anh'
@@ -1243,19 +1201,38 @@ class _VocabCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (settings.showMeaningVi && item.exampleVi.isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        item.exampleVi,
-                        style: theme.textTheme.bodySmall,
+                  ),
+                  if (item.partOfSpeech.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
                       ),
-                    ],
-                  ],
-                ),
+                      decoration: BoxDecoration(
+                        color: colors.outline.withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        item.partOfSpeech,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
               ),
+              if (settings.showMeaningVi) ...[
+                const SizedBox(height: 8),
+                Text(
+                  item.meaning,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ],
-          ],
-        ),
+          ),
         ),
       ),
     );
