@@ -16,6 +16,7 @@ class GrammarDetailSheet extends StatelessWidget {
   final Map<String, String> readings;
   final bool isUnderstood;
   final Future<void> Function(bool isDone) onSetUnderstood;
+  final String languageCode;
 
   const GrammarDetailSheet({
     super.key,
@@ -26,6 +27,7 @@ class GrammarDetailSheet extends StatelessWidget {
     this.readings = const {},
     required this.isUnderstood,
     required this.onSetUnderstood,
+    this.languageCode = 'ja-JP',
   });
 
   List<({String jp, String vi})> _collectExtraExamples() {
@@ -231,6 +233,7 @@ class GrammarDetailSheet extends StatelessWidget {
                       showReading: settings.showReading,
                       showVi: settings.showMeaningVi,
                       accentColor: colors.primary,
+                      languageCode: languageCode,
                     ),
                     const SizedBox(height: 20),
                   ],
@@ -252,6 +255,7 @@ class GrammarDetailSheet extends StatelessWidget {
                         showReading: settings.showReading,
                         showVi: settings.showMeaningVi,
                         accentColor: colors.secondary,
+                        languageCode: languageCode,
                       ),
                       if (i + 1 < extraExamples.length)
                         const SizedBox(height: 10),
@@ -312,6 +316,7 @@ class _GrammarExampleTile extends StatelessWidget {
   final bool showReading;
   final bool showVi;
   final Color accentColor;
+  final String languageCode;
 
   const _GrammarExampleTile({
     required this.jp,
@@ -320,6 +325,7 @@ class _GrammarExampleTile extends StatelessWidget {
     this.showReading = true,
     required this.showVi,
     required this.accentColor,
+    this.languageCode = 'ja-JP',
   });
 
   @override
@@ -340,20 +346,28 @@ class _GrammarExampleTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: FuriganaText(
-                  text: jp,
-                  readings: readings,
-                  showFurigana: showReading,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                child: languageCode.toLowerCase().startsWith('en')
+                    ? Text(
+                        jp,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )
+                    : FuriganaText(
+                        text: jp,
+                        readings: readings,
+                        showFurigana: showReading,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
               ),
               const SizedBox(width: 6),
               JapaneseAudioButton(
                 text: jp,
                 size: 20,
                 color: accentColor,
+                languageCode: languageCode,
               ),
             ],
           ),

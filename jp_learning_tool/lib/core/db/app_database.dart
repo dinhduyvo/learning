@@ -17,6 +17,8 @@ part 'app_database.g.dart';
     GrammarPoints,
     KanjiItems,
     KaiwaLines,
+    ReadingPassages,
+    ReadingQuestions,
     LessonProgress,
     SrsCards,
     AppMetadata,
@@ -30,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,6 +48,12 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(lessonProgress, lessonProgress.kaiwaDone);
           } else if (from < 4) {
             await m.addColumn(itemMastery, itemMastery.isFavorite);
+          }
+          if (from < 5) {
+            await m.addColumn(lessons, lessons.language);
+            await m.addColumn(lessonProgress, lessonProgress.readingDone);
+            await m.createTable(readingPassages);
+            await m.createTable(readingQuestions);
           }
         },
         beforeOpen: (details) async {

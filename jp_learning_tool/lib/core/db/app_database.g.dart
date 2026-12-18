@@ -490,6 +490,18 @@ class $LessonsTable extends Lessons with TableInfo<$LessonsTable, Lesson> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _languageMeta = const VerificationMeta(
+    'language',
+  );
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('ja'),
+  );
   static const VerificationMeta _levelMeta = const VerificationMeta('level');
   @override
   late final GeneratedColumn<String> level = GeneratedColumn<String>(
@@ -534,6 +546,7 @@ class $LessonsTable extends Lessons with TableInfo<$LessonsTable, Lesson> {
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    language,
     level,
     lessonNumber,
     title,
@@ -555,6 +568,12 @@ class $LessonsTable extends Lessons with TableInfo<$LessonsTable, Lesson> {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('language')) {
+      context.handle(
+        _languageMeta,
+        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+      );
     }
     if (data.containsKey('level')) {
       context.handle(
@@ -605,6 +624,10 @@ class $LessonsTable extends Lessons with TableInfo<$LessonsTable, Lesson> {
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      language: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language'],
+      )!,
       level: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}level'],
@@ -632,12 +655,14 @@ class $LessonsTable extends Lessons with TableInfo<$LessonsTable, Lesson> {
 
 class Lesson extends DataClass implements Insertable<Lesson> {
   final String id;
+  final String language;
   final String level;
   final int lessonNumber;
   final String title;
   final String description;
   const Lesson({
     required this.id,
+    required this.language,
     required this.level,
     required this.lessonNumber,
     required this.title,
@@ -647,6 +672,7 @@ class Lesson extends DataClass implements Insertable<Lesson> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['language'] = Variable<String>(language);
     map['level'] = Variable<String>(level);
     map['lesson_number'] = Variable<int>(lessonNumber);
     map['title'] = Variable<String>(title);
@@ -657,6 +683,7 @@ class Lesson extends DataClass implements Insertable<Lesson> {
   LessonsCompanion toCompanion(bool nullToAbsent) {
     return LessonsCompanion(
       id: Value(id),
+      language: Value(language),
       level: Value(level),
       lessonNumber: Value(lessonNumber),
       title: Value(title),
@@ -671,6 +698,7 @@ class Lesson extends DataClass implements Insertable<Lesson> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Lesson(
       id: serializer.fromJson<String>(json['id']),
+      language: serializer.fromJson<String>(json['language']),
       level: serializer.fromJson<String>(json['level']),
       lessonNumber: serializer.fromJson<int>(json['lessonNumber']),
       title: serializer.fromJson<String>(json['title']),
@@ -682,6 +710,7 @@ class Lesson extends DataClass implements Insertable<Lesson> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'language': serializer.toJson<String>(language),
       'level': serializer.toJson<String>(level),
       'lessonNumber': serializer.toJson<int>(lessonNumber),
       'title': serializer.toJson<String>(title),
@@ -691,12 +720,14 @@ class Lesson extends DataClass implements Insertable<Lesson> {
 
   Lesson copyWith({
     String? id,
+    String? language,
     String? level,
     int? lessonNumber,
     String? title,
     String? description,
   }) => Lesson(
     id: id ?? this.id,
+    language: language ?? this.language,
     level: level ?? this.level,
     lessonNumber: lessonNumber ?? this.lessonNumber,
     title: title ?? this.title,
@@ -705,6 +736,7 @@ class Lesson extends DataClass implements Insertable<Lesson> {
   Lesson copyWithCompanion(LessonsCompanion data) {
     return Lesson(
       id: data.id.present ? data.id.value : this.id,
+      language: data.language.present ? data.language.value : this.language,
       level: data.level.present ? data.level.value : this.level,
       lessonNumber: data.lessonNumber.present
           ? data.lessonNumber.value
@@ -720,6 +752,7 @@ class Lesson extends DataClass implements Insertable<Lesson> {
   String toString() {
     return (StringBuffer('Lesson(')
           ..write('id: $id, ')
+          ..write('language: $language, ')
           ..write('level: $level, ')
           ..write('lessonNumber: $lessonNumber, ')
           ..write('title: $title, ')
@@ -729,12 +762,14 @@ class Lesson extends DataClass implements Insertable<Lesson> {
   }
 
   @override
-  int get hashCode => Object.hash(id, level, lessonNumber, title, description);
+  int get hashCode =>
+      Object.hash(id, language, level, lessonNumber, title, description);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Lesson &&
           other.id == this.id &&
+          other.language == this.language &&
           other.level == this.level &&
           other.lessonNumber == this.lessonNumber &&
           other.title == this.title &&
@@ -743,6 +778,7 @@ class Lesson extends DataClass implements Insertable<Lesson> {
 
 class LessonsCompanion extends UpdateCompanion<Lesson> {
   final Value<String> id;
+  final Value<String> language;
   final Value<String> level;
   final Value<int> lessonNumber;
   final Value<String> title;
@@ -750,6 +786,7 @@ class LessonsCompanion extends UpdateCompanion<Lesson> {
   final Value<int> rowid;
   const LessonsCompanion({
     this.id = const Value.absent(),
+    this.language = const Value.absent(),
     this.level = const Value.absent(),
     this.lessonNumber = const Value.absent(),
     this.title = const Value.absent(),
@@ -758,6 +795,7 @@ class LessonsCompanion extends UpdateCompanion<Lesson> {
   });
   LessonsCompanion.insert({
     required String id,
+    this.language = const Value.absent(),
     required String level,
     required int lessonNumber,
     required String title,
@@ -769,6 +807,7 @@ class LessonsCompanion extends UpdateCompanion<Lesson> {
        title = Value(title);
   static Insertable<Lesson> custom({
     Expression<String>? id,
+    Expression<String>? language,
     Expression<String>? level,
     Expression<int>? lessonNumber,
     Expression<String>? title,
@@ -777,6 +816,7 @@ class LessonsCompanion extends UpdateCompanion<Lesson> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (language != null) 'language': language,
       if (level != null) 'level': level,
       if (lessonNumber != null) 'lesson_number': lessonNumber,
       if (title != null) 'title': title,
@@ -787,6 +827,7 @@ class LessonsCompanion extends UpdateCompanion<Lesson> {
 
   LessonsCompanion copyWith({
     Value<String>? id,
+    Value<String>? language,
     Value<String>? level,
     Value<int>? lessonNumber,
     Value<String>? title,
@@ -795,6 +836,7 @@ class LessonsCompanion extends UpdateCompanion<Lesson> {
   }) {
     return LessonsCompanion(
       id: id ?? this.id,
+      language: language ?? this.language,
       level: level ?? this.level,
       lessonNumber: lessonNumber ?? this.lessonNumber,
       title: title ?? this.title,
@@ -808,6 +850,9 @@ class LessonsCompanion extends UpdateCompanion<Lesson> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
     }
     if (level.present) {
       map['level'] = Variable<String>(level.value);
@@ -831,6 +876,7 @@ class LessonsCompanion extends UpdateCompanion<Lesson> {
   String toString() {
     return (StringBuffer('LessonsCompanion(')
           ..write('id: $id, ')
+          ..write('language: $language, ')
           ..write('level: $level, ')
           ..write('lessonNumber: $lessonNumber, ')
           ..write('title: $title, ')
@@ -2740,6 +2786,857 @@ class KaiwaLinesCompanion extends UpdateCompanion<KaiwaLine> {
   }
 }
 
+class $ReadingPassagesTable extends ReadingPassages
+    with TableInfo<$ReadingPassagesTable, ReadingPassage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReadingPassagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lessonIdMeta = const VerificationMeta(
+    'lessonId',
+  );
+  @override
+  late final GeneratedColumn<String> lessonId = GeneratedColumn<String>(
+    'lesson_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES lessons (id)',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _translationViMeta = const VerificationMeta(
+    'translationVi',
+  );
+  @override
+  late final GeneratedColumn<String> translationVi = GeneratedColumn<String>(
+    'translation_vi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    lessonId,
+    title,
+    content,
+    translationVi,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reading_passages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReadingPassage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('lesson_id')) {
+      context.handle(
+        _lessonIdMeta,
+        lessonId.isAcceptableOrUnknown(data['lesson_id']!, _lessonIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lessonIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('translation_vi')) {
+      context.handle(
+        _translationViMeta,
+        translationVi.isAcceptableOrUnknown(
+          data['translation_vi']!,
+          _translationViMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReadingPassage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReadingPassage(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      lessonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lesson_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      translationVi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translation_vi'],
+      )!,
+    );
+  }
+
+  @override
+  $ReadingPassagesTable createAlias(String alias) {
+    return $ReadingPassagesTable(attachedDatabase, alias);
+  }
+}
+
+class ReadingPassage extends DataClass implements Insertable<ReadingPassage> {
+  final String id;
+  final String lessonId;
+  final String title;
+  final String content;
+  final String translationVi;
+  const ReadingPassage({
+    required this.id,
+    required this.lessonId,
+    required this.title,
+    required this.content,
+    required this.translationVi,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['lesson_id'] = Variable<String>(lessonId);
+    map['title'] = Variable<String>(title);
+    map['content'] = Variable<String>(content);
+    map['translation_vi'] = Variable<String>(translationVi);
+    return map;
+  }
+
+  ReadingPassagesCompanion toCompanion(bool nullToAbsent) {
+    return ReadingPassagesCompanion(
+      id: Value(id),
+      lessonId: Value(lessonId),
+      title: Value(title),
+      content: Value(content),
+      translationVi: Value(translationVi),
+    );
+  }
+
+  factory ReadingPassage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReadingPassage(
+      id: serializer.fromJson<String>(json['id']),
+      lessonId: serializer.fromJson<String>(json['lessonId']),
+      title: serializer.fromJson<String>(json['title']),
+      content: serializer.fromJson<String>(json['content']),
+      translationVi: serializer.fromJson<String>(json['translationVi']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'lessonId': serializer.toJson<String>(lessonId),
+      'title': serializer.toJson<String>(title),
+      'content': serializer.toJson<String>(content),
+      'translationVi': serializer.toJson<String>(translationVi),
+    };
+  }
+
+  ReadingPassage copyWith({
+    String? id,
+    String? lessonId,
+    String? title,
+    String? content,
+    String? translationVi,
+  }) => ReadingPassage(
+    id: id ?? this.id,
+    lessonId: lessonId ?? this.lessonId,
+    title: title ?? this.title,
+    content: content ?? this.content,
+    translationVi: translationVi ?? this.translationVi,
+  );
+  ReadingPassage copyWithCompanion(ReadingPassagesCompanion data) {
+    return ReadingPassage(
+      id: data.id.present ? data.id.value : this.id,
+      lessonId: data.lessonId.present ? data.lessonId.value : this.lessonId,
+      title: data.title.present ? data.title.value : this.title,
+      content: data.content.present ? data.content.value : this.content,
+      translationVi: data.translationVi.present
+          ? data.translationVi.value
+          : this.translationVi,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingPassage(')
+          ..write('id: $id, ')
+          ..write('lessonId: $lessonId, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('translationVi: $translationVi')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, lessonId, title, content, translationVi);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReadingPassage &&
+          other.id == this.id &&
+          other.lessonId == this.lessonId &&
+          other.title == this.title &&
+          other.content == this.content &&
+          other.translationVi == this.translationVi);
+}
+
+class ReadingPassagesCompanion extends UpdateCompanion<ReadingPassage> {
+  final Value<String> id;
+  final Value<String> lessonId;
+  final Value<String> title;
+  final Value<String> content;
+  final Value<String> translationVi;
+  final Value<int> rowid;
+  const ReadingPassagesCompanion({
+    this.id = const Value.absent(),
+    this.lessonId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.content = const Value.absent(),
+    this.translationVi = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReadingPassagesCompanion.insert({
+    required String id,
+    required String lessonId,
+    required String title,
+    required String content,
+    this.translationVi = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       lessonId = Value(lessonId),
+       title = Value(title),
+       content = Value(content);
+  static Insertable<ReadingPassage> custom({
+    Expression<String>? id,
+    Expression<String>? lessonId,
+    Expression<String>? title,
+    Expression<String>? content,
+    Expression<String>? translationVi,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (lessonId != null) 'lesson_id': lessonId,
+      if (title != null) 'title': title,
+      if (content != null) 'content': content,
+      if (translationVi != null) 'translation_vi': translationVi,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReadingPassagesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? lessonId,
+    Value<String>? title,
+    Value<String>? content,
+    Value<String>? translationVi,
+    Value<int>? rowid,
+  }) {
+    return ReadingPassagesCompanion(
+      id: id ?? this.id,
+      lessonId: lessonId ?? this.lessonId,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      translationVi: translationVi ?? this.translationVi,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (lessonId.present) {
+      map['lesson_id'] = Variable<String>(lessonId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (translationVi.present) {
+      map['translation_vi'] = Variable<String>(translationVi.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingPassagesCompanion(')
+          ..write('id: $id, ')
+          ..write('lessonId: $lessonId, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('translationVi: $translationVi, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReadingQuestionsTable extends ReadingQuestions
+    with TableInfo<$ReadingQuestionsTable, ReadingQuestion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReadingQuestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _passageIdMeta = const VerificationMeta(
+    'passageId',
+  );
+  @override
+  late final GeneratedColumn<String> passageId = GeneratedColumn<String>(
+    'passage_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES reading_passages (id)',
+    ),
+  );
+  static const VerificationMeta _questionOrderMeta = const VerificationMeta(
+    'questionOrder',
+  );
+  @override
+  late final GeneratedColumn<int> questionOrder = GeneratedColumn<int>(
+    'question_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _questionMeta = const VerificationMeta(
+    'question',
+  );
+  @override
+  late final GeneratedColumn<String> question = GeneratedColumn<String>(
+    'question',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _optionsJsonMeta = const VerificationMeta(
+    'optionsJson',
+  );
+  @override
+  late final GeneratedColumn<String> optionsJson = GeneratedColumn<String>(
+    'options_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _correctIndexMeta = const VerificationMeta(
+    'correctIndex',
+  );
+  @override
+  late final GeneratedColumn<int> correctIndex = GeneratedColumn<int>(
+    'correct_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _explanationViMeta = const VerificationMeta(
+    'explanationVi',
+  );
+  @override
+  late final GeneratedColumn<String> explanationVi = GeneratedColumn<String>(
+    'explanation_vi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    passageId,
+    questionOrder,
+    question,
+    optionsJson,
+    correctIndex,
+    explanationVi,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reading_questions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReadingQuestion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('passage_id')) {
+      context.handle(
+        _passageIdMeta,
+        passageId.isAcceptableOrUnknown(data['passage_id']!, _passageIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_passageIdMeta);
+    }
+    if (data.containsKey('question_order')) {
+      context.handle(
+        _questionOrderMeta,
+        questionOrder.isAcceptableOrUnknown(
+          data['question_order']!,
+          _questionOrderMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_questionOrderMeta);
+    }
+    if (data.containsKey('question')) {
+      context.handle(
+        _questionMeta,
+        question.isAcceptableOrUnknown(data['question']!, _questionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionMeta);
+    }
+    if (data.containsKey('options_json')) {
+      context.handle(
+        _optionsJsonMeta,
+        optionsJson.isAcceptableOrUnknown(
+          data['options_json']!,
+          _optionsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_optionsJsonMeta);
+    }
+    if (data.containsKey('correct_index')) {
+      context.handle(
+        _correctIndexMeta,
+        correctIndex.isAcceptableOrUnknown(
+          data['correct_index']!,
+          _correctIndexMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_correctIndexMeta);
+    }
+    if (data.containsKey('explanation_vi')) {
+      context.handle(
+        _explanationViMeta,
+        explanationVi.isAcceptableOrUnknown(
+          data['explanation_vi']!,
+          _explanationViMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReadingQuestion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReadingQuestion(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      passageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}passage_id'],
+      )!,
+      questionOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}question_order'],
+      )!,
+      question: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question'],
+      )!,
+      optionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}options_json'],
+      )!,
+      correctIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}correct_index'],
+      )!,
+      explanationVi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}explanation_vi'],
+      )!,
+    );
+  }
+
+  @override
+  $ReadingQuestionsTable createAlias(String alias) {
+    return $ReadingQuestionsTable(attachedDatabase, alias);
+  }
+}
+
+class ReadingQuestion extends DataClass implements Insertable<ReadingQuestion> {
+  final String id;
+  final String passageId;
+  final int questionOrder;
+  final String question;
+  final String optionsJson;
+  final int correctIndex;
+  final String explanationVi;
+  const ReadingQuestion({
+    required this.id,
+    required this.passageId,
+    required this.questionOrder,
+    required this.question,
+    required this.optionsJson,
+    required this.correctIndex,
+    required this.explanationVi,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['passage_id'] = Variable<String>(passageId);
+    map['question_order'] = Variable<int>(questionOrder);
+    map['question'] = Variable<String>(question);
+    map['options_json'] = Variable<String>(optionsJson);
+    map['correct_index'] = Variable<int>(correctIndex);
+    map['explanation_vi'] = Variable<String>(explanationVi);
+    return map;
+  }
+
+  ReadingQuestionsCompanion toCompanion(bool nullToAbsent) {
+    return ReadingQuestionsCompanion(
+      id: Value(id),
+      passageId: Value(passageId),
+      questionOrder: Value(questionOrder),
+      question: Value(question),
+      optionsJson: Value(optionsJson),
+      correctIndex: Value(correctIndex),
+      explanationVi: Value(explanationVi),
+    );
+  }
+
+  factory ReadingQuestion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReadingQuestion(
+      id: serializer.fromJson<String>(json['id']),
+      passageId: serializer.fromJson<String>(json['passageId']),
+      questionOrder: serializer.fromJson<int>(json['questionOrder']),
+      question: serializer.fromJson<String>(json['question']),
+      optionsJson: serializer.fromJson<String>(json['optionsJson']),
+      correctIndex: serializer.fromJson<int>(json['correctIndex']),
+      explanationVi: serializer.fromJson<String>(json['explanationVi']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'passageId': serializer.toJson<String>(passageId),
+      'questionOrder': serializer.toJson<int>(questionOrder),
+      'question': serializer.toJson<String>(question),
+      'optionsJson': serializer.toJson<String>(optionsJson),
+      'correctIndex': serializer.toJson<int>(correctIndex),
+      'explanationVi': serializer.toJson<String>(explanationVi),
+    };
+  }
+
+  ReadingQuestion copyWith({
+    String? id,
+    String? passageId,
+    int? questionOrder,
+    String? question,
+    String? optionsJson,
+    int? correctIndex,
+    String? explanationVi,
+  }) => ReadingQuestion(
+    id: id ?? this.id,
+    passageId: passageId ?? this.passageId,
+    questionOrder: questionOrder ?? this.questionOrder,
+    question: question ?? this.question,
+    optionsJson: optionsJson ?? this.optionsJson,
+    correctIndex: correctIndex ?? this.correctIndex,
+    explanationVi: explanationVi ?? this.explanationVi,
+  );
+  ReadingQuestion copyWithCompanion(ReadingQuestionsCompanion data) {
+    return ReadingQuestion(
+      id: data.id.present ? data.id.value : this.id,
+      passageId: data.passageId.present ? data.passageId.value : this.passageId,
+      questionOrder: data.questionOrder.present
+          ? data.questionOrder.value
+          : this.questionOrder,
+      question: data.question.present ? data.question.value : this.question,
+      optionsJson: data.optionsJson.present
+          ? data.optionsJson.value
+          : this.optionsJson,
+      correctIndex: data.correctIndex.present
+          ? data.correctIndex.value
+          : this.correctIndex,
+      explanationVi: data.explanationVi.present
+          ? data.explanationVi.value
+          : this.explanationVi,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingQuestion(')
+          ..write('id: $id, ')
+          ..write('passageId: $passageId, ')
+          ..write('questionOrder: $questionOrder, ')
+          ..write('question: $question, ')
+          ..write('optionsJson: $optionsJson, ')
+          ..write('correctIndex: $correctIndex, ')
+          ..write('explanationVi: $explanationVi')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    passageId,
+    questionOrder,
+    question,
+    optionsJson,
+    correctIndex,
+    explanationVi,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReadingQuestion &&
+          other.id == this.id &&
+          other.passageId == this.passageId &&
+          other.questionOrder == this.questionOrder &&
+          other.question == this.question &&
+          other.optionsJson == this.optionsJson &&
+          other.correctIndex == this.correctIndex &&
+          other.explanationVi == this.explanationVi);
+}
+
+class ReadingQuestionsCompanion extends UpdateCompanion<ReadingQuestion> {
+  final Value<String> id;
+  final Value<String> passageId;
+  final Value<int> questionOrder;
+  final Value<String> question;
+  final Value<String> optionsJson;
+  final Value<int> correctIndex;
+  final Value<String> explanationVi;
+  final Value<int> rowid;
+  const ReadingQuestionsCompanion({
+    this.id = const Value.absent(),
+    this.passageId = const Value.absent(),
+    this.questionOrder = const Value.absent(),
+    this.question = const Value.absent(),
+    this.optionsJson = const Value.absent(),
+    this.correctIndex = const Value.absent(),
+    this.explanationVi = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReadingQuestionsCompanion.insert({
+    required String id,
+    required String passageId,
+    required int questionOrder,
+    required String question,
+    required String optionsJson,
+    required int correctIndex,
+    this.explanationVi = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       passageId = Value(passageId),
+       questionOrder = Value(questionOrder),
+       question = Value(question),
+       optionsJson = Value(optionsJson),
+       correctIndex = Value(correctIndex);
+  static Insertable<ReadingQuestion> custom({
+    Expression<String>? id,
+    Expression<String>? passageId,
+    Expression<int>? questionOrder,
+    Expression<String>? question,
+    Expression<String>? optionsJson,
+    Expression<int>? correctIndex,
+    Expression<String>? explanationVi,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (passageId != null) 'passage_id': passageId,
+      if (questionOrder != null) 'question_order': questionOrder,
+      if (question != null) 'question': question,
+      if (optionsJson != null) 'options_json': optionsJson,
+      if (correctIndex != null) 'correct_index': correctIndex,
+      if (explanationVi != null) 'explanation_vi': explanationVi,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReadingQuestionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? passageId,
+    Value<int>? questionOrder,
+    Value<String>? question,
+    Value<String>? optionsJson,
+    Value<int>? correctIndex,
+    Value<String>? explanationVi,
+    Value<int>? rowid,
+  }) {
+    return ReadingQuestionsCompanion(
+      id: id ?? this.id,
+      passageId: passageId ?? this.passageId,
+      questionOrder: questionOrder ?? this.questionOrder,
+      question: question ?? this.question,
+      optionsJson: optionsJson ?? this.optionsJson,
+      correctIndex: correctIndex ?? this.correctIndex,
+      explanationVi: explanationVi ?? this.explanationVi,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (passageId.present) {
+      map['passage_id'] = Variable<String>(passageId.value);
+    }
+    if (questionOrder.present) {
+      map['question_order'] = Variable<int>(questionOrder.value);
+    }
+    if (question.present) {
+      map['question'] = Variable<String>(question.value);
+    }
+    if (optionsJson.present) {
+      map['options_json'] = Variable<String>(optionsJson.value);
+    }
+    if (correctIndex.present) {
+      map['correct_index'] = Variable<int>(correctIndex.value);
+    }
+    if (explanationVi.present) {
+      map['explanation_vi'] = Variable<String>(explanationVi.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingQuestionsCompanion(')
+          ..write('id: $id, ')
+          ..write('passageId: $passageId, ')
+          ..write('questionOrder: $questionOrder, ')
+          ..write('question: $question, ')
+          ..write('optionsJson: $optionsJson, ')
+          ..write('correctIndex: $correctIndex, ')
+          ..write('explanationVi: $explanationVi, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LessonProgressTable extends LessonProgress
     with TableInfo<$LessonProgressTable, LessonProgressData> {
   @override
@@ -2817,6 +3714,21 @@ class $LessonProgressTable extends LessonProgress
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _readingDoneMeta = const VerificationMeta(
+    'readingDone',
+  );
+  @override
+  late final GeneratedColumn<bool> readingDone = GeneratedColumn<bool>(
+    'reading_done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reading_done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -2837,6 +3749,7 @@ class $LessonProgressTable extends LessonProgress
     status,
     quizScore,
     kaiwaDone,
+    readingDone,
     updatedAt,
   ];
   @override
@@ -2890,6 +3803,15 @@ class $LessonProgressTable extends LessonProgress
         kaiwaDone.isAcceptableOrUnknown(data['kaiwa_done']!, _kaiwaDoneMeta),
       );
     }
+    if (data.containsKey('reading_done')) {
+      context.handle(
+        _readingDoneMeta,
+        readingDone.isAcceptableOrUnknown(
+          data['reading_done']!,
+          _readingDoneMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -2933,6 +3855,10 @@ class $LessonProgressTable extends LessonProgress
         DriftSqlType.bool,
         data['${effectivePrefix}kaiwa_done'],
       )!,
+      readingDone: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reading_done'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -2954,6 +3880,7 @@ class LessonProgressData extends DataClass
   final String status;
   final int? quizScore;
   final bool kaiwaDone;
+  final bool readingDone;
   final DateTime updatedAt;
   const LessonProgressData({
     required this.id,
@@ -2962,6 +3889,7 @@ class LessonProgressData extends DataClass
     required this.status,
     this.quizScore,
     required this.kaiwaDone,
+    required this.readingDone,
     required this.updatedAt,
   });
   @override
@@ -2975,6 +3903,7 @@ class LessonProgressData extends DataClass
       map['quiz_score'] = Variable<int>(quizScore);
     }
     map['kaiwa_done'] = Variable<bool>(kaiwaDone);
+    map['reading_done'] = Variable<bool>(readingDone);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -2989,6 +3918,7 @@ class LessonProgressData extends DataClass
           ? const Value.absent()
           : Value(quizScore),
       kaiwaDone: Value(kaiwaDone),
+      readingDone: Value(readingDone),
       updatedAt: Value(updatedAt),
     );
   }
@@ -3005,6 +3935,7 @@ class LessonProgressData extends DataClass
       status: serializer.fromJson<String>(json['status']),
       quizScore: serializer.fromJson<int?>(json['quizScore']),
       kaiwaDone: serializer.fromJson<bool>(json['kaiwaDone']),
+      readingDone: serializer.fromJson<bool>(json['readingDone']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -3018,6 +3949,7 @@ class LessonProgressData extends DataClass
       'status': serializer.toJson<String>(status),
       'quizScore': serializer.toJson<int?>(quizScore),
       'kaiwaDone': serializer.toJson<bool>(kaiwaDone),
+      'readingDone': serializer.toJson<bool>(readingDone),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -3029,6 +3961,7 @@ class LessonProgressData extends DataClass
     String? status,
     Value<int?> quizScore = const Value.absent(),
     bool? kaiwaDone,
+    bool? readingDone,
     DateTime? updatedAt,
   }) => LessonProgressData(
     id: id ?? this.id,
@@ -3037,6 +3970,7 @@ class LessonProgressData extends DataClass
     status: status ?? this.status,
     quizScore: quizScore.present ? quizScore.value : this.quizScore,
     kaiwaDone: kaiwaDone ?? this.kaiwaDone,
+    readingDone: readingDone ?? this.readingDone,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   LessonProgressData copyWithCompanion(LessonProgressCompanion data) {
@@ -3047,6 +3981,9 @@ class LessonProgressData extends DataClass
       status: data.status.present ? data.status.value : this.status,
       quizScore: data.quizScore.present ? data.quizScore.value : this.quizScore,
       kaiwaDone: data.kaiwaDone.present ? data.kaiwaDone.value : this.kaiwaDone,
+      readingDone: data.readingDone.present
+          ? data.readingDone.value
+          : this.readingDone,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -3060,6 +3997,7 @@ class LessonProgressData extends DataClass
           ..write('status: $status, ')
           ..write('quizScore: $quizScore, ')
           ..write('kaiwaDone: $kaiwaDone, ')
+          ..write('readingDone: $readingDone, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3073,6 +4011,7 @@ class LessonProgressData extends DataClass
     status,
     quizScore,
     kaiwaDone,
+    readingDone,
     updatedAt,
   );
   @override
@@ -3085,6 +4024,7 @@ class LessonProgressData extends DataClass
           other.status == this.status &&
           other.quizScore == this.quizScore &&
           other.kaiwaDone == this.kaiwaDone &&
+          other.readingDone == this.readingDone &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -3095,6 +4035,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
   final Value<String> status;
   final Value<int?> quizScore;
   final Value<bool> kaiwaDone;
+  final Value<bool> readingDone;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const LessonProgressCompanion({
@@ -3104,6 +4045,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     this.status = const Value.absent(),
     this.quizScore = const Value.absent(),
     this.kaiwaDone = const Value.absent(),
+    this.readingDone = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3114,6 +4056,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     this.status = const Value.absent(),
     this.quizScore = const Value.absent(),
     this.kaiwaDone = const Value.absent(),
+    this.readingDone = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3126,6 +4069,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     Expression<String>? status,
     Expression<int>? quizScore,
     Expression<bool>? kaiwaDone,
+    Expression<bool>? readingDone,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -3136,6 +4080,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
       if (status != null) 'status': status,
       if (quizScore != null) 'quiz_score': quizScore,
       if (kaiwaDone != null) 'kaiwa_done': kaiwaDone,
+      if (readingDone != null) 'reading_done': readingDone,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3148,6 +4093,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     Value<String>? status,
     Value<int?>? quizScore,
     Value<bool>? kaiwaDone,
+    Value<bool>? readingDone,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -3158,6 +4104,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
       status: status ?? this.status,
       quizScore: quizScore ?? this.quizScore,
       kaiwaDone: kaiwaDone ?? this.kaiwaDone,
+      readingDone: readingDone ?? this.readingDone,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -3184,6 +4131,9 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     if (kaiwaDone.present) {
       map['kaiwa_done'] = Variable<bool>(kaiwaDone.value);
     }
+    if (readingDone.present) {
+      map['reading_done'] = Variable<bool>(readingDone.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -3202,6 +4152,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
           ..write('status: $status, ')
           ..write('quizScore: $quizScore, ')
           ..write('kaiwaDone: $kaiwaDone, ')
+          ..write('readingDone: $readingDone, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -4457,6 +5408,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GrammarPointsTable grammarPoints = $GrammarPointsTable(this);
   late final $KanjiItemsTable kanjiItems = $KanjiItemsTable(this);
   late final $KaiwaLinesTable kaiwaLines = $KaiwaLinesTable(this);
+  late final $ReadingPassagesTable readingPassages = $ReadingPassagesTable(
+    this,
+  );
+  late final $ReadingQuestionsTable readingQuestions = $ReadingQuestionsTable(
+    this,
+  );
   late final $LessonProgressTable lessonProgress = $LessonProgressTable(this);
   late final $SrsCardsTable srsCards = $SrsCardsTable(this);
   late final $AppMetadataTable appMetadata = $AppMetadataTable(this);
@@ -4472,6 +5429,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     grammarPoints,
     kanjiItems,
     kaiwaLines,
+    readingPassages,
+    readingQuestions,
     lessonProgress,
     srsCards,
     appMetadata,
@@ -5018,6 +5977,7 @@ typedef $$UsersTableProcessedTableManager =
     >;
 typedef $$LessonsTableCreateCompanionBuilder = LessonsCompanion Function({
   required String id,
+  Value<String> language,
   required String level,
   required int lessonNumber,
   required String title,
@@ -5026,6 +5986,7 @@ typedef $$LessonsTableCreateCompanionBuilder = LessonsCompanion Function({
 });
 typedef $$LessonsTableUpdateCompanionBuilder = LessonsCompanion Function({
   Value<String> id,
+  Value<String> language,
   Value<String> level,
   Value<int> lessonNumber,
   Value<String> title,
@@ -5109,6 +6070,26 @@ final class $$LessonsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$ReadingPassagesTable, List<ReadingPassage>>
+  _readingPassagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.readingPassages,
+    aliasName: 'lessons__id__reading_passages__lesson_id',
+  );
+
+  $$ReadingPassagesTableProcessedTableManager get readingPassagesRefs {
+    final manager = $$ReadingPassagesTableTableManager(
+      $_db,
+      $_db.readingPassages,
+    ).filter((f) => f.lessonId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _readingPassagesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$LessonProgressTable, List<LessonProgressData>>
   _lessonProgressRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.lessonProgress,
@@ -5139,6 +6120,11 @@ class $$LessonsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get language => $composableBuilder(
+    column: $table.language,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5262,6 +6248,31 @@ class $$LessonsTableFilterComposer
     return f(composer);
   }
 
+  Expression<bool> readingPassagesRefs(
+    Expression<bool> Function($$ReadingPassagesTableFilterComposer f) f,
+  ) {
+    final $$ReadingPassagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.readingPassages,
+      getReferencedColumn: (t) => t.lessonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingPassagesTableFilterComposer(
+            $db: $db,
+            $table: $db.readingPassages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> lessonProgressRefs(
     Expression<bool> Function($$LessonProgressTableFilterComposer f) f,
   ) {
@@ -5302,6 +6313,11 @@ class $$LessonsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get level => $composableBuilder(
     column: $table.level,
     builder: (column) => ColumnOrderings(column),
@@ -5334,6 +6350,9 @@ class $$LessonsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
 
   GeneratedColumn<String> get level =>
       $composableBuilder(column: $table.level, builder: (column) => column);
@@ -5451,6 +6470,31 @@ class $$LessonsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> readingPassagesRefs<T extends Object>(
+    Expression<T> Function($$ReadingPassagesTableAnnotationComposer a) f,
+  ) {
+    final $$ReadingPassagesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.readingPassages,
+      getReferencedColumn: (t) => t.lessonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingPassagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.readingPassages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> lessonProgressRefs<T extends Object>(
     Expression<T> Function($$LessonProgressTableAnnotationComposer a) f,
   ) {
@@ -5495,6 +6539,7 @@ class $$LessonsTableTableManager
             bool grammarPointsRefs,
             bool kanjiItemsRefs,
             bool kaiwaLinesRefs,
+            bool readingPassagesRefs,
             bool lessonProgressRefs,
           })
         > {
@@ -5512,6 +6557,7 @@ class $$LessonsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> language = const Value.absent(),
                 Value<String> level = const Value.absent(),
                 Value<int> lessonNumber = const Value.absent(),
                 Value<String> title = const Value.absent(),
@@ -5519,6 +6565,7 @@ class $$LessonsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => LessonsCompanion(
                 id: id,
+                language: language,
                 level: level,
                 lessonNumber: lessonNumber,
                 title: title,
@@ -5528,6 +6575,7 @@ class $$LessonsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                Value<String> language = const Value.absent(),
                 required String level,
                 required int lessonNumber,
                 required String title,
@@ -5535,6 +6583,7 @@ class $$LessonsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => LessonsCompanion.insert(
                 id: id,
+                language: language,
                 level: level,
                 lessonNumber: lessonNumber,
                 title: title,
@@ -5555,6 +6604,7 @@ class $$LessonsTableTableManager
                 grammarPointsRefs = false,
                 kanjiItemsRefs = false,
                 kaiwaLinesRefs = false,
+                readingPassagesRefs = false,
                 lessonProgressRefs = false,
               }) {
                 return PrefetchHooks(
@@ -5564,6 +6614,7 @@ class $$LessonsTableTableManager
                     if (grammarPointsRefs) db.grammarPoints,
                     if (kanjiItemsRefs) db.kanjiItems,
                     if (kaiwaLinesRefs) db.kaiwaLines,
+                    if (readingPassagesRefs) db.readingPassages,
                     if (lessonProgressRefs) db.lessonProgress,
                   ],
                   addJoins: null,
@@ -5649,6 +6700,26 @@ class $$LessonsTableTableManager
                           referencedColumn: 'lesson_id',
                           typedResults: items,
                         ),
+                      if (readingPassagesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Lesson,
+                          $LessonsTable,
+                          ReadingPassage,
+                          $ReadingPassagesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LessonsTableReferences
+                              ._readingPassagesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LessonsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).readingPassagesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'lesson_id',
+                          typedResults: items,
+                        ),
                       if (lessonProgressRefs)
                         await $_getPrefetchedDataByColumns<
                           Lesson,
@@ -5694,6 +6765,7 @@ typedef $$LessonsTableProcessedTableManager =
         bool grammarPointsRefs,
         bool kanjiItemsRefs,
         bool kaiwaLinesRefs,
+        bool readingPassagesRefs,
         bool lessonProgressRefs,
       })
     >;
@@ -7134,6 +8206,793 @@ typedef $$KaiwaLinesTableProcessedTableManager =
       KaiwaLine,
       PrefetchHooks Function({bool lessonId})
     >;
+typedef $$ReadingPassagesTableCreateCompanionBuilder =
+    ReadingPassagesCompanion Function({
+      required String id,
+      required String lessonId,
+      required String title,
+      required String content,
+      Value<String> translationVi,
+      Value<int> rowid,
+    });
+typedef $$ReadingPassagesTableUpdateCompanionBuilder =
+    ReadingPassagesCompanion Function({
+      Value<String> id,
+      Value<String> lessonId,
+      Value<String> title,
+      Value<String> content,
+      Value<String> translationVi,
+      Value<int> rowid,
+    });
+
+final class $$ReadingPassagesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ReadingPassagesTable, ReadingPassage> {
+  $$ReadingPassagesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $LessonsTable _lessonIdTable(_$AppDatabase db) =>
+      db.lessons.createAlias('reading_passages__lesson_id__lessons__id');
+
+  $$LessonsTableProcessedTableManager get lessonId {
+    final $_column = $_itemColumn<String>('lesson_id')!;
+
+    final manager = $$LessonsTableTableManager(
+      $_db,
+      $_db.lessons,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_lessonIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$ReadingQuestionsTable, List<ReadingQuestion>>
+  _readingQuestionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.readingQuestions,
+    aliasName: 'reading_passages__id__reading_questions__passage_id',
+  );
+
+  $$ReadingQuestionsTableProcessedTableManager get readingQuestionsRefs {
+    final manager = $$ReadingQuestionsTableTableManager(
+      $_db,
+      $_db.readingQuestions,
+    ).filter((f) => f.passageId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _readingQuestionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ReadingPassagesTableFilterComposer
+    extends Composer<_$AppDatabase, $ReadingPassagesTable> {
+  $$ReadingPassagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translationVi => $composableBuilder(
+    column: $table.translationVi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$LessonsTableFilterComposer get lessonId {
+    final $$LessonsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lessonId,
+      referencedTable: $db.lessons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LessonsTableFilterComposer(
+            $db: $db,
+            $table: $db.lessons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> readingQuestionsRefs(
+    Expression<bool> Function($$ReadingQuestionsTableFilterComposer f) f,
+  ) {
+    final $$ReadingQuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.readingQuestions,
+      getReferencedColumn: (t) => t.passageId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingQuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.readingQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ReadingPassagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReadingPassagesTable> {
+  $$ReadingPassagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translationVi => $composableBuilder(
+    column: $table.translationVi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$LessonsTableOrderingComposer get lessonId {
+    final $$LessonsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lessonId,
+      referencedTable: $db.lessons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LessonsTableOrderingComposer(
+            $db: $db,
+            $table: $db.lessons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReadingPassagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReadingPassagesTable> {
+  $$ReadingPassagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get translationVi => $composableBuilder(
+    column: $table.translationVi,
+    builder: (column) => column,
+  );
+
+  $$LessonsTableAnnotationComposer get lessonId {
+    final $$LessonsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lessonId,
+      referencedTable: $db.lessons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LessonsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.lessons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> readingQuestionsRefs<T extends Object>(
+    Expression<T> Function($$ReadingQuestionsTableAnnotationComposer a) f,
+  ) {
+    final $$ReadingQuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.readingQuestions,
+      getReferencedColumn: (t) => t.passageId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingQuestionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.readingQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ReadingPassagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReadingPassagesTable,
+          ReadingPassage,
+          $$ReadingPassagesTableFilterComposer,
+          $$ReadingPassagesTableOrderingComposer,
+          $$ReadingPassagesTableAnnotationComposer,
+          $$ReadingPassagesTableCreateCompanionBuilder,
+          $$ReadingPassagesTableUpdateCompanionBuilder,
+          (ReadingPassage, $$ReadingPassagesTableReferences),
+          ReadingPassage,
+          PrefetchHooks Function({bool lessonId, bool readingQuestionsRefs})
+        > {
+  $$ReadingPassagesTableTableManager(
+    _$AppDatabase db,
+    $ReadingPassagesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReadingPassagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReadingPassagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReadingPassagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> lessonId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String> translationVi = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReadingPassagesCompanion(
+                id: id,
+                lessonId: lessonId,
+                title: title,
+                content: content,
+                translationVi: translationVi,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String lessonId,
+                required String title,
+                required String content,
+                Value<String> translationVi = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReadingPassagesCompanion.insert(
+                id: id,
+                lessonId: lessonId,
+                title: title,
+                content: content,
+                translationVi: translationVi,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReadingPassagesTable, ReadingPassage>(table),
+                  $$ReadingPassagesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({lessonId = false, readingQuestionsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (readingQuestionsRefs) db.readingQuestions,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (lessonId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.lessonId,
+                            referencedTable: $$ReadingPassagesTableReferences
+                                ._lessonIdTable(db),
+                            referencedColumn: $$ReadingPassagesTableReferences
+                                ._lessonIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (readingQuestionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ReadingPassage,
+                          $ReadingPassagesTable,
+                          ReadingQuestion,
+                          $ReadingQuestionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ReadingPassagesTableReferences
+                              ._readingQuestionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ReadingPassagesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).readingQuestionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'passage_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ReadingPassagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReadingPassagesTable,
+      ReadingPassage,
+      $$ReadingPassagesTableFilterComposer,
+      $$ReadingPassagesTableOrderingComposer,
+      $$ReadingPassagesTableAnnotationComposer,
+      $$ReadingPassagesTableCreateCompanionBuilder,
+      $$ReadingPassagesTableUpdateCompanionBuilder,
+      (ReadingPassage, $$ReadingPassagesTableReferences),
+      ReadingPassage,
+      PrefetchHooks Function({bool lessonId, bool readingQuestionsRefs})
+    >;
+typedef $$ReadingQuestionsTableCreateCompanionBuilder =
+    ReadingQuestionsCompanion Function({
+      required String id,
+      required String passageId,
+      required int questionOrder,
+      required String question,
+      required String optionsJson,
+      required int correctIndex,
+      Value<String> explanationVi,
+      Value<int> rowid,
+    });
+typedef $$ReadingQuestionsTableUpdateCompanionBuilder =
+    ReadingQuestionsCompanion Function({
+      Value<String> id,
+      Value<String> passageId,
+      Value<int> questionOrder,
+      Value<String> question,
+      Value<String> optionsJson,
+      Value<int> correctIndex,
+      Value<String> explanationVi,
+      Value<int> rowid,
+    });
+
+final class $$ReadingQuestionsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ReadingQuestionsTable, ReadingQuestion> {
+  $$ReadingQuestionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ReadingPassagesTable _passageIdTable(_$AppDatabase db) => db
+      .readingPassages
+      .createAlias('reading_questions__passage_id__reading_passages__id');
+
+  $$ReadingPassagesTableProcessedTableManager get passageId {
+    final $_column = $_itemColumn<String>('passage_id')!;
+
+    final manager = $$ReadingPassagesTableTableManager(
+      $_db,
+      $_db.readingPassages,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_passageIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ReadingQuestionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReadingQuestionsTable> {
+  $$ReadingQuestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get questionOrder => $composableBuilder(
+    column: $table.questionOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get question => $composableBuilder(
+    column: $table.question,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get optionsJson => $composableBuilder(
+    column: $table.optionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correctIndex => $composableBuilder(
+    column: $table.correctIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get explanationVi => $composableBuilder(
+    column: $table.explanationVi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ReadingPassagesTableFilterComposer get passageId {
+    final $$ReadingPassagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.passageId,
+      referencedTable: $db.readingPassages,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingPassagesTableFilterComposer(
+            $db: $db,
+            $table: $db.readingPassages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReadingQuestionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReadingQuestionsTable> {
+  $$ReadingQuestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get questionOrder => $composableBuilder(
+    column: $table.questionOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get question => $composableBuilder(
+    column: $table.question,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get optionsJson => $composableBuilder(
+    column: $table.optionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correctIndex => $composableBuilder(
+    column: $table.correctIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get explanationVi => $composableBuilder(
+    column: $table.explanationVi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ReadingPassagesTableOrderingComposer get passageId {
+    final $$ReadingPassagesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.passageId,
+      referencedTable: $db.readingPassages,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingPassagesTableOrderingComposer(
+            $db: $db,
+            $table: $db.readingPassages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReadingQuestionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReadingQuestionsTable> {
+  $$ReadingQuestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get questionOrder => $composableBuilder(
+    column: $table.questionOrder,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get question =>
+      $composableBuilder(column: $table.question, builder: (column) => column);
+
+  GeneratedColumn<String> get optionsJson => $composableBuilder(
+    column: $table.optionsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get correctIndex => $composableBuilder(
+    column: $table.correctIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get explanationVi => $composableBuilder(
+    column: $table.explanationVi,
+    builder: (column) => column,
+  );
+
+  $$ReadingPassagesTableAnnotationComposer get passageId {
+    final $$ReadingPassagesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.passageId,
+      referencedTable: $db.readingPassages,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingPassagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.readingPassages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReadingQuestionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReadingQuestionsTable,
+          ReadingQuestion,
+          $$ReadingQuestionsTableFilterComposer,
+          $$ReadingQuestionsTableOrderingComposer,
+          $$ReadingQuestionsTableAnnotationComposer,
+          $$ReadingQuestionsTableCreateCompanionBuilder,
+          $$ReadingQuestionsTableUpdateCompanionBuilder,
+          (ReadingQuestion, $$ReadingQuestionsTableReferences),
+          ReadingQuestion,
+          PrefetchHooks Function({bool passageId})
+        > {
+  $$ReadingQuestionsTableTableManager(
+    _$AppDatabase db,
+    $ReadingQuestionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReadingQuestionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReadingQuestionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReadingQuestionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> passageId = const Value.absent(),
+                Value<int> questionOrder = const Value.absent(),
+                Value<String> question = const Value.absent(),
+                Value<String> optionsJson = const Value.absent(),
+                Value<int> correctIndex = const Value.absent(),
+                Value<String> explanationVi = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReadingQuestionsCompanion(
+                id: id,
+                passageId: passageId,
+                questionOrder: questionOrder,
+                question: question,
+                optionsJson: optionsJson,
+                correctIndex: correctIndex,
+                explanationVi: explanationVi,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String passageId,
+                required int questionOrder,
+                required String question,
+                required String optionsJson,
+                required int correctIndex,
+                Value<String> explanationVi = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReadingQuestionsCompanion.insert(
+                id: id,
+                passageId: passageId,
+                questionOrder: questionOrder,
+                question: question,
+                optionsJson: optionsJson,
+                correctIndex: correctIndex,
+                explanationVi: explanationVi,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReadingQuestionsTable, ReadingQuestion>(table),
+                  $$ReadingQuestionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({passageId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (passageId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.passageId,
+                        referencedTable: $$ReadingQuestionsTableReferences
+                            ._passageIdTable(db),
+                        referencedColumn: $$ReadingQuestionsTableReferences
+                            ._passageIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReadingQuestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReadingQuestionsTable,
+      ReadingQuestion,
+      $$ReadingQuestionsTableFilterComposer,
+      $$ReadingQuestionsTableOrderingComposer,
+      $$ReadingQuestionsTableAnnotationComposer,
+      $$ReadingQuestionsTableCreateCompanionBuilder,
+      $$ReadingQuestionsTableUpdateCompanionBuilder,
+      (ReadingQuestion, $$ReadingQuestionsTableReferences),
+      ReadingQuestion,
+      PrefetchHooks Function({bool passageId})
+    >;
 typedef $$LessonProgressTableCreateCompanionBuilder =
     LessonProgressCompanion Function({
       required String id,
@@ -7142,6 +9001,7 @@ typedef $$LessonProgressTableCreateCompanionBuilder =
       Value<String> status,
       Value<int?> quizScore,
       Value<bool> kaiwaDone,
+      Value<bool> readingDone,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -7153,6 +9013,7 @@ typedef $$LessonProgressTableUpdateCompanionBuilder =
       Value<String> status,
       Value<int?> quizScore,
       Value<bool> kaiwaDone,
+      Value<bool> readingDone,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -7231,6 +9092,11 @@ class $$LessonProgressTableFilterComposer
 
   ColumnFilters<bool> get kaiwaDone => $composableBuilder(
     column: $table.kaiwaDone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get readingDone => $composableBuilder(
+    column: $table.readingDone,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7315,6 +9181,11 @@ class $$LessonProgressTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get readingDone => $composableBuilder(
+    column: $table.readingDone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -7387,6 +9258,11 @@ class $$LessonProgressTableAnnotationComposer
 
   GeneratedColumn<bool> get kaiwaDone =>
       $composableBuilder(column: $table.kaiwaDone, builder: (column) => column);
+
+  GeneratedColumn<bool> get readingDone => $composableBuilder(
+    column: $table.readingDone,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -7474,6 +9350,7 @@ class $$LessonProgressTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<int?> quizScore = const Value.absent(),
                 Value<bool> kaiwaDone = const Value.absent(),
+                Value<bool> readingDone = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LessonProgressCompanion(
@@ -7483,6 +9360,7 @@ class $$LessonProgressTableTableManager
                 status: status,
                 quizScore: quizScore,
                 kaiwaDone: kaiwaDone,
+                readingDone: readingDone,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -7494,6 +9372,7 @@ class $$LessonProgressTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<int?> quizScore = const Value.absent(),
                 Value<bool> kaiwaDone = const Value.absent(),
+                Value<bool> readingDone = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LessonProgressCompanion.insert(
@@ -7503,6 +9382,7 @@ class $$LessonProgressTableTableManager
                 status: status,
                 quizScore: quizScore,
                 kaiwaDone: kaiwaDone,
+                readingDone: readingDone,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -8498,6 +10378,10 @@ class $AppDatabaseManager {
       $$KanjiItemsTableTableManager(_db, _db.kanjiItems);
   $$KaiwaLinesTableTableManager get kaiwaLines =>
       $$KaiwaLinesTableTableManager(_db, _db.kaiwaLines);
+  $$ReadingPassagesTableTableManager get readingPassages =>
+      $$ReadingPassagesTableTableManager(_db, _db.readingPassages);
+  $$ReadingQuestionsTableTableManager get readingQuestions =>
+      $$ReadingQuestionsTableTableManager(_db, _db.readingQuestions);
   $$LessonProgressTableTableManager get lessonProgress =>
       $$LessonProgressTableTableManager(_db, _db.lessonProgress);
   $$SrsCardsTableTableManager get srsCards =>

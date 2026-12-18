@@ -12,6 +12,14 @@ class JapaneseTtsService {
   Map<String, String>? _maleVoice;
   Map<String, String>? _femaleVoice;
   Map<String, String>? _defaultVoice;
+  Map<String, String>? _enMaleVoice;
+  Map<String, String>? _enFemaleVoice;
+  Map<String, String>? _enDefaultVoice;
+
+  /// Optional test hook to intercept spoken text with its language code.
+  @visibleForTesting
+  Future<void> Function(String text, String languageCode)?
+      languageSpeakerOverride;
 
   /// Optional test hook to intercept spoken Japanese text without platform TTS.
   @visibleForTesting
@@ -55,11 +63,11 @@ class JapaneseTtsService {
     } catch (_) {
       // Ignore if platform does not support awaitSpeakCompletion.
     }
-    await _loadJapaneseVoices();
+    await _loadVoices();
     _initialized = true;
   }
 
-  Future<void> _loadJapaneseVoices() async {
+  Future<void> _loadVoices() async {
     try {
       final rawVoices = await _tts?.getVoices;
       if (rawVoices is! List) return;
@@ -71,10 +79,15 @@ class JapaneseTtsService {
           );
         }
       }
-      final selection = selectJapaneseVoices(voices);
-      _maleVoice = selection.male;
-      _femaleVoice = selection.female;
-      _defaultVoice = selection.fallback;
+      final jaSelection = selectVoicesForLanguage(voices, 'ja');
+      _maleVoice = jaSelection.male;
+      _femaleVoice = jaSelection.female;
+      _defaultVoice = jaSelection.fallback;
+
+      final enSelection = selectVoicesForLanguage(voices, 'en');
+      _enMaleVoice = enSelection.male;
+      _enFemaleVoice = enSelection.female;
+      _enDefaultVoice = enSelection.fallback;
     } catch (_) {
       // Swallow platform voice-query errors cleanly.
     }
@@ -86,20 +99,33 @@ class JapaneseTtsService {
     Map<String, String>? male,
     Map<String, String>? female,
     Map<String, String>? fallback,
-  }) selectJapaneseVoices(List<Map<String, String>> voices) {
-    final jaVoices = voices.where((v) {
+  }) selectJapaneseVoices(List<Map<String, String>> voices) =>
+      selectVoicesForLanguage(voices, 'ja');
+
+  /// Resolves distinct male/female voices matching [languagePrefix] (e.g. `'ja'`, `'en'`).
+  @visibleForTesting
+  static ({
+    Map<String, String>? male,
+    Map<String, String>? female,
+    Map<String, String>? fallback,
+  }) selectVoicesForLanguage(
+    List<Map<String, String>> voices,
+    String languagePrefix,
+  ) {
+    final prefix = languagePrefix.toLowerCase();
+    final matchedVoices = voices.where((v) {
       final locale = (v['locale'] ?? '').toLowerCase();
-      return locale.startsWith('ja');
+      return locale.startsWith(prefix);
     }).toList();
 
-    if (jaVoices.isEmpty) {
+    if (matchedVoices.isEmpty) {
       return (male: null, female: null, fallback: null);
     }
 
     Map<String, String>? male;
     Map<String, String>? female;
 
-    for (final v in jaVoices) {
+    for (final v in matchedVoices) {
       final name = (v['name'] ?? '').toLowerCase();
       final genderAttr = (v['gender'] ?? '').toLowerCase();
 
@@ -116,7 +142,7 @@ class JapaneseTtsService {
       }
     }
 
-    return (male: male, female: female, fallback: jaVoices.first);
+    return (male: male, female: female, fallback: matchedVoices.first);
   }
 
   /// Returns the pitch to use when distinct male/female voices are unavailable.
@@ -125,11 +151,15 @@ class JapaneseTtsService {
     return gender.toLowerCase() == 'male' ? 0.88 : 1.12;
   }
 
-  /// Speaks [text] in Japanese (`ja-JP`). No-ops if [text] is blank.
-  Future<void> speak(String text) async {
+  /// Speaks [text] in [languageCode] (defaults to `'ja-JP'`). No-ops if [text] is blank.
+  Future<void> speak(String text, {String languageCode = 'ja-JP'}) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
 
+    if (languageSpeakerOverride != null) {
+      await languageSpeakerOverride!(trimmed, languageCode);
+      return;
+    }
     if (speakerOverride != null) {
       await speakerOverride!(trimmed);
       return;
@@ -138,10 +168,12 @@ class JapaneseTtsService {
     try {
       await _ensureInitialized();
       await _tts?.stop();
-      if (_defaultVoice != null) {
-        await _tts?.setVoice(_defaultVoice!);
+      final isEnglish = languageCode.toLowerCase().startsWith('en');
+      final defaultVoice = isEnglish ? _enDefaultVoice : _defaultVoice;
+      if (defaultVoice != null) {
+        await _tts?.setVoice(defaultVoice);
       } else {
-        await _tts?.setLanguage('ja-JP');
+        await _tts?.setLanguage(languageCode);
       }
       await _tts?.setPitch(1.0);
       await _tts?.speak(trimmed);
@@ -150,13 +182,21 @@ class JapaneseTtsService {
     }
   }
 
-  /// Speaks [text] with gender-matched `ja-JP` voice or pitch fallback.
-  Future<void> speakWithGender(String text, {required String gender}) async {
+  /// Speaks [text] with gender-matched voice or pitch fallback for [languageCode].
+  Future<void> speakWithGender(
+    String text, {
+    required String gender,
+    String languageCode = 'ja-JP',
+  }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
 
     if (genderSpeakerOverride != null) {
       await genderSpeakerOverride!(trimmed, gender);
+      return;
+    }
+    if (languageSpeakerOverride != null) {
+      await languageSpeakerOverride!(trimmed, languageCode);
       return;
     }
     if (speakerOverride != null) {
@@ -168,14 +208,22 @@ class JapaneseTtsService {
       await _ensureInitialized();
       await _tts?.stop();
 
-      final hasDistinctVoices = _maleVoice != null && _femaleVoice != null;
-      if (hasDistinctVoices) {
+      final isEnglish = languageCode.toLowerCase().startsWith('en');
+      final maleVoice = isEnglish ? _enMaleVoice : _maleVoice;
+      final femaleVoice = isEnglish ? _enFemaleVoice : _femaleVoice;
+      final defaultVoice = isEnglish ? _enDefaultVoice : _defaultVoice;
+
+      if (maleVoice != null && femaleVoice != null) {
         final voice =
-            gender.toLowerCase() == 'male' ? _maleVoice! : _femaleVoice!;
+            gender.toLowerCase() == 'male' ? maleVoice : femaleVoice;
         await _tts?.setVoice(voice);
         await _tts?.setPitch(1.0);
       } else {
-        await _tts?.setLanguage('ja-JP');
+        if (defaultVoice != null) {
+          await _tts?.setVoice(defaultVoice);
+        } else {
+          await _tts?.setLanguage(languageCode);
+        }
         await _tts?.setPitch(pitchForGender(gender));
       }
 

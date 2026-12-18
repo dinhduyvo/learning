@@ -2,12 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../audio/japanese_tts_service.dart';
 
-/// Compact audio icon button that pronounces [text] in Japanese (`ja-JP`).
+/// Compact audio icon button that pronounces [text] in [languageCode] (default `'ja-JP'`).
 class JapaneseAudioButton extends StatelessWidget {
   final String text;
   final double size;
   final Color? color;
   final String tooltip;
+  final String languageCode;
 
   const JapaneseAudioButton({
     super.key,
@@ -15,6 +16,7 @@ class JapaneseAudioButton extends StatelessWidget {
     this.size = 20,
     this.color,
     this.tooltip = 'Phát âm tiếng Nhật',
+    this.languageCode = 'ja-JP',
   });
 
   @override
@@ -30,7 +32,8 @@ class JapaneseAudioButton extends StatelessWidget {
         size: size,
         color: color ?? colors.primary,
       ),
-      onPressed: () => JapaneseTtsService.instance.speak(text),
+      onPressed: () =>
+          JapaneseTtsService.instance.speak(text, languageCode: languageCode),
     );
   }
 }

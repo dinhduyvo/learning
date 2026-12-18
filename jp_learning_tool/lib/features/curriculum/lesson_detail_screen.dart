@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/audio/japanese_tts_service.dart';
@@ -124,6 +126,19 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     });
   }
 
+  Future<void> _submitReadingQuiz(int scorePercent) async {
+    final updated = await widget.studyRepository.submitReadingQuiz(
+      userId: widget.userId,
+      lessonId: widget.lessonId,
+      scorePercent: scorePercent,
+    );
+    if (!mounted) return;
+    setState(() {
+      _sectionStatus = updated;
+      _status = updated.lessonStatus;
+    });
+  }
+
   Future<void> _toggleItemFavorite(
     String itemType,
     String itemId,
@@ -178,6 +193,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         isUnderstood: isUnderstood,
         onSetUnderstood: (isDone) =>
             _toggleItemMastery('grammar', point.id, isDone),
+        languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
       ),
     );
   }
@@ -202,6 +218,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         favoriteIds: _sectionStatus?.favoriteVocabIds ?? const {},
         onToggleFavorite: (id, isFavorite) =>
             _toggleItemFavorite('vocab', id, isFavorite),
+        languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
       ),
     );
   }
@@ -265,6 +282,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         readings: _vocabReadings,
         isKaiwaDone: _sectionStatus?.kaiwaDone ?? false,
         onToggleKaiwaDone: _toggleKaiwaDone,
+        languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
       ),
     );
   }
@@ -279,7 +297,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     });
   }
 
-  Future<void> _toggleKaiwaPlayAll(List<KaiwaLine> lines) async {
+  Future<void> _toggleKaiwaPlayAll(
+    List<KaiwaLine> lines, {
+    String languageCode = 'ja-JP',
+  }) async {
     if (_isPlayingKaiwa) {
       await _stopKaiwaPlayback();
       return;
@@ -300,6 +321,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         await JapaneseTtsService.instance.speakWithGender(
           line.textJp,
           gender: line.speakerGender,
+          languageCode: languageCode,
         );
       } catch (_) {
         // Ignore TTS errors and continue sequence.
@@ -333,10 +355,13 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 
     final completedColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
     final sectionStatus = _sectionStatus;
+    final isEnglish = detail.lesson.language == 'en';
+    final languageCode = isEnglish ? 'en-US' : 'ja-JP';
     final isVocabDone = sectionStatus?.isVocabDone ?? false;
     final isGrammarDone = sectionStatus?.isGrammarDone ?? false;
     final isKanjiDone = sectionStatus?.isKanjiDone ?? false;
     final isKaiwaDone = sectionStatus?.isKaiwaDone ?? false;
+    final isReadingDone = sectionStatus?.isReadingDone ?? false;
 
     return DefaultTabController(
       length: 4,
@@ -366,16 +391,30 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                 isDone: isGrammarDone,
                 doneColor: completedColor,
               ),
-              _SectionTab(
-                label: 'Kanji (${detail.kanji.length})',
-                isDone: isKanjiDone,
-                doneColor: completedColor,
-              ),
-              _SectionTab(
-                label: 'Kaiwa (${detail.kaiwa.length})',
-                isDone: isKaiwaDone,
-                doneColor: completedColor,
-              ),
+              if (isEnglish)
+                _SectionTab(
+                  label: 'Hội thoại (${detail.kaiwa.length})',
+                  isDone: isKaiwaDone,
+                  doneColor: completedColor,
+                )
+              else
+                _SectionTab(
+                  label: 'Kanji (${detail.kanji.length})',
+                  isDone: isKanjiDone,
+                  doneColor: completedColor,
+                ),
+              if (isEnglish)
+                _SectionTab(
+                  label: 'Đọc',
+                  isDone: isReadingDone,
+                  doneColor: completedColor,
+                )
+              else
+                _SectionTab(
+                  label: 'Kaiwa (${detail.kaiwa.length})',
+                  isDone: isKaiwaDone,
+                  doneColor: completedColor,
+                ),
             ],
           ),
         ),
@@ -418,6 +457,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                       child: _VocabCard(
                         item: v,
                         readings: _vocabReadings,
+                        isEnglish: isEnglish,
+                        languageCode: languageCode,
                         isDone: isDone,
                         onToggleDone: () =>
                             _toggleItemMastery('vocab', v.id, !isDone),
@@ -445,6 +486,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             child: _GrammarCard(
                               point: point,
                               readings: _vocabReadings,
+                              isEnglish: isEnglish,
+                              languageCode: languageCode,
                               isDone: isDone,
                               onTap: () =>
                                   _openGrammarDetail(detail, point, isDone),
@@ -455,166 +498,207 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                         },
                       ),
 
-                // TAB 3: KANJI GRID
-                detail.kanji.isEmpty
-                    ? const _EmptyTabState(
-                        icon: Icons.translate_rounded,
-                        message: 'Bài này chưa có Kanji mới.',
-                      )
-                    : CustomScrollView(
-                        slivers: [
-                          SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-                            sliver: SliverToBoxAdapter(
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: () =>
-                                          _openKanjiFlashcards(detail),
-                                      icon: const Icon(
-                                        Icons.style_outlined,
-                                        size: 18,
-                                      ),
-                                      label: const Text('Flash card'),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: FilledButton.icon(
-                                      onPressed: () =>
-                                          _openKanjiWriting(detail),
-                                      icon: const Icon(
-                                        Icons.draw_rounded,
-                                        size: 18,
-                                      ),
-                                      label: const Text('Luyện viết'),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-                            sliver: SliverGrid(
-                              gridDelegate:
-                                  const SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 260,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                childAspectRatio: 0.84,
-                              ),
-                              delegate: SliverChildBuilderDelegate(
-                                (_, index) {
-                                  final k = detail.kanji[index];
-                                  final isDone = sectionStatus?.masteredKanjiIds
-                                          .contains(k.id) ??
-                                      false;
-                                  return _KanjiGridCard(
-                                    kanji: k,
-                                    isDone: isDone,
-                                    onToggleDone: () =>
-                                        _toggleItemMastery('kanji', k.id, !isDone),
-                                  );
-                                },
-                                childCount: detail.kanji.length,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                // TAB 4: KAIWA DIALOGUE
-                detail.kaiwa.isEmpty
-                    ? const _EmptyTabState(
-                        icon: Icons.forum_outlined,
-                        message: 'Chưa có hội thoại Kaiwa cho bài này.',
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-                        itemCount: detail.kaiwa.length + 1,
-                        itemBuilder: (_, index) {
-                          if (index == 0) {
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: OutlinedButton.icon(
-                                          onPressed: () =>
-                                              _toggleKaiwaPlayAll(detail.kaiwa),
-                                          icon: Icon(
-                                            _isPlayingKaiwa
-                                                ? Icons.stop_rounded
-                                                : Icons.volume_up_rounded,
-                                            size: 18,
-                                          ),
-                                          label: Text(
-                                            _isPlayingKaiwa
-                                                ? 'Dừng đọc'
-                                                : 'Nghe đọc',
-                                          ),
+                // TAB 3: DIALOGUE (en) OR KANJI GRID (ja)
+                if (isEnglish)
+                  _buildDialogueTab(
+                    detail,
+                    isKaiwaDone,
+                    isEnglish: true,
+                    languageCode: languageCode,
+                  )
+                else
+                  detail.kanji.isEmpty
+                      ? const _EmptyTabState(
+                          icon: Icons.translate_rounded,
+                          message: 'Bài này chưa có Kanji mới.',
+                        )
+                      : CustomScrollView(
+                          slivers: [
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                              sliver: SliverToBoxAdapter(
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        onPressed: () =>
+                                            _openKanjiFlashcards(detail),
+                                        icon: const Icon(
+                                          Icons.style_outlined,
+                                          size: 18,
                                         ),
+                                        label: const Text('Flash card'),
                                       ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: FilledButton.icon(
-                                          onPressed: () => _openKaiwa(
-                                            detail,
-                                            initialMode: KaiwaMode.roleplay,
-                                          ),
-                                          icon: const Icon(
-                                            Icons.record_voice_over_rounded,
-                                            size: 18,
-                                          ),
-                                          label: const Text('Luyện tập'),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: FilledButton.icon(
+                                        onPressed: () =>
+                                            _openKanjiWriting(detail),
+                                        icon: const Icon(
+                                          Icons.draw_rounded,
+                                          size: 18,
                                         ),
+                                        label: const Text('Luyện viết'),
                                       ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-                                  _MasteryToggleChip(
-                                    label: 'Đã xong',
-                                    isDone: isKaiwaDone,
-                                    onTap: () => _toggleKaiwaDone(!isKaiwaDone),
-                                    fullWidth: true,
-                                  ),
-                                ],
+                                    ),
+                                  ],
+                                ),
                               ),
-                            );
-                          }
-                          final currentLine = detail.kaiwa[index - 1];
-                          final firstSpeaker = detail.kaiwa.first.speakerName;
-                          final isRight =
-                              currentLine.speakerName != firstSpeaker;
-                          final prevSpeaker = index > 1
-                              ? detail.kaiwa[index - 2].speakerName
-                              : null;
-                          final showHeader = prevSpeaker != currentLine.speakerName;
+                            ),
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                              sliver: SliverGrid(
+                                gridDelegate:
+                                    const SliverGridDelegateWithMaxCrossAxisExtent(
+                                  maxCrossAxisExtent: 260,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 12,
+                                  childAspectRatio: 0.84,
+                                ),
+                                delegate: SliverChildBuilderDelegate(
+                                  (_, index) {
+                                    final k = detail.kanji[index];
+                                    final isDone = sectionStatus
+                                            ?.masteredKanjiIds
+                                            .contains(k.id) ??
+                                        false;
+                                    return _KanjiGridCard(
+                                      kanji: k,
+                                      isDone: isDone,
+                                      onToggleDone: () => _toggleItemMastery(
+                                          'kanji', k.id, !isDone),
+                                    );
+                                  },
+                                  childCount: detail.kanji.length,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
 
-                          return Padding(
-                            padding: EdgeInsets.only(
-                              top: index == 1 ? 0 : (showHeader ? 12 : 4),
-                            ),
-                            child: _KaiwaChatBubble(
-                              line: currentLine,
-                              readings: _vocabReadings,
-                              isRight: isRight,
-                              showSpeakerHeader: showHeader,
-                              isActive: _activeKaiwaIndex == index - 1,
-                            ),
-                          );
-                        },
-                      ),
+                // TAB 4: READING (en) OR KAIWA DIALOGUE (ja)
+                if (isEnglish)
+                  detail.readingPassage == null
+                      ? const _EmptyTabState(
+                          icon: Icons.menu_book_outlined,
+                          message: 'Chưa có bài đọc cho bài này.',
+                        )
+                      : _ReadingTab(
+                          passage: detail.readingPassage!,
+                          questions: detail.readingQuestions,
+                          savedScore: sectionStatus?.quizScore,
+                          isReadingDone: isReadingDone,
+                          onSubmitQuiz: _submitReadingQuiz,
+                        )
+                else
+                  _buildDialogueTab(
+                    detail,
+                    isKaiwaDone,
+                    isEnglish: false,
+                    languageCode: languageCode,
+                  ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildDialogueTab(
+    LessonDetailData detail,
+    bool isKaiwaDone, {
+    required bool isEnglish,
+    required String languageCode,
+  }) {
+    if (detail.kaiwa.isEmpty) {
+      return _EmptyTabState(
+        icon: Icons.forum_outlined,
+        message: isEnglish
+            ? 'Chưa có hội thoại cho bài này.'
+            : 'Chưa có hội thoại Kaiwa cho bài này.',
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      itemCount: detail.kaiwa.length + 1,
+      itemBuilder: (_, index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _toggleKaiwaPlayAll(
+                          detail.kaiwa,
+                          languageCode: languageCode,
+                        ),
+                        icon: Icon(
+                          _isPlayingKaiwa
+                              ? Icons.stop_rounded
+                              : Icons.volume_up_rounded,
+                          size: 18,
+                        ),
+                        label: Text(
+                          _isPlayingKaiwa ? 'Dừng đọc' : 'Nghe đọc',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => _openKaiwa(
+                          detail,
+                          initialMode: KaiwaMode.roleplay,
+                        ),
+                        icon: const Icon(
+                          Icons.record_voice_over_rounded,
+                          size: 18,
+                        ),
+                        label: const Text('Luyện tập'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _MasteryToggleChip(
+                  label: 'Đã xong',
+                  isDone: isKaiwaDone,
+                  onTap: () => _toggleKaiwaDone(!isKaiwaDone),
+                  fullWidth: true,
+                ),
+              ],
+            ),
+          );
+        }
+        final currentLine = detail.kaiwa[index - 1];
+        final firstSpeaker = detail.kaiwa.first.speakerName;
+        final isRight = currentLine.speakerName != firstSpeaker;
+        final prevSpeaker =
+            index > 1 ? detail.kaiwa[index - 2].speakerName : null;
+        final showHeader = prevSpeaker != currentLine.speakerName;
+
+        return Padding(
+          padding: EdgeInsets.only(
+            top: index == 1 ? 0 : (showHeader ? 12 : 4),
+          ),
+          child: _KaiwaChatBubble(
+            line: currentLine,
+            readings: _vocabReadings,
+            isEnglish: isEnglish,
+            languageCode: languageCode,
+            isRight: isRight,
+            showSpeakerHeader: showHeader,
+            isActive: _activeKaiwaIndex == index - 1,
+          ),
+        );
+      },
     );
   }
 }
@@ -776,7 +860,9 @@ class _LessonSummaryBanner extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    'JLPT ${detail.lesson.level} • Bài ${detail.lesson.lessonNumber}',
+                    detail.lesson.language == 'en'
+                        ? 'CEFR ${detail.lesson.level} • Bài ${detail.lesson.lessonNumber}'
+                        : 'JLPT ${detail.lesson.level} • Bài ${detail.lesson.lessonNumber}',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -833,17 +919,34 @@ class _LessonSummaryBanner extends StatelessWidget {
                         'Ngữ pháp ${sectionStatus!.grammarDoneCount}/${sectionStatus!.grammarTotalCount}',
                     isDone: sectionStatus!.isGrammarDone,
                   ),
-                  _SectionProgressChip(
-                    label:
-                        'Kanji ${sectionStatus!.kanjiDoneCount}/${sectionStatus!.kanjiTotalCount}',
-                    isDone: sectionStatus!.isKanjiDone,
-                  ),
-                  _SectionProgressChip(
-                    label: sectionStatus!.isKaiwaDone
-                        ? 'Kaiwa ✓'
-                        : 'Kaiwa Chưa xong',
-                    isDone: sectionStatus!.isKaiwaDone,
-                  ),
+                  if (detail.lesson.language == 'en') ...[
+                    _SectionProgressChip(
+                      label: sectionStatus!.isKaiwaDone
+                          ? 'Hội thoại ✓'
+                          : 'Hội thoại Chưa xong',
+                      isDone: sectionStatus!.isKaiwaDone,
+                    ),
+                    _SectionProgressChip(
+                      label: sectionStatus!.isReadingDone
+                          ? (sectionStatus!.quizScore != null
+                              ? 'Đọc ${sectionStatus!.quizScore}%'
+                              : 'Đọc ✓')
+                          : 'Đọc Chưa xong',
+                      isDone: sectionStatus!.isReadingDone,
+                    ),
+                  ] else ...[
+                    _SectionProgressChip(
+                      label:
+                          'Kanji ${sectionStatus!.kanjiDoneCount}/${sectionStatus!.kanjiTotalCount}',
+                      isDone: sectionStatus!.isKanjiDone,
+                    ),
+                    _SectionProgressChip(
+                      label: sectionStatus!.isKaiwaDone
+                          ? 'Kaiwa ✓'
+                          : 'Kaiwa Chưa xong',
+                      isDone: sectionStatus!.isKaiwaDone,
+                    ),
+                  ],
                 ],
               ),
             ],
@@ -976,12 +1079,16 @@ class _FlashcardLaunchCard extends StatelessWidget {
 class _VocabCard extends StatelessWidget {
   final VocabItem item;
   final Map<String, String> readings;
+  final bool isEnglish;
+  final String languageCode;
   final bool isDone;
   final VoidCallback onToggleDone;
 
   const _VocabCard({
     required this.item,
     this.readings = const {},
+    this.isEnglish = false,
+    this.languageCode = 'ja-JP',
     required this.isDone,
     required this.onToggleDone,
   });
@@ -1033,7 +1140,9 @@ class _VocabCard extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      if (settings.showReading && item.reading.isNotEmpty)
+                      if (!isEnglish &&
+                          settings.showReading &&
+                          item.reading.isNotEmpty)
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -1054,6 +1163,9 @@ class _VocabCard extends StatelessWidget {
                         ),
                       JapaneseAudioButton(
                         text: item.word.isNotEmpty ? item.word : item.reading,
+                        languageCode: languageCode,
+                        tooltip:
+                            isEnglish ? 'Phát âm tiếng Anh' : 'Phát âm tiếng Nhật',
                       ),
                     ],
                   ),
@@ -1106,19 +1218,30 @@ class _VocabCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: FuriganaText(
-                            text: item.exampleJp,
-                            readings: readings,
-                            showFurigana: settings.showReading,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          child: isEnglish
+                              ? Text(
+                                  item.exampleJp,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                )
+                              : FuriganaText(
+                                  text: item.exampleJp,
+                                  readings: readings,
+                                  showFurigana: settings.showReading,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                         ),
                         const SizedBox(width: 4),
                         JapaneseAudioButton(
                           text: item.exampleJp,
                           size: 18,
+                          languageCode: languageCode,
+                          tooltip: isEnglish
+                              ? 'Phát âm tiếng Anh'
+                              : 'Phát âm tiếng Nhật',
                         ),
                       ],
                     ),
@@ -1144,6 +1267,8 @@ class _VocabCard extends StatelessWidget {
 class _GrammarCard extends StatelessWidget {
   final GrammarPoint point;
   final Map<String, String> readings;
+  final bool isEnglish;
+  final String languageCode;
   final bool isDone;
   final VoidCallback onTap;
   final VoidCallback onToggleDone;
@@ -1151,6 +1276,8 @@ class _GrammarCard extends StatelessWidget {
   const _GrammarCard({
     required this.point,
     this.readings = const {},
+    this.isEnglish = false,
+    this.languageCode = 'ja-JP',
     required this.isDone,
     required this.onTap,
     required this.onToggleDone,
@@ -1228,20 +1355,31 @@ class _GrammarCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: FuriganaText(
-                            text: point.exampleJp,
-                            readings: readings,
-                            showFurigana: settings.showReading,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          child: isEnglish
+                              ? Text(
+                                  point.exampleJp,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                )
+                              : FuriganaText(
+                                  text: point.exampleJp,
+                                  readings: readings,
+                                  showFurigana: settings.showReading,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                         ),
                         const SizedBox(width: 4),
                         JapaneseAudioButton(
                           text: point.exampleJp,
                           size: 18,
                           color: colors.secondary,
+                          languageCode: languageCode,
+                          tooltip: isEnglish
+                              ? 'Phát âm tiếng Anh'
+                              : 'Phát âm tiếng Nhật',
                         ),
                       ],
                     ),
@@ -1416,6 +1554,8 @@ class _EmptyTabState extends StatelessWidget {
 class _KaiwaChatBubble extends StatelessWidget {
   final KaiwaLine line;
   final Map<String, String> readings;
+  final bool isEnglish;
+  final String languageCode;
   final bool isRight;
   final bool showSpeakerHeader;
   final bool isActive;
@@ -1423,6 +1563,8 @@ class _KaiwaChatBubble extends StatelessWidget {
   const _KaiwaChatBubble({
     required this.line,
     this.readings = const {},
+    this.isEnglish = false,
+    this.languageCode = 'ja-JP',
     required this.isRight,
     required this.showSpeakerHeader,
     this.isActive = false,
@@ -1491,6 +1633,7 @@ class _KaiwaChatBubble extends StatelessWidget {
         onTap: () => JapaneseTtsService.instance.speakWithGender(
           line.textJp,
           gender: line.speakerGender,
+          languageCode: languageCode,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -1501,17 +1644,26 @@ class _KaiwaChatBubble extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: FuriganaText(
-                      text: line.textJp,
-                      readings: readings,
-                      fullReading: line.reading,
-                      showFurigana: settings.showReading,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        height: 1.35,
-                      ),
-                    ),
+                    child: isEnglish
+                        ? Text(
+                            line.textJp,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w700,
+                              height: 1.35,
+                            ),
+                          )
+                        : FuriganaText(
+                            text: line.textJp,
+                            readings: readings,
+                            fullReading: line.reading,
+                            showFurigana: settings.showReading,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w700,
+                              height: 1.35,
+                            ),
+                          ),
                   ),
                   const SizedBox(width: 8),
                   Padding(
@@ -1583,6 +1735,373 @@ class _KaiwaChatBubble extends StatelessWidget {
         ] else
           const SizedBox(width: 40),
       ],
+    );
+  }
+}
+
+class _ReadingTab extends StatefulWidget {
+  final ReadingPassage passage;
+  final List<ReadingQuestion> questions;
+  final int? savedScore;
+  final bool isReadingDone;
+  final Future<void> Function(int scorePercent) onSubmitQuiz;
+
+  const _ReadingTab({
+    required this.passage,
+    required this.questions,
+    required this.savedScore,
+    required this.isReadingDone,
+    required this.onSubmitQuiz,
+  });
+
+  @override
+  State<_ReadingTab> createState() => _ReadingTabState();
+}
+
+class _ReadingTabState extends State<_ReadingTab> {
+  final Map<String, int> _selectedAnswers = {};
+  bool _showTranslation = false;
+  bool _submitted = false;
+  int? _lastScore;
+
+  List<String> _decodeOptions(String optionsJson) {
+    try {
+      final decoded = jsonDecode(optionsJson);
+      if (decoded is List) {
+        return decoded.map((e) => e.toString()).toList();
+      }
+    } catch (_) {}
+    return const [];
+  }
+
+  Future<void> _submit() async {
+    if (widget.questions.isEmpty) return;
+    if (_selectedAnswers.length < widget.questions.length) return;
+
+    var correctCount = 0;
+    for (final q in widget.questions) {
+      if (_selectedAnswers[q.id] == q.correctIndex) {
+        correctCount++;
+      }
+    }
+    final scorePercent = ((correctCount / widget.questions.length) * 100).round();
+    setState(() {
+      _submitted = true;
+      _lastScore = scorePercent;
+    });
+    await widget.onSubmitQuiz(scorePercent);
+  }
+
+  void _retake() {
+    setState(() {
+      _selectedAnswers.clear();
+      _submitted = false;
+      _lastScore = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+    final errorColor = colors.error;
+
+    final allAnswered = widget.questions.isNotEmpty &&
+        _selectedAnswers.length == widget.questions.length;
+    final displayScore = _lastScore ?? widget.savedScore;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      children: [
+        // Passage Card
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.passage.title,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    JapaneseAudioButton(
+                      text: widget.passage.content,
+                      languageCode: 'en-US',
+                      tooltip: 'Nghe bài đọc',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  widget.passage.content,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    height: 1.65,
+                    fontSize: 15.5,
+                  ),
+                ),
+                if (widget.passage.translationVi.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  TextButton.icon(
+                    onPressed: () =>
+                        setState(() => _showTranslation = !_showTranslation),
+                    icon: Icon(
+                      _showTranslation
+                          ? Icons.visibility_off_outlined
+                          : Icons.translate_rounded,
+                      size: 18,
+                    ),
+                    label: Text(
+                      _showTranslation
+                          ? 'Ẩn bản dịch tiếng Việt'
+                          : 'Xem bản dịch tiếng Việt',
+                    ),
+                  ),
+                  if (_showTranslation)
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        widget.passage.translationVi,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.55,
+                        ),
+                      ),
+                    ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (widget.questions.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Câu hỏi đọc hiểu (${widget.questions.length})',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (displayScore != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: doneColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'Điểm: $displayScore%',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: doneColor,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < widget.questions.length; i++) ...[
+            _buildQuestionCard(
+              context,
+              index: i,
+              question: widget.questions[i],
+              doneColor: doneColor,
+              errorColor: errorColor,
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (!_submitted)
+            FilledButton.icon(
+              onPressed: allAnswered ? _submit : null,
+              icon: const Icon(Icons.check_circle_outline_rounded),
+              label: const Text('Nộp bài'),
+            )
+          else ...[
+            Card(
+              color: doneColor.withValues(alpha: isDark ? 0.18 : 0.10),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(Icons.emoji_events_rounded, color: doneColor),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Kết quả: ${_lastScore ?? 0}%',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: doneColor,
+                        ),
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _retake,
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      label: const Text('Làm lại'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ] else ...[
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: widget.isReadingDone
+                ? null
+                : () => widget.onSubmitQuiz(100),
+            icon: Icon(
+              widget.isReadingDone
+                  ? Icons.check_circle_rounded
+                  : Icons.check_circle_outline_rounded,
+            ),
+            label: Text(
+              widget.isReadingDone ? 'Đã đọc xong' : 'Đánh dấu đã đọc',
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildQuestionCard(
+    BuildContext context, {
+    required int index,
+    required ReadingQuestion question,
+    required Color doneColor,
+    required Color errorColor,
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final options = _decodeOptions(question.optionsJson);
+    final selectedIndex = _selectedAnswers[question.id];
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Câu ${index + 1}: ${question.question}',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 10),
+            for (var optIndex = 0; optIndex < options.length; optIndex++) ...[
+              Builder(
+                builder: (_) {
+                  final isSelected = selectedIndex == optIndex;
+                  final isCorrect = question.correctIndex == optIndex;
+
+                  Color? bgColor;
+                  Color borderColor = colors.outline;
+                  if (_submitted) {
+                    if (isCorrect) {
+                      bgColor = doneColor.withValues(alpha: 0.12);
+                      borderColor = doneColor;
+                    } else if (isSelected && !isCorrect) {
+                      bgColor = errorColor.withValues(alpha: 0.10);
+                      borderColor = errorColor;
+                    }
+                  } else if (isSelected) {
+                    bgColor = colors.primary.withValues(alpha: 0.10);
+                    borderColor = colors.primary;
+                  }
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Material(
+                      color: bgColor ?? colors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: _submitted
+                            ? null
+                            : () => setState(
+                                () => _selectedAnswers[question.id] = optIndex),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: borderColor,
+                              width: isSelected || (_submitted && isCorrect)
+                                  ? 1.5
+                                  : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                isSelected
+                                    ? Icons.radio_button_checked_rounded
+                                    : Icons.radio_button_off_rounded,
+                                size: 18,
+                                color: _submitted && isCorrect
+                                    ? doneColor
+                                    : (isSelected
+                                        ? colors.primary
+                                        : colors.outline),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  options[optIndex],
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+            if (_submitted && question.explanationVi.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  question.explanationVi,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

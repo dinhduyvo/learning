@@ -14,10 +14,11 @@ class Users extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Curriculum lessons covering N5 (1-25) and N4 (26-50).
+/// Curriculum lessons covering Japanese (N5/N4) and English (B1/B2).
 class Lessons extends Table {
   TextColumn get id => text()();
-  TextColumn get level => text()(); // 'N5' | 'N4'
+  TextColumn get language => text().withDefault(const Constant('ja'))(); // 'ja' | 'en'
+  TextColumn get level => text()(); // 'N5' | 'N4' | 'B1' | 'B2'
   IntColumn get lessonNumber => integer()();
   TextColumn get title => text()();
   TextColumn get description => text().withDefault(const Constant(''))();
@@ -77,6 +78,7 @@ class LessonProgress extends Table {
       text().withDefault(const Constant('not_started'))(); // not_started | in_progress | completed
   IntColumn get quizScore => integer().nullable()();
   BoolColumn get kaiwaDone => boolean().withDefault(const Constant(false))();
+  BoolColumn get readingDone => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
@@ -150,4 +152,30 @@ class ItemMastery extends Table {
   List<Set<Column>> get uniqueKeys => [
         {userId, itemType, itemId},
       ];
+}
+
+/// Reading comprehension passages belonging to a lesson (e.g., English CEFR courses).
+class ReadingPassages extends Table {
+  TextColumn get id => text()();
+  TextColumn get lessonId => text().references(Lessons, #id)();
+  TextColumn get title => text()();
+  TextColumn get content => text()();
+  TextColumn get translationVi => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Multiple-choice comprehension questions for a [ReadingPassages] entry.
+class ReadingQuestions extends Table {
+  TextColumn get id => text()();
+  TextColumn get passageId => text().references(ReadingPassages, #id)();
+  IntColumn get questionOrder => integer()();
+  TextColumn get question => text()();
+  TextColumn get optionsJson => text()();
+  IntColumn get correctIndex => integer()();
+  TextColumn get explanationVi => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }

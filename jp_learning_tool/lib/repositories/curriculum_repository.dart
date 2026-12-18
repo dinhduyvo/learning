@@ -9,6 +9,8 @@ class LessonDetailData {
   final List<GrammarPoint> grammar;
   final List<KanjiItem> kanji;
   final List<KaiwaLine> kaiwa;
+  final ReadingPassage? readingPassage;
+  final List<ReadingQuestion> readingQuestions;
 
   const LessonDetailData({
     required this.lesson,
@@ -16,10 +18,12 @@ class LessonDetailData {
     required this.grammar,
     required this.kanji,
     required this.kaiwa,
+    this.readingPassage,
+    this.readingQuestions = const [],
   });
 }
 
-/// Read-only access to bundled N5/N4 lessons, vocab, grammar, and kanji.
+/// Read-only access to bundled Japanese (N5/N4) and English (B1/B2) curriculum data.
 class CurriculumRepository {
   final AppDatabase _db;
   Map<String, String>? _cachedVocabReadingMap;
@@ -72,6 +76,15 @@ class CurriculumRepository {
           ..where((k) => k.lessonId.equals(lessonId))
           ..orderBy([(k) => OrderingTerm.asc(k.lineOrder)]))
         .get();
+    final readingPassage = await (_db.select(_db.readingPassages)
+          ..where((r) => r.lessonId.equals(lessonId)))
+        .getSingleOrNull();
+    final readingQuestions = readingPassage == null
+        ? const <ReadingQuestion>[]
+        : await (_db.select(_db.readingQuestions)
+              ..where((q) => q.passageId.equals(readingPassage.id))
+              ..orderBy([(q) => OrderingTerm.asc(q.questionOrder)]))
+            .get();
 
     return LessonDetailData(
       lesson: lesson,
@@ -79,6 +92,8 @@ class CurriculumRepository {
       grammar: grammar,
       kanji: kanji,
       kaiwa: kaiwa,
+      readingPassage: readingPassage,
+      readingQuestions: readingQuestions,
     );
   }
 }

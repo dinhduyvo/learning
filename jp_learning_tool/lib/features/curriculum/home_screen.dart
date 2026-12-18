@@ -146,6 +146,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  bool get _isEnglishCourse => _lessons.isNotEmpty
+      ? _lessons.first.language == 'en'
+      : _CourseSwitcherSheet._cefrOrder.containsKey(_selectedLevel);
+
   Lesson? get _nextActionLesson {
     for (final lesson in _lessons) {
       if (_progress[lesson.id]?.status == 'in_progress') {
@@ -180,9 +184,21 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadData();
   }
 
+  List<VocabItem> get _courseFavoriteVocab {
+    final targetLang = _isEnglishCourse ? 'en' : 'ja';
+    final matchingLessonIds = {
+      for (final l in _allLessons)
+        if (l.language == targetLang) l.id,
+    };
+    return _favoriteVocab
+        .where((v) => matchingLessonIds.contains(v.lessonId))
+        .toList();
+  }
+
   Future<void> _openFavoriteVocabReview() async {
-    if (_favoriteVocab.isEmpty) return;
-    final lessonById = {for (final v in _favoriteVocab) v.id: v.lessonId};
+    final favVocab = _courseFavoriteVocab;
+    if (favVocab.isEmpty) return;
+    final lessonById = {for (final v in favVocab) v.id: v.lessonId};
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -193,9 +209,10 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (_) => VocabFlashcardSheet(
         userId: widget.user.id,
         lessonTitle: 'Thẻ từ vựng yêu thích',
-        vocab: _favoriteVocab,
+        vocab: favVocab,
         studyRepository: widget.studyRepository,
-        favoriteIds: {for (final v in _favoriteVocab) v.id},
+        languageCode: _isEnglishCourse ? 'en-US' : 'ja-JP',
+        favoriteIds: {for (final v in favVocab) v.id},
         onToggleMastered: (id, isDone) async {
           final lessonId = lessonById[id];
           if (lessonId != null) {
@@ -290,6 +307,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ? widget.user.displayName.trim().substring(0, 1).toUpperCase()
         : 'U';
 
+    final courseFavVocab = _courseFavoriteVocab;
+
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 12,
@@ -324,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Row(
                         children: [
                           Text(
-                            'Mục tiêu: JLPT ${widget.user.targetLevel}',
+                            'Mục tiêu: ${_formatCourseLevel(widget.user.targetLevel)}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontSize: 12,
                             ),
@@ -371,23 +390,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTapNextLesson:
                       nextLesson != null ? () => _openLesson(nextLesson) : null,
                 ),
-                // Due Kanji Writing Review CTA (only shown when due Kanji exist)
-                if (_dueKanji.isNotEmpty) ...[
+                // Due Kanji Writing Review CTA (only shown on Japanese courses when due Kanji exist)
+                if (!_isEnglishCourse && _dueKanji.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   _DueKanjiReviewCard(
                     dueCount: _dueKanji.length,
                     onTap: _openDueKanjiReview,
                   ),
                 ],
-                if (_favoriteVocab.isNotEmpty || _favoriteKanji.isNotEmpty) ...[
+                if (courseFavVocab.isNotEmpty ||
+                    (!_isEnglishCourse && _favoriteKanji.isNotEmpty)) ...[
                   const SizedBox(height: 12),
                   _FavoriteReviewCard(
-                    vocabCount: _favoriteVocab.length,
-                    kanjiCount: _favoriteKanji.length,
-                    onTapVocab: _favoriteVocab.isNotEmpty
+                    vocabCount: courseFavVocab.length,
+                    kanjiCount: _isEnglishCourse ? 0 : _favoriteKanji.length,
+                    onTapVocab: courseFavVocab.isNotEmpty
                         ? _openFavoriteVocabReview
                         : null,
-                    onTapKanji: _favoriteKanji.isNotEmpty
+                    onTapKanji: !_isEnglishCourse && _favoriteKanji.isNotEmpty
                         ? _openFavoriteKanjiReview
                         : null,
                   ),
@@ -530,6 +550,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+String _formatCourseLevel(String level) =>
+    _CourseSwitcherSheet._cefrOrder.containsKey(level)
+        ? 'CEFR $level'
+        : 'JLPT $level';
+
 String _stripLessonPrefix(Lesson lesson) {
   final pattern = RegExp('^Bài\\s*${lesson.lessonNumber}\\s*[:\\-]\\s*',
       caseSensitive: false);
@@ -613,7 +638,9 @@ class _ProgressHeroCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'JLPT $level',
+                          _CourseSwitcherSheet._cefrOrder.containsKey(level)
+                              ? 'CEFR $level'
+                              : 'JLPT $level',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -1230,24 +1257,43 @@ class _CourseSwitcherSheet extends StatelessWidget {
   });
 
   static const _jlptOrder = {'N5': 1, 'N4': 2, 'N3': 3, 'N2': 4, 'N1': 5};
+  static const _cefrOrder = {'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5};
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    final grouped = <String, List<Lesson>>{};
+    final jaGrouped = <String, List<Lesson>>{};
+    final enGrouped = <String, List<Lesson>>{};
     for (final lesson in allLessons) {
-      grouped.putIfAbsent(lesson.level, () => []).add(lesson);
+      if (lesson.language == 'en') {
+        enGrouped.putIfAbsent(lesson.level, () => []).add(lesson);
+      } else {
+        jaGrouped.putIfAbsent(lesson.level, () => []).add(lesson);
+      }
     }
 
-    final levels = grouped.keys.toList()
-      ..sort((a, b) {
-        final oa = _jlptOrder[a] ?? 99;
-        final ob = _jlptOrder[b] ?? 99;
-        if (oa != ob) return oa.compareTo(ob);
-        return a.compareTo(b);
-      });
+    int compareLevels(Map<String, int> order, String a, String b) {
+      final oa = order[a] ?? 99;
+      final ob = order[b] ?? 99;
+      if (oa != ob) return oa.compareTo(ob);
+      return a.compareTo(b);
+    }
+
+    final jaLevels = jaGrouped.keys.toList()
+      ..sort((a, b) => compareLevels(_jlptOrder, a, b));
+    final enLevels = enGrouped.keys.toList()
+      ..sort((a, b) => compareLevels(_cefrOrder, a, b));
+
+    final entries = <({String? header, String? level, List<Lesson>? lessons, bool isEnglish})>[
+      if (jaLevels.isNotEmpty) (header: 'Tiếng Nhật', level: null, lessons: null, isEnglish: false),
+      for (final level in jaLevels)
+        (header: null, level: level, lessons: jaGrouped[level]!, isEnglish: false),
+      if (enLevels.isNotEmpty) (header: 'Tiếng Anh', level: null, lessons: null, isEnglish: true),
+      for (final level in enLevels)
+        (header: null, level: level, lessons: enGrouped[level]!, isEnglish: true),
+    ];
 
     return SafeArea(
       child: Padding(
@@ -1282,11 +1328,24 @@ class _CourseSwitcherSheet extends StatelessWidget {
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
-                itemCount: levels.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                itemCount: entries.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
-                  final level = levels[index];
-                  final lessons = grouped[level]!;
+                  final entry = entries[index];
+                  if (entry.header != null) {
+                    return Padding(
+                      padding: EdgeInsets.only(top: index == 0 ? 0 : 6, bottom: 2),
+                      child: Text(
+                        entry.header!,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    );
+                  }
+                  final level = entry.level!;
+                  final lessons = entry.lessons!;
                   final minNum = lessons.first.lessonNumber;
                   final maxNum = lessons.last.lessonNumber;
                   final completed = lessons
@@ -1345,7 +1404,9 @@ class _CourseSwitcherSheet extends StatelessWidget {
                                   Row(
                                     children: [
                                       Text(
-                                        'JLPT $level',
+                                        entry.isEnglish
+                                            ? 'CEFR $level'
+                                            : 'JLPT $level',
                                         style: theme.textTheme.titleMedium
                                             ?.copyWith(
                                           fontWeight: FontWeight.w700,
@@ -1484,7 +1545,7 @@ class _ProfileSettingsSheet extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Mục tiêu: JLPT ${user.targetLevel}',
+                        'Mục tiêu: ${_formatCourseLevel(user.targetLevel)}',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],

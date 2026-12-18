@@ -19,6 +19,7 @@ class VocabFlashcardSheet extends StatefulWidget {
   final Future<void> Function(String itemId, bool isDone)? onToggleMastered;
   final Set<String> favoriteIds;
   final Future<void> Function(String itemId, bool isFavorite)? onToggleFavorite;
+  final String languageCode;
 
   const VocabFlashcardSheet({
     super.key,
@@ -31,6 +32,7 @@ class VocabFlashcardSheet extends StatefulWidget {
     this.onToggleMastered,
     this.favoriteIds = const {},
     this.onToggleFavorite,
+    this.languageCode = 'ja-JP',
   });
 
   @override
@@ -287,9 +289,13 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                               child: _FlashcardBack(
                                 item: item,
                                 readings: widget.readings,
+                                languageCode: widget.languageCode,
                               ),
                             )
-                          : _FlashcardFront(item: item),
+                          : _FlashcardFront(
+                              item: item,
+                              languageCode: widget.languageCode,
+                            ),
                     );
                   },
                 ),
@@ -366,8 +372,9 @@ class _FavoriteIconButton extends StatelessWidget {
 
 class _FlashcardFront extends StatelessWidget {
   final VocabItem item;
+  final String languageCode;
 
-  const _FlashcardFront({required this.item});
+  const _FlashcardFront({required this.item, this.languageCode = 'ja-JP'});
 
   @override
   Widget build(BuildContext context) {
@@ -419,6 +426,7 @@ class _FlashcardFront extends StatelessWidget {
                 JapaneseAudioButton(
                   text: item.word.isNotEmpty ? item.word : item.reading,
                   size: 22,
+                  languageCode: languageCode,
                 ),
               ],
             ),
@@ -457,8 +465,13 @@ class _FlashcardFront extends StatelessWidget {
 class _FlashcardBack extends StatelessWidget {
   final VocabItem item;
   final Map<String, String> readings;
+  final String languageCode;
 
-  const _FlashcardBack({required this.item, this.readings = const {}});
+  const _FlashcardBack({
+    required this.item,
+    this.readings = const {},
+    this.languageCode = 'ja-JP',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -492,6 +505,7 @@ class _FlashcardBack extends StatelessWidget {
                 JapaneseAudioButton(
                   text: item.word.isNotEmpty ? item.word : item.reading,
                   size: 18,
+                  languageCode: languageCode,
                 ),
               ],
             ),
@@ -522,20 +536,28 @@ class _FlashcardBack extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Center(
-                            child: FuriganaText(
-                              text: item.exampleJp,
-                              readings: readings,
-                              showFurigana: settings.showReading,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                            child: languageCode.toLowerCase().startsWith('en')
+                                ? Text(
+                                    item.exampleJp,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  )
+                                : FuriganaText(
+                                    text: item.exampleJp,
+                                    readings: readings,
+                                    showFurigana: settings.showReading,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                           ),
                         ),
                         const SizedBox(width: 4),
                         JapaneseAudioButton(
                           text: item.exampleJp,
                           size: 18,
+                          languageCode: languageCode,
                         ),
                       ],
                     ),

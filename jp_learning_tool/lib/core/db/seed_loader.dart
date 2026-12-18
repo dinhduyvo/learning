@@ -43,6 +43,7 @@ class SeedLoader {
         await _db.into(_db.lessons).insertOnConflictUpdate(
               LessonsCompanion.insert(
                 id: lessonId,
+                language: Value((lesson['language'] as String?) ?? 'ja'),
                 level: lesson['level'] as String,
                 lessonNumber: lesson['lessonNumber'] as int,
                 title: lesson['title'] as String,
@@ -110,6 +111,40 @@ class SeedLoader {
                   meaningVi: kw['meaningVi'] as String,
                 ),
               );
+        }
+
+        final reading = lesson['reading'] as Map<String, dynamic>?;
+        if (reading != null) {
+          final passageId =
+              (reading['id'] as String?) ?? '${lessonId}_reading';
+          await _db.into(_db.readingPassages).insertOnConflictUpdate(
+                ReadingPassagesCompanion.insert(
+                  id: passageId,
+                  lessonId: lessonId,
+                  title: reading['title'] as String,
+                  content: reading['passage'] as String,
+                  translationVi:
+                      Value((reading['translationVi'] as String?) ?? ''),
+                ),
+              );
+
+          final questions =
+              (reading['questions'] as List<dynamic>? ?? const []);
+          for (var i = 0; i < questions.length; i++) {
+            final q = questions[i] as Map<String, dynamic>;
+            await _db.into(_db.readingQuestions).insertOnConflictUpdate(
+                  ReadingQuestionsCompanion.insert(
+                    id: q['id'] as String,
+                    passageId: passageId,
+                    questionOrder: (q['questionOrder'] as int?) ?? (i + 1),
+                    question: q['question'] as String,
+                    optionsJson: jsonEncode(q['options'] as List<dynamic>),
+                    correctIndex: q['correctIndex'] as int,
+                    explanationVi:
+                        Value((q['explanationVi'] as String?) ?? ''),
+                  ),
+                );
+          }
         }
       }
 

@@ -22,6 +22,7 @@ class KaiwaSheet extends StatefulWidget {
   final Map<String, String> readings;
   final bool isKaiwaDone;
   final ValueChanged<bool>? onToggleKaiwaDone;
+  final String languageCode;
 
   const KaiwaSheet({
     super.key,
@@ -31,6 +32,7 @@ class KaiwaSheet extends StatefulWidget {
     this.readings = const {},
     this.isKaiwaDone = false,
     this.onToggleKaiwaDone,
+    this.languageCode = 'ja-JP',
   });
 
   @override
@@ -103,6 +105,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
       await JapaneseTtsService.instance.speakWithGender(
         line.textJp,
         gender: line.speakerGender,
+        languageCode: widget.languageCode,
       );
     } catch (_) {
       // Ignore TTS errors cleanly.
@@ -133,6 +136,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
         await JapaneseTtsService.instance.speakWithGender(
           line.textJp,
           gender: line.speakerGender,
+          languageCode: widget.languageCode,
         );
       } catch (_) {
         // Ignore TTS errors and continue sequence.
@@ -211,6 +215,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
       await JapaneseTtsService.instance.speakWithGender(
         currentLine.textJp,
         gender: currentLine.speakerGender,
+        languageCode: widget.languageCode,
       );
     } catch (_) {
       // Log/ignore TTS failure and still advance.
@@ -403,6 +408,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
               return _KaiwaLineTile(
                 line: line,
                 readings: widget.readings,
+                isEnglish: widget.languageCode.toLowerCase().startsWith('en'),
                 isActive: isActive,
                 onTap: () => _playSingleLine(index),
                 trailing: IconButton(
@@ -585,6 +591,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
               return _KaiwaLineTile(
                 line: line,
                 readings: widget.readings,
+                isEnglish: widget.languageCode.toLowerCase().startsWith('en'),
                 isActive: isCurrent,
                 hideContent: hideText,
                 badgeSuffix: isUserLine ? ' (Bạn)' : '',
@@ -678,6 +685,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
 class _KaiwaLineTile extends StatelessWidget {
   final KaiwaLine line;
   final Map<String, String> readings;
+  final bool isEnglish;
   final bool isActive;
   final bool hideContent;
   final String badgeSuffix;
@@ -687,6 +695,7 @@ class _KaiwaLineTile extends StatelessWidget {
   const _KaiwaLineTile({
     required this.line,
     this.readings = const {},
+    this.isEnglish = false,
     required this.isActive,
     this.hideContent = false,
     this.badgeSuffix = '',
@@ -750,22 +759,32 @@ class _KaiwaLineTile extends StatelessWidget {
                     const SizedBox(height: 8),
                     if (hideContent)
                       Text(
-                        'Hãy tự nói câu thoại của bạn bằng tiếng Nhật...',
+                        isEnglish
+                            ? 'Hãy tự nói câu thoại của bạn bằng tiếng Anh...'
+                            : 'Hãy tự nói câu thoại của bạn bằng tiếng Nhật...',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontStyle: FontStyle.italic,
                           color: theme.textTheme.bodySmall?.color,
                         ),
                       )
                     else ...[
-                      FuriganaText(
-                        text: line.textJp,
-                        readings: readings,
-                        fullReading: line.reading,
-                        showFurigana: settings.showReading,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                      if (isEnglish)
+                        Text(
+                          line.textJp,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        )
+                      else
+                        FuriganaText(
+                          text: line.textJp,
+                          readings: readings,
+                          fullReading: line.reading,
+                          showFurigana: settings.showReading,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
                       if (settings.showMeaningVi) ...[
                         const SizedBox(height: 4),
                         Text(

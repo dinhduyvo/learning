@@ -15,6 +15,10 @@ class LessonSectionStatus {
   final int kanjiTotalCount;
   final int kaiwaTotalCount;
   final bool kaiwaDone;
+  final bool hasReading;
+  final bool readingDone;
+  final int? quizScore;
+  final String language;
   final String lessonStatus;
 
   const LessonSectionStatus({
@@ -28,6 +32,10 @@ class LessonSectionStatus {
     required this.kanjiTotalCount,
     required this.kaiwaTotalCount,
     required this.kaiwaDone,
+    this.hasReading = false,
+    this.readingDone = false,
+    this.quizScore,
+    this.language = 'ja',
     required this.lessonStatus,
   });
 
@@ -40,15 +48,21 @@ class LessonSectionStatus {
       grammarTotalCount == 0 || grammarDoneCount >= grammarTotalCount;
   bool get isKanjiDone => kanjiTotalCount == 0 || kanjiDoneCount >= kanjiTotalCount;
   bool get isKaiwaDone => kaiwaTotalCount == 0 || kaiwaDone;
+  bool get isReadingDone => !hasReading || readingDone;
 
-  bool get allSectionsDone =>
-      isVocabDone && isGrammarDone && isKanjiDone && isKaiwaDone;
+  bool get allSectionsDone => language == 'en'
+      ? isVocabDone && isGrammarDone && isKaiwaDone && isReadingDone
+      : isVocabDone && isGrammarDone && isKanjiDone && isKaiwaDone;
 
-  int get completedSectionsCount =>
-      (isVocabDone ? 1 : 0) +
-      (isGrammarDone ? 1 : 0) +
-      (isKanjiDone ? 1 : 0) +
-      (isKaiwaDone ? 1 : 0);
+  int get completedSectionsCount => language == 'en'
+      ? (isVocabDone ? 1 : 0) +
+          (isGrammarDone ? 1 : 0) +
+          (isKaiwaDone ? 1 : 0) +
+          (isReadingDone ? 1 : 0)
+      : (isVocabDone ? 1 : 0) +
+          (isGrammarDone ? 1 : 0) +
+          (isKanjiDone ? 1 : 0) +
+          (isKaiwaDone ? 1 : 0);
 
   LessonSectionStatus copyWith({
     Set<String>? masteredVocabIds,
@@ -61,6 +75,10 @@ class LessonSectionStatus {
     int? kanjiTotalCount,
     int? kaiwaTotalCount,
     bool? kaiwaDone,
+    bool? hasReading,
+    bool? readingDone,
+    int? quizScore,
+    String? language,
     String? lessonStatus,
   }) {
     return LessonSectionStatus(
@@ -74,6 +92,10 @@ class LessonSectionStatus {
       kanjiTotalCount: kanjiTotalCount ?? this.kanjiTotalCount,
       kaiwaTotalCount: kaiwaTotalCount ?? this.kaiwaTotalCount,
       kaiwaDone: kaiwaDone ?? this.kaiwaDone,
+      hasReading: hasReading ?? this.hasReading,
+      readingDone: readingDone ?? this.readingDone,
+      quizScore: quizScore ?? this.quizScore,
+      language: language ?? this.language,
       lessonStatus: lessonStatus ?? this.lessonStatus,
     );
   }
@@ -99,6 +121,7 @@ class StudyRepository {
     required String status,
     int? quizScore,
     bool? kaiwaDone,
+    bool? readingDone,
   }) async {
     final existing = await (_db.select(_db.lessonProgress)
           ..where((p) => p.userId.equals(userId) & p.lessonId.equals(lessonId)))
@@ -114,6 +137,7 @@ class StudyRepository {
               status: Value(status),
               quizScore: Value(quizScore),
               kaiwaDone: Value(kaiwaDone ?? false),
+              readingDone: Value(readingDone ?? false),
               updatedAt: Value(now),
             ),
           );
@@ -125,6 +149,7 @@ class StudyRepository {
           status: Value(status),
           quizScore: Value(quizScore ?? existing.quizScore),
           kaiwaDone: Value(kaiwaDone ?? existing.kaiwaDone),
+          readingDone: Value(readingDone ?? existing.readingDone),
           updatedAt: Value(now),
         ),
       );
@@ -187,6 +212,13 @@ class StudyRepository {
       }
     }
 
+    final lesson = await (_db.select(_db.lessons)
+          ..where((l) => l.id.equals(lessonId)))
+        .getSingleOrNull();
+    final readingPassage = await (_db.select(_db.readingPassages)
+          ..where((r) => r.lessonId.equals(lessonId)))
+        .getSingleOrNull();
+
     final progress = await (_db.select(_db.lessonProgress)
           ..where((p) => p.userId.equals(userId) & p.lessonId.equals(lessonId)))
         .getSingleOrNull();
@@ -202,6 +234,10 @@ class StudyRepository {
       kanjiTotalCount: kanjiIds.length,
       kaiwaTotalCount: kaiwaCount,
       kaiwaDone: progress?.kaiwaDone ?? false,
+      hasReading: readingPassage != null,
+      readingDone: progress?.readingDone ?? false,
+      quizScore: progress?.quizScore,
+      language: lesson?.language ?? 'ja',
       lessonStatus: progress?.status ?? 'not_started',
     );
   }
@@ -332,6 +368,27 @@ class StudyRepository {
       lessonId: lessonId,
       status: existing?.status ?? 'in_progress',
       kaiwaDone: isDone,
+    );
+
+    return _syncLessonCompletion(userId: userId, lessonId: lessonId);
+  }
+
+  /// Saves Reading quiz score (0-100), marks readingDone = true, and syncs lesson status.
+  Future<LessonSectionStatus> submitReadingQuiz({
+    required String userId,
+    required String lessonId,
+    required int scorePercent,
+  }) async {
+    final existing = await (_db.select(_db.lessonProgress)
+          ..where((p) => p.userId.equals(userId) & p.lessonId.equals(lessonId)))
+        .getSingleOrNull();
+
+    await upsertLessonProgress(
+      userId: userId,
+      lessonId: lessonId,
+      status: existing?.status ?? 'in_progress',
+      quizScore: scorePercent.clamp(0, 100),
+      readingDone: true,
     );
 
     return _syncLessonCompletion(userId: userId, lessonId: lessonId);
