@@ -60,6 +60,7 @@ class AuthRepository {
         );
 
     await _session.setCurrentUserId(userId);
+    await _session.setNeedsCourseOnboarding(userId, true);
     return (_db.select(_db.users)..where((u) => u.id.equals(userId))).getSingle();
   }
 
@@ -77,6 +78,7 @@ class AuthRepository {
     }
 
     await _session.setCurrentUserId(user.id);
+    await _session.setNeedsCourseOnboarding(user.id, false);
     return user;
   }
 
@@ -85,6 +87,15 @@ class AuthRepository {
     if (userId == null) return null;
     return (_db.select(_db.users)..where((u) => u.id.equals(userId)))
         .getSingleOrNull();
+  }
+
+  Future<bool> needsCourseOnboarding(String userId) =>
+      _session.needsCourseOnboarding(userId);
+
+  Future<User> completeCourseOnboarding(String userId, String level) async {
+    await updateTargetLevel(userId, level);
+    await _session.setNeedsCourseOnboarding(userId, false);
+    return (_db.select(_db.users)..where((u) => u.id.equals(userId))).getSingle();
   }
 
   Future<void> updateTargetLevel(String userId, String level) async {

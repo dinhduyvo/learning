@@ -6,6 +6,7 @@ import 'core/session/session_service.dart';
 import 'core/settings/display_settings.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_screen.dart';
+import 'features/curriculum/course_onboarding_screen.dart';
 import 'features/curriculum/home_screen.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/curriculum_repository.dart';
@@ -22,12 +23,15 @@ Future<void> main() async {
   final curriculumRepo = CurriculumRepository(db);
   final studyRepo = StudyRepository(db);
   final currentUser = await authRepo.getCurrentUser();
+  final initialNeedsOnboarding = currentUser != null &&
+      await authRepo.needsCourseOnboarding(currentUser.id);
   final displaySettings = DisplaySettingsController();
   await displaySettings.load();
 
   runApp(
     JpLearningApp(
       initialUser: currentUser,
+      initialNeedsOnboarding: initialNeedsOnboarding,
       authRepository: authRepo,
       curriculumRepository: curriculumRepo,
       studyRepository: studyRepo,
@@ -38,6 +42,7 @@ Future<void> main() async {
 
 class JpLearningApp extends StatefulWidget {
   final User? initialUser;
+  final bool initialNeedsOnboarding;
   final AuthRepository authRepository;
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
@@ -46,6 +51,7 @@ class JpLearningApp extends StatefulWidget {
   const JpLearningApp({
     super.key,
     required this.initialUser,
+    this.initialNeedsOnboarding = false,
     required this.authRepository,
     required this.curriculumRepository,
     required this.studyRepository,
@@ -58,12 +64,25 @@ class JpLearningApp extends StatefulWidget {
 
 class _JpLearningAppState extends State<JpLearningApp> {
   User? _currentUser;
+  bool _needsOnboarding = false;
   ThemeMode _themeMode = ThemeMode.system;
 
   @override
   void initState() {
     super.initState();
     _currentUser = widget.initialUser;
+    _needsOnboarding =
+        widget.initialUser != null && widget.initialNeedsOnboarding;
+  }
+
+  Future<void> _handleAuthenticated(User user) async {
+    final needsOnboarding =
+        await widget.authRepository.needsCourseOnboarding(user.id);
+    if (!mounted) return;
+    setState(() {
+      _currentUser = user;
+      _needsOnboarding = needsOnboarding;
+    });
   }
 
   void _toggleTheme() {
@@ -89,19 +108,34 @@ class _JpLearningAppState extends State<JpLearningApp> {
       home: _currentUser == null
           ? AuthScreen(
               authRepository: widget.authRepository,
-              onAuthenticated: (user) => setState(() => _currentUser = user),
+              onAuthenticated: _handleAuthenticated,
               themeMode: _themeMode,
               onToggleTheme: _toggleTheme,
             )
-          : HomeScreen(
-              user: _currentUser!,
-              authRepository: widget.authRepository,
-              curriculumRepository: widget.curriculumRepository,
-              studyRepository: widget.studyRepository,
-              onLoggedOut: () => setState(() => _currentUser = null),
-              themeMode: _themeMode,
-              onToggleTheme: _toggleTheme,
-            ),
+          : _needsOnboarding
+              ? CourseOnboardingScreen(
+                  user: _currentUser!,
+                  authRepository: widget.authRepository,
+                  curriculumRepository: widget.curriculumRepository,
+                  onCompleted: (updatedUser) => setState(() {
+                    _currentUser = updatedUser;
+                    _needsOnboarding = false;
+                  }),
+                  themeMode: _themeMode,
+                  onToggleTheme: _toggleTheme,
+                )
+              : HomeScreen(
+                  user: _currentUser!,
+                  authRepository: widget.authRepository,
+                  curriculumRepository: widget.curriculumRepository,
+                  studyRepository: widget.studyRepository,
+                  onLoggedOut: () => setState(() {
+                    _currentUser = null;
+                    _needsOnboarding = false;
+                  }),
+                  themeMode: _themeMode,
+                  onToggleTheme: _toggleTheme,
+                ),
       ),
     );
   }
