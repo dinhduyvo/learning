@@ -222,10 +222,14 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          actions: const [DisplayToggleButtons()],
+          actions: const [
+            DisplayToggleButtons(),
+            SizedBox(width: 8),
+          ],
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.center,
+            dividerColor: colors.outline,
             tabs: [
               Tab(text: 'Từ vựng (${detail.vocab.length})'),
               Tab(text: 'Ngữ pháp (${detail.grammar.length})'),
@@ -248,7 +252,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _LessonSummaryBanner(detail: detail),
+                          _LessonSummaryBanner(
+                            detail: detail,
+                            status: _status,
+                          ),
                           if (detail.vocab.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             _FlashcardLaunchCard(
@@ -396,10 +403,23 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                               ),
                             );
                           }
+                          final currentLine = detail.kaiwa[index - 1];
+                          final firstSpeaker = detail.kaiwa.first.speakerName;
+                          final isRight =
+                              currentLine.speakerName != firstSpeaker;
+                          final prevSpeaker = index > 1
+                              ? detail.kaiwa[index - 2].speakerName
+                              : null;
+                          final showHeader = prevSpeaker != currentLine.speakerName;
+
                           return Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _KaiwaPreviewCard(
-                              line: detail.kaiwa[index - 1],
+                            padding: EdgeInsets.only(
+                              top: index == 1 ? 0 : (showHeader ? 12 : 4),
+                            ),
+                            child: _KaiwaChatBubble(
+                              line: currentLine,
+                              isRight: isRight,
+                              showSpeakerHeader: showHeader,
                               isActive: _activeKaiwaIndex == index - 1,
                             ),
                           );
@@ -411,7 +431,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         ),
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
-            color: theme.scaffoldBackgroundColor,
+            color: colors.surface,
             border: Border(top: BorderSide(color: colors.outline)),
           ),
           child: SafeArea(
@@ -460,13 +480,37 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 
 class _LessonSummaryBanner extends StatelessWidget {
   final LessonDetailData detail;
+  final String status;
 
-  const _LessonSummaryBanner({required this.detail});
+  const _LessonSummaryBanner({
+    required this.detail,
+    required this.status,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final Color statusColor;
+    final String statusLabel;
+    final IconData statusIcon;
+
+    switch (status) {
+      case 'completed':
+        statusColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+        statusLabel = 'Hoàn thành';
+        statusIcon = Icons.check_circle_rounded;
+      case 'in_progress':
+        statusColor = isDark ? AppPalette.amberSoft : AppPalette.amber;
+        statusLabel = 'Đang học';
+        statusIcon = Icons.timelapse_rounded;
+      default:
+        statusColor = theme.textTheme.bodySmall?.color ?? colors.outline;
+        statusLabel = 'Chưa học';
+        statusIcon = Icons.radio_button_unchecked_rounded;
+    }
 
     return Card(
       child: Padding(
@@ -484,12 +528,36 @@ class _LessonSummaryBanner extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    '${detail.lesson.level} • Bài ${detail.lesson.lessonNumber}',
+                    'JLPT ${detail.lesson.level} • Bài ${detail.lesson.lessonNumber}',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: colors.primary,
                     ),
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(statusIcon, size: 13, color: statusColor),
+                      const SizedBox(width: 4),
+                      Text(
+                        statusLabel,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: statusColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -927,12 +995,16 @@ class _EmptyTabState extends StatelessWidget {
   }
 }
 
-class _KaiwaPreviewCard extends StatelessWidget {
+class _KaiwaChatBubble extends StatelessWidget {
   final KaiwaLine line;
+  final bool isRight;
+  final bool showSpeakerHeader;
   final bool isActive;
 
-  const _KaiwaPreviewCard({
+  const _KaiwaChatBubble({
     required this.line,
+    required this.isRight,
+    required this.showSpeakerHeader,
     this.isActive = false,
   });
 
@@ -947,84 +1019,157 @@ class _KaiwaPreviewCard extends StatelessWidget {
         ? (isDark ? AppPalette.indigoSoft : AppPalette.indigo)
         : (isDark ? AppPalette.sakuraSoft : AppPalette.sakura);
 
-    return Card(
-      color: isActive ? colors.primary.withValues(alpha: 0.08) : null,
-      shape: isActive
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: BorderSide(color: colors.primary, width: 1.5),
-            )
-          : null,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 3,
+    final initial = line.speakerName.trim().isNotEmpty
+        ? line.speakerName.trim().substring(0, 1).toUpperCase()
+        : '?';
+
+    final bubbleRadius = BorderRadius.only(
+      topLeft: Radius.circular(!isRight && showSpeakerHeader ? 4 : 18),
+      topRight: Radius.circular(isRight && showSpeakerHeader ? 4 : 18),
+      bottomLeft: const Radius.circular(18),
+      bottomRight: const Radius.circular(18),
+    );
+
+    final bubbleBg = isActive
+        ? colors.primary.withValues(alpha: isDark ? 0.24 : 0.12)
+        : (isRight
+            ? speakerColor.withValues(alpha: isDark ? 0.18 : 0.09)
+            : colors.surface);
+
+    final bubbleBorder = isActive
+        ? colors.primary
+        : (isRight
+            ? speakerColor.withValues(alpha: isDark ? 0.42 : 0.26)
+            : colors.outline);
+
+    final avatar = showSpeakerHeader
+        ? CircleAvatar(
+            radius: 15,
+            backgroundColor: speakerColor.withValues(alpha: 0.16),
+            foregroundColor: speakerColor,
+            child: Text(
+              initial,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          )
+        : const SizedBox(width: 30);
+
+    final bubble = Material(
+      color: bubbleBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: bubbleRadius,
+        side: BorderSide(
+          color: bubbleBorder,
+          width: isActive ? 1.6 : 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => JapaneseTtsService.instance.speakWithGender(
+          line.textJp,
+          gender: line.speakerGender,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      line.textJp,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.35,
+                      ),
+                    ),
                   ),
-                  decoration: BoxDecoration(
-                    color: speakerColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(8),
+                  const SizedBox(width: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(
+                      isActive
+                          ? Icons.graphic_eq_rounded
+                          : Icons.volume_up_rounded,
+                      size: 17,
+                      color: isActive ? colors.primary : speakerColor,
+                    ),
+                  ),
+                ],
+              ),
+              if (settings.showReading && line.reading.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  line.reading,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.primary,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ],
+              if (settings.showMeaningVi) ...[
+                const SizedBox(height: 5),
+                Text(
+                  line.meaningVi,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return Row(
+      mainAxisAlignment:
+          isRight ? MainAxisAlignment.end : MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (!isRight) ...[
+          avatar,
+          const SizedBox(width: 8),
+        ] else
+          const SizedBox(width: 40),
+        Flexible(
+          child: Column(
+            crossAxisAlignment:
+                isRight ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+            children: [
+              if (showSpeakerHeader) ...[
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: 4,
+                    right: 4,
+                    bottom: 4,
                   ),
                   child: Text(
                     line.speakerName,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       color: speakerColor,
                     ),
                   ),
                 ),
-                const Spacer(),
-                IconButton(
-                  tooltip: 'Phát âm câu thoại',
-                  visualDensity: VisualDensity.compact,
-                  constraints:
-                      const BoxConstraints(minWidth: 32, minHeight: 32),
-                  padding: const EdgeInsets.all(4),
-                  icon: Icon(
-                    Icons.volume_up_rounded,
-                    size: 20,
-                    color: colors.primary,
-                  ),
-                  onPressed: () => JapaneseTtsService.instance.speakWithGender(
-                    line.textJp,
-                    gender: line.speakerGender,
-                  ),
-                ),
               ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              line.textJp,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            if (settings.showReading && line.reading.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                line.reading,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.primary,
-                ),
-              ),
+              bubble,
             ],
-            if (settings.showMeaningVi) ...[
-              const SizedBox(height: 6),
-              Text(
-                line.meaningVi,
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-          ],
+          ),
         ),
-      ),
+        if (isRight) ...[
+          const SizedBox(width: 8),
+          avatar,
+        ] else
+          const SizedBox(width: 40),
+      ],
     );
   }
 }

@@ -206,7 +206,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Lộ trình N5 – N4 • Từ vựng, Ngữ pháp, Kanji & SRS',
+                      'Lộ trình JLPT • Từ vựng, Ngữ pháp, Kanji & SRS',
                       style: theme.textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),
