@@ -301,43 +301,61 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                   ),
                 ),
 
-              // Drawing Canvas (+ Reference Kanji when revealed)
+              // Drawing Canvas (+ Reference Kanji side-by-side when revealed)
               LayoutBuilder(
                 builder: (context, constraints) {
                   final screenHeight = MediaQuery.sizeOf(context).height;
                   final targetSize = (screenHeight * 0.43).clamp(220.0, 330.0);
                   final canvasSize =
                       math.min(constraints.maxWidth, targetSize).toDouble();
-                  final answerSize = math.min(canvasSize, 220.0);
-                  return Center(
-                    child: Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 14,
-                      runSpacing: 14,
+
+                  if (_isRevealed) {
+                    const gap = 12.0;
+                    final pairSize = math
+                        .min((constraints.maxWidth - gap) / 2,
+                            math.min(canvasSize, 200.0))
+                        .toDouble();
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _GenkouyoushiCanvas(
-                          size: canvasSize,
+                          size: pairSize,
                           character: widget.kanji[_currentIndex].character,
                           strokes: _strokes,
                           referenceStrokes: _currentReferenceStrokes,
                           showHint: _showHint,
-                          enabled: !_isRevealed,
+                          enabled: false,
                           onStrokeStart: _startStroke,
                           onStrokeUpdate: _appendStrokePoint,
                           onStrokeEnd: _endStroke,
                           onStrokeCancel: _cancelCurrentStroke,
                         ),
-                        if (_isRevealed)
-                          _KanjiAnswerCard(
-                            size: answerSize,
-                            character: widget.kanji[_currentIndex].character,
-                          ),
+                        const SizedBox(width: gap),
+                        _KanjiAnswerCard(
+                          size: pairSize,
+                          character: widget.kanji[_currentIndex].character,
+                        ),
                       ],
+                    );
+                  }
+
+                  return Center(
+                    child: _GenkouyoushiCanvas(
+                      size: canvasSize,
+                      character: widget.kanji[_currentIndex].character,
+                      strokes: _strokes,
+                      referenceStrokes: _currentReferenceStrokes,
+                      showHint: _showHint,
+                      enabled: true,
+                      onStrokeStart: _startStroke,
+                      onStrokeUpdate: _appendStrokePoint,
+                      onStrokeEnd: _endStroke,
+                      onStrokeCancel: _cancelCurrentStroke,
                     ),
                   );
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
               if (_strokeFeedback != null && !_isRevealed) ...[
                 Container(
@@ -421,13 +439,13 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
-                      vertical: 10,
+                      vertical: 7,
                     ),
                     decoration: BoxDecoration(
                       color:
                           (isDark ? AppPalette.matchaSoft : AppPalette.matcha)
                               .withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color:
                             (isDark ? AppPalette.matchaSoft : AppPalette.matcha)
@@ -439,16 +457,16 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                       children: [
                         Icon(
                           Icons.check_circle_rounded,
-                          size: 20,
+                          size: 18,
                           color: isDark
                               ? AppPalette.matchaSoft
                               : AppPalette.matcha,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             'Chính xác! Đã viết đúng nét và thứ tự.',
-                            style: theme.textTheme.bodyMedium?.copyWith(
+                            style: theme.textTheme.bodySmall?.copyWith(
                               color: isDark
                                   ? AppPalette.matchaSoft
                                   : AppPalette.matcha,
@@ -459,7 +477,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                 ],
                 if (_errorMessage != null) ...[
                   Container(
@@ -480,14 +498,14 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                 ],
                 Text(
                   'Tự đánh giá mức độ ghi nhớ?',
                   style: theme.textTheme.bodySmall,
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
