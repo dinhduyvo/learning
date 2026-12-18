@@ -13,6 +13,10 @@ class KanjiFlashcardSheet extends StatefulWidget {
   final String lessonTitle;
   final List<KanjiItem> kanji;
   final StudyRepository studyRepository;
+  final Set<String> masteredIds;
+  final Future<void> Function(String itemId, bool isDone)? onToggleMastered;
+  final Set<String> favoriteIds;
+  final Future<void> Function(String itemId, bool isFavorite)? onToggleFavorite;
 
   const KanjiFlashcardSheet({
     super.key,
@@ -20,6 +24,10 @@ class KanjiFlashcardSheet extends StatefulWidget {
     required this.lessonTitle,
     required this.kanji,
     required this.studyRepository,
+    this.masteredIds = const {},
+    this.onToggleMastered,
+    this.favoriteIds = const {},
+    this.onToggleFavorite,
   });
 
   @override
@@ -33,14 +41,38 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
   bool _isFlipped = false;
   bool _isFinished = false;
   int _reviewedCount = 0;
+  late Set<String> _favoriteIds;
 
   @override
   void initState() {
     super.initState();
+    _favoriteIds = Set<String>.from(widget.favoriteIds);
     _flipController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 320),
     );
+  }
+
+  Future<void> _toggleCurrentFavorite() async {
+    final item = widget.kanji[_currentIndex];
+    final nextFav = !_favoriteIds.contains(item.id);
+    setState(() {
+      if (nextFav) {
+        _favoriteIds.add(item.id);
+      } else {
+        _favoriteIds.remove(item.id);
+      }
+    });
+    if (widget.onToggleFavorite != null) {
+      await widget.onToggleFavorite!(item.id, nextFav);
+    } else {
+      await widget.studyRepository.setItemFavorite(
+        userId: widget.userId,
+        itemType: 'kanji',
+        itemId: item.id,
+        isFavorite: nextFav,
+      );
+    }
   }
 
   @override
@@ -58,7 +90,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
     }
   }
 
-  Future<void> _rateAndNext(int quality) async {
+  Future<void> _rateAndNext(int quality, bool isMastered) async {
     final item = widget.kanji[_currentIndex];
     await widget.studyRepository.recordSrsReview(
       userId: widget.userId,
@@ -66,6 +98,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
       itemId: item.id,
       quality: quality,
     );
+    await widget.onToggleMastered?.call(item.id, isMastered);
 
     if (!mounted) return;
     setState(() {
@@ -233,6 +266,11 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
                 fontWeight: FontWeight.w700,
               ),
             ),
+            const SizedBox(width: 6),
+            _KanjiFavoriteIconButton(
+              isFavorite: _favoriteIds.contains(item.id),
+              onTap: _toggleCurrentFavorite,
+            ),
           ],
         ),
         const SizedBox(height: 18),
@@ -276,27 +314,15 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
           Row(
             children: [
               _RateButton(
-                label: 'Quên',
+                label: 'Chưa thuộc',
                 color: isDark ? AppPalette.sakuraSoft : AppPalette.sakura,
-                onTap: () => _rateAndNext(1),
+                onTap: () => _rateAndNext(1, false),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               _RateButton(
-                label: 'Khó',
-                color: isDark ? AppPalette.amberSoft : AppPalette.amber,
-                onTap: () => _rateAndNext(3),
-              ),
-              const SizedBox(width: 8),
-              _RateButton(
-                label: 'Nhớ',
-                color: isDark ? AppPalette.indigoSoft : AppPalette.indigo,
-                onTap: () => _rateAndNext(4),
-              ),
-              const SizedBox(width: 8),
-              _RateButton(
-                label: 'Rất dễ',
+                label: 'Đã thuộc',
                 color: isDark ? AppPalette.matchaSoft : AppPalette.matcha,
-                onTap: () => _rateAndNext(5),
+                onTap: () => _rateAndNext(5, true),
               ),
             ],
           ),
@@ -428,6 +454,33 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _KanjiFavoriteIconButton extends StatelessWidget {
+  final bool isFavorite;
+  final VoidCallback onTap;
+
+  const _KanjiFavoriteIconButton({
+    required this.isFavorite,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final favColor = isDark ? AppPalette.sakuraSoft : AppPalette.sakura;
+
+    return IconButton(
+      tooltip: isFavorite ? 'Bỏ yêu thích' : 'Yêu thích để học lại sau',
+      onPressed: onTap,
+      visualDensity: VisualDensity.compact,
+      icon: Icon(
+        isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+        color: isFavorite ? favColor : Theme.of(context).colorScheme.outline,
+        size: 22,
       ),
     );
   }

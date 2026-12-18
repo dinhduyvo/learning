@@ -8,6 +8,8 @@ class LessonSectionStatus {
   final Set<String> masteredVocabIds;
   final Set<String> masteredGrammarIds;
   final Set<String> masteredKanjiIds;
+  final Set<String> favoriteVocabIds;
+  final Set<String> favoriteKanjiIds;
   final int vocabTotalCount;
   final int grammarTotalCount;
   final int kanjiTotalCount;
@@ -19,6 +21,8 @@ class LessonSectionStatus {
     required this.masteredVocabIds,
     required this.masteredGrammarIds,
     required this.masteredKanjiIds,
+    this.favoriteVocabIds = const {},
+    this.favoriteKanjiIds = const {},
     required this.vocabTotalCount,
     required this.grammarTotalCount,
     required this.kanjiTotalCount,
@@ -50,6 +54,8 @@ class LessonSectionStatus {
     Set<String>? masteredVocabIds,
     Set<String>? masteredGrammarIds,
     Set<String>? masteredKanjiIds,
+    Set<String>? favoriteVocabIds,
+    Set<String>? favoriteKanjiIds,
     int? vocabTotalCount,
     int? grammarTotalCount,
     int? kanjiTotalCount,
@@ -61,6 +67,8 @@ class LessonSectionStatus {
       masteredVocabIds: masteredVocabIds ?? this.masteredVocabIds,
       masteredGrammarIds: masteredGrammarIds ?? this.masteredGrammarIds,
       masteredKanjiIds: masteredKanjiIds ?? this.masteredKanjiIds,
+      favoriteVocabIds: favoriteVocabIds ?? this.favoriteVocabIds,
+      favoriteKanjiIds: favoriteKanjiIds ?? this.favoriteKanjiIds,
       vocabTotalCount: vocabTotalCount ?? this.vocabTotalCount,
       grammarTotalCount: grammarTotalCount ?? this.grammarTotalCount,
       kanjiTotalCount: kanjiTotalCount ?? this.kanjiTotalCount,
@@ -149,23 +157,33 @@ class StudyRepository {
         .length;
 
     final masteryRows = await (_db.select(_db.itemMastery)
-          ..where((m) => m.userId.equals(userId) & m.isDone.equals(true)))
+          ..where((m) =>
+              m.userId.equals(userId) &
+              (m.isDone.equals(true) | m.isFavorite.equals(true))))
         .get();
 
     final masteredVocabIds = <String>{};
     final masteredGrammarIds = <String>{};
     final masteredKanjiIds = <String>{};
+    final favoriteVocabIds = <String>{};
+    final favoriteKanjiIds = <String>{};
 
     for (final row in masteryRows) {
       switch (row.itemType) {
         case 'vocab':
-          if (vocabIds.contains(row.itemId)) masteredVocabIds.add(row.itemId);
+          if (vocabIds.contains(row.itemId)) {
+            if (row.isDone) masteredVocabIds.add(row.itemId);
+            if (row.isFavorite) favoriteVocabIds.add(row.itemId);
+          }
         case 'grammar':
-          if (grammarIds.contains(row.itemId)) {
+          if (row.isDone && grammarIds.contains(row.itemId)) {
             masteredGrammarIds.add(row.itemId);
           }
         case 'kanji':
-          if (kanjiIds.contains(row.itemId)) masteredKanjiIds.add(row.itemId);
+          if (kanjiIds.contains(row.itemId)) {
+            if (row.isDone) masteredKanjiIds.add(row.itemId);
+            if (row.isFavorite) favoriteKanjiIds.add(row.itemId);
+          }
       }
     }
 
@@ -177,6 +195,8 @@ class StudyRepository {
       masteredVocabIds: masteredVocabIds,
       masteredGrammarIds: masteredGrammarIds,
       masteredKanjiIds: masteredKanjiIds,
+      favoriteVocabIds: favoriteVocabIds,
+      favoriteKanjiIds: favoriteKanjiIds,
       vocabTotalCount: vocabIds.length,
       grammarTotalCount: grammarIds.length,
       kanjiTotalCount: kanjiIds.length,
@@ -225,6 +245,76 @@ class StudyRepository {
     }
 
     return _syncLessonCompletion(userId: userId, lessonId: lessonId);
+  }
+
+  /// Toggles favourite state for a vocab or kanji item so users can review it later.
+  Future<void> setItemFavorite({
+    required String userId,
+    required String itemType,
+    required String itemId,
+    required bool isFavorite,
+  }) async {
+    final existing = await (_db.select(_db.itemMastery)
+          ..where((m) =>
+              m.userId.equals(userId) &
+              m.itemType.equals(itemType) &
+              m.itemId.equals(itemId)))
+        .getSingleOrNull();
+
+    final now = DateTime.now();
+    if (existing == null) {
+      await _db.into(_db.itemMastery).insert(
+            ItemMasteryCompanion.insert(
+              id: _uuid.v4(),
+              userId: userId,
+              itemType: itemType,
+              itemId: itemId,
+              isFavorite: Value(isFavorite),
+              updatedAt: Value(now),
+            ),
+          );
+    } else {
+      await (_db.update(_db.itemMastery)
+            ..where((m) => m.id.equals(existing.id)))
+          .write(
+        ItemMasteryCompanion(
+          isFavorite: Value(isFavorite),
+          updatedAt: Value(now),
+        ),
+      );
+    }
+  }
+
+  /// Returns all favourited vocabulary items for [userId].
+  Future<List<VocabItem>> getFavoriteVocabItems(String userId) async {
+    final query = _db.select(_db.vocabItems).join([
+      innerJoin(
+        _db.itemMastery,
+        _db.itemMastery.itemId.equalsExp(_db.vocabItems.id),
+      ),
+    ])
+      ..where(_db.itemMastery.userId.equals(userId) &
+          _db.itemMastery.itemType.equals('vocab') &
+          _db.itemMastery.isFavorite.equals(true))
+      ..orderBy([OrderingTerm.desc(_db.itemMastery.updatedAt)]);
+    final rows = await query.get();
+    return rows.map((row) => row.readTable(_db.vocabItems)).toList();
+  }
+
+  /// Returns all favourited Kanji items for [userId].
+  Future<List<KanjiItem>> getFavoriteKanjiItems(String userId) async {
+    final query = _db.select(_db.kanjiItems).join([
+      innerJoin(
+        _db.itemMastery,
+        _db.itemMastery.itemId.equalsExp(_db.kanjiItems.id),
+      ),
+    ])
+      ..where(_db.itemMastery.userId.equals(userId) &
+          _db.itemMastery.itemType.equals('kanji') &
+          _db.itemMastery.isFavorite.equals(true))
+      ..orderBy([OrderingTerm.desc(_db.itemMastery.updatedAt)]);
+    final rows = await query.get();
+    return rows.map((row) => row.readTable(_db.kanjiItems)).toList();
   }
 
   /// Toggles Kaiwa section completion for [lessonId] and syncs lesson status.

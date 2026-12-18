@@ -140,6 +140,7 @@ class ItemMastery extends Table {
   TextColumn get itemType => text()(); // 'vocab' | 'grammar' | 'kanji'
   TextColumn get itemId => text()();
   BoolColumn get isDone => boolean().withDefault(const Constant(false))();
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override

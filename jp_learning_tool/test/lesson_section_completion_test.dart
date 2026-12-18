@@ -427,8 +427,8 @@ void main() {
     expect(find.text('Đã hoàn thành (Chạm để học lại)'), findsNothing);
     expect(find.text('Đang học'), findsOneWidget);
 
-    // Tab 1: Vocab -> tap "Đã thuộc"
-    await tester.tap(find.text('Đã thuộc'));
+    // Tab 1: Vocab -> tap vocab card to mark mastered
+    await tester.tap(find.text('水'));
     await tester.pumpAndSettle();
     expect(find.text('Từ vựng 1/1'), findsOneWidget);
 
@@ -438,10 +438,10 @@ void main() {
     await tester.tap(find.text('Đã hiểu'));
     await tester.pumpAndSettle();
 
-    // Tab 3: Kanji -> tap "Đã thuộc"
+    // Tab 3: Kanji -> tap kanji card to mark mastered
     await tester.tap(find.text('Kanji (1)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Đã thuộc'));
+    await tester.tap(find.text('THỦY'));
     await tester.pumpAndSettle();
 
     // Tab 4: Kaiwa -> tap "Đã xong"
@@ -453,16 +453,135 @@ void main() {
     var progress = (await studyRepo.getProgressMap(user.id))['test_lesson']!;
     expect(progress.status, 'completed');
 
-    // Switch back to Tab 1 to verify banner shows "Hoàn thành" and unmark vocab
+    // Switch back to Tab 1 to verify banner shows "Hoàn thành" and tap vocab card to unmark
     await tester.tap(find.text('Từ vựng (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Hoàn thành'), findsOneWidget);
 
-    await tester.tap(find.text('Đã thuộc'));
+    await tester.tap(find.text('水'));
     await tester.pumpAndSettle();
     expect(find.text('Đang học'), findsOneWidget);
 
     progress = (await studyRepo.getProgressMap(user.id))['test_lesson']!;
     expect(progress.status, 'in_progress');
+  });
+
+  testWidgets('VocabFlashcardSheet and KanjiFlashcardSheet toggle mastery and sync lesson section status',
+      (tester) async {
+    final user = await authRepo.register(
+      username: 'flashcard_mastery_tester',
+      password: 'password',
+      displayName: 'Flashcard Mastery Tester',
+    );
+
+    await db.into(db.lessons).insert(
+          LessonsCompanion.insert(
+            id: 'fc_lesson',
+            level: 'N5',
+            lessonNumber: 97,
+            title: 'Flashcard Mastery Lesson',
+          ),
+        );
+    await db.into(db.vocabItems).insert(
+          VocabItemsCompanion.insert(
+            id: 'fc_v1',
+            lessonId: 'fc_lesson',
+            word: '山',
+            reading: 'やま',
+            meaning: 'núi',
+          ),
+        );
+    await db.into(db.kanjiItems).insert(
+          KanjiItemsCompanion.insert(
+            id: 'fc_k1',
+            lessonId: 'fc_lesson',
+            character: '山',
+            meaning: 'SƠN',
+            strokes: const Value(3),
+          ),
+        );
+
+    final controller = DisplaySettingsController();
+    await tester.pumpWidget(
+      DisplaySettingsScope(
+        controller: controller,
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: LessonDetailScreen(
+            userId: user.id,
+            lessonId: 'fc_lesson',
+            initialStatus: 'not_started',
+            curriculumRepository: curriculumRepo,
+            studyRepository: studyRepo,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open VocabFlashcardSheet, favourite the card, flip, and mark "Đã thuộc"
+    await tester.tap(find.text('Luyện Flashcard SRS (1 từ)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Flashcard Từ vựng (SRS)'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.favorite_border_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+
+    await tester.tap(find.text('Lật thẻ xem nghĩa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa thuộc'), findsOneWidget);
+    expect(find.text('Đã thuộc'), findsWidgets);
+
+    await tester.tap(find.text('Đã thuộc').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xong'));
+    await tester.pumpAndSettle();
+
+    var status = await studyRepo.getLessonSectionStatus(
+      userId: user.id,
+      lessonId: 'fc_lesson',
+    );
+    expect(status.isVocabDone, true);
+    expect(status.favoriteVocabIds, {'fc_v1'});
+    expect((await studyRepo.getFavoriteVocabItems(user.id)).map((v) => v.id),
+        ['fc_v1']);
+    expect(status.lessonStatus, 'in_progress');
+
+    // Switch to Kanji tab, open KanjiFlashcardSheet, favourite, flip, test "Chưa thuộc" -> then "Đã thuộc"
+    await tester.tap(find.text('Kanji (1)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Flash card'));
+    await tester.pumpAndSettle();
+    expect(find.text('Flashcard Kanji'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.favorite_border_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+
+    await tester.tap(find.text('Lật thẻ xem nghĩa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa thuộc'), findsOneWidget);
+    await tester.tap(find.text('Chưa thuộc'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ôn lại'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lật thẻ xem nghĩa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đã thuộc').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xong'));
+    await tester.pumpAndSettle();
+
+    status = await studyRepo.getLessonSectionStatus(
+      userId: user.id,
+      lessonId: 'fc_lesson',
+    );
+    expect(status.isKanjiDone, true);
+    expect(status.favoriteKanjiIds, {'fc_k1'});
+    expect((await studyRepo.getFavoriteKanjiItems(user.id)).map((k) => k.id),
+        ['fc_k1']);
+    expect(status.allSectionsDone, true);
+    expect(status.lessonStatus, 'completed');
   });
 }

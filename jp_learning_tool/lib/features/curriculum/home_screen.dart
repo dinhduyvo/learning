@@ -7,7 +7,9 @@ import '../../repositories/auth_repository.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/study_repository.dart';
 import 'lesson_detail_screen.dart';
+import 'widgets/kanji_flashcard_sheet.dart';
 import 'widgets/kanji_writing_sheet.dart';
+import 'widgets/vocab_flashcard_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   final User user;
@@ -44,6 +46,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Map<String, LessonProgressData> _progress = const {};
   int _dueSrsCount = 0;
   List<KanjiItem> _dueKanji = const [];
+  List<VocabItem> _favoriteVocab = const [];
+  List<KanjiItem> _favoriteKanji = const [];
   bool _loading = true;
 
   @override
@@ -68,6 +72,10 @@ class _HomeScreenState extends State<HomeScreen> {
         await widget.studyRepository.getDueSrsCount(widget.user.id);
     final dueKanji =
         await widget.studyRepository.getDueKanjiItems(widget.user.id);
+    final favVocab =
+        await widget.studyRepository.getFavoriteVocabItems(widget.user.id);
+    final favKanji =
+        await widget.studyRepository.getFavoriteKanjiItems(widget.user.id);
 
     if (!mounted) return;
     setState(() {
@@ -76,6 +84,8 @@ class _HomeScreenState extends State<HomeScreen> {
       _progress = progress;
       _dueSrsCount = dueCount;
       _dueKanji = dueKanji;
+      _favoriteVocab = favVocab;
+      _favoriteKanji = favKanji;
       _loading = false;
     });
   }
@@ -164,6 +174,74 @@ class _HomeScreenState extends State<HomeScreen> {
         title: 'Ôn tập Kanji đến hạn',
         kanji: _dueKanji,
         studyRepository: widget.studyRepository,
+      ),
+    );
+    if (!mounted) return;
+    await _loadData();
+  }
+
+  Future<void> _openFavoriteVocabReview() async {
+    if (_favoriteVocab.isEmpty) return;
+    final lessonById = {for (final v in _favoriteVocab) v.id: v.lessonId};
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => VocabFlashcardSheet(
+        userId: widget.user.id,
+        lessonTitle: 'Thẻ từ vựng yêu thích',
+        vocab: _favoriteVocab,
+        studyRepository: widget.studyRepository,
+        favoriteIds: {for (final v in _favoriteVocab) v.id},
+        onToggleMastered: (id, isDone) async {
+          final lessonId = lessonById[id];
+          if (lessonId != null) {
+            await widget.studyRepository.setItemMastery(
+              userId: widget.user.id,
+              lessonId: lessonId,
+              itemType: 'vocab',
+              itemId: id,
+              isDone: isDone,
+            );
+          }
+        },
+      ),
+    );
+    if (!mounted) return;
+    await _loadData();
+  }
+
+  Future<void> _openFavoriteKanjiReview() async {
+    if (_favoriteKanji.isEmpty) return;
+    final lessonById = {for (final k in _favoriteKanji) k.id: k.lessonId};
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => KanjiFlashcardSheet(
+        userId: widget.user.id,
+        lessonTitle: 'Thẻ Kanji yêu thích',
+        kanji: _favoriteKanji,
+        studyRepository: widget.studyRepository,
+        favoriteIds: {for (final k in _favoriteKanji) k.id},
+        onToggleMastered: (id, isDone) async {
+          final lessonId = lessonById[id];
+          if (lessonId != null) {
+            await widget.studyRepository.setItemMastery(
+              userId: widget.user.id,
+              lessonId: lessonId,
+              itemType: 'kanji',
+              itemId: id,
+              isDone: isDone,
+            );
+          }
+        },
       ),
     );
     if (!mounted) return;
@@ -300,6 +378,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   dueCount: _dueKanji.length,
                   onTap: _dueKanji.isNotEmpty ? _openDueKanjiReview : null,
                 ),
+                if (_favoriteVocab.isNotEmpty || _favoriteKanji.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _FavoriteReviewCard(
+                    vocabCount: _favoriteVocab.length,
+                    kanjiCount: _favoriteKanji.length,
+                    onTapVocab: _favoriteVocab.isNotEmpty
+                        ? _openFavoriteVocabReview
+                        : null,
+                    onTapKanji: _favoriteKanji.isNotEmpty
+                        ? _openFavoriteKanjiReview
+                        : null,
+                  ),
+                ],
                 const SizedBox(height: 14),
 
                 // Search Bar
@@ -693,6 +784,83 @@ class _ProgressHeroCard extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FavoriteReviewCard extends StatelessWidget {
+  final int vocabCount;
+  final int kanjiCount;
+  final VoidCallback? onTapVocab;
+  final VoidCallback? onTapKanji;
+
+  const _FavoriteReviewCard({
+    required this.vocabCount,
+    required this.kanjiCount,
+    this.onTapVocab,
+    this.onTapKanji,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final favColor = isDark ? AppPalette.sakuraSoft : AppPalette.sakura;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: favColor.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color: favColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.favorite_rounded, color: favColor, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Thẻ yêu thích',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  'Học lại các thẻ bạn đã đánh dấu',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              if (onTapVocab != null)
+                OutlinedButton(
+                  onPressed: onTapVocab,
+                  child: Text('Từ vựng ($vocabCount)'),
+                ),
+              if (onTapKanji != null)
+                OutlinedButton(
+                  onPressed: onTapKanji,
+                  child: Text('Kanji ($kanjiCount)'),
+                ),
+            ],
+          ),
         ],
       ),
     );

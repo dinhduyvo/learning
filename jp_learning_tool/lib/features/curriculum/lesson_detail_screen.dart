@@ -118,6 +118,39 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     });
   }
 
+  Future<void> _toggleItemFavorite(
+    String itemType,
+    String itemId,
+    bool isFavorite,
+  ) async {
+    await widget.studyRepository.setItemFavorite(
+      userId: widget.userId,
+      itemType: itemType,
+      itemId: itemId,
+      isFavorite: isFavorite,
+    );
+    if (!mounted || _sectionStatus == null) return;
+    setState(() {
+      if (itemType == 'vocab') {
+        final next = Set<String>.from(_sectionStatus!.favoriteVocabIds);
+        if (isFavorite) {
+          next.add(itemId);
+        } else {
+          next.remove(itemId);
+        }
+        _sectionStatus = _sectionStatus!.copyWith(favoriteVocabIds: next);
+      } else if (itemType == 'kanji') {
+        final next = Set<String>.from(_sectionStatus!.favoriteKanjiIds);
+        if (isFavorite) {
+          next.add(itemId);
+        } else {
+          next.remove(itemId);
+        }
+        _sectionStatus = _sectionStatus!.copyWith(favoriteKanjiIds: next);
+      }
+    });
+  }
+
   void _openFlashcards(LessonDetailData detail) {
     showModalBottomSheet<void>(
       context: context,
@@ -131,6 +164,12 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         lessonTitle: detail.lesson.title,
         vocab: detail.vocab,
         studyRepository: widget.studyRepository,
+        masteredIds: _sectionStatus?.masteredVocabIds ?? const {},
+        onToggleMastered: (id, isDone) =>
+            _toggleItemMastery('vocab', id, isDone),
+        favoriteIds: _sectionStatus?.favoriteVocabIds ?? const {},
+        onToggleFavorite: (id, isFavorite) =>
+            _toggleItemFavorite('vocab', id, isFavorite),
       ),
     );
   }
@@ -165,6 +204,12 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         lessonTitle: detail.lesson.title,
         kanji: detail.kanji,
         studyRepository: widget.studyRepository,
+        masteredIds: _sectionStatus?.masteredKanjiIds ?? const {},
+        onToggleMastered: (id, isDone) =>
+            _toggleItemMastery('kanji', id, isDone),
+        favoriteIds: _sectionStatus?.favoriteKanjiIds ?? const {},
+        onToggleFavorite: (id, isFavorite) =>
+            _toggleItemFavorite('kanji', id, isFavorite),
       ),
     );
   }
@@ -569,14 +614,12 @@ class _MasteryToggleChip extends StatelessWidget {
   final bool isDone;
   final VoidCallback onTap;
   final bool fullWidth;
-  final bool compact;
 
   const _MasteryToggleChip({
     required this.label,
     required this.isDone,
     required this.onTap,
     this.fullWidth = false,
-    this.compact = false,
   });
 
   @override
@@ -601,9 +644,9 @@ class _MasteryToggleChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         child: Container(
           width: fullWidth ? double.infinity : null,
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 8 : 12,
-            vertical: compact ? 4 : 6,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 6,
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
@@ -617,14 +660,14 @@ class _MasteryToggleChip extends StatelessWidget {
                 isDone
                     ? Icons.check_circle_rounded
                     : Icons.radio_button_unchecked_rounded,
-                size: compact ? 14 : 16,
+                size: 16,
                 color: fgColor,
               ),
               const SizedBox(width: 5),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: compact ? 11 : 12,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: fgColor,
                 ),
@@ -903,10 +946,29 @@ class _VocabCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final settings = DisplaySettingsScope.of(context);
 
+    final isDark = theme.brightness == Brightness.dark;
+    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+    final cardColor = isDone
+        ? Color.alphaBlend(
+            doneColor.withValues(alpha: isDark ? 0.16 : 0.10),
+            colors.surface,
+          )
+        : null;
+
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+      color: cardColor,
+      clipBehavior: Clip.antiAlias,
+      shape: isDone
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: doneColor.withValues(alpha: 0.55)),
+            )
+          : null,
+      child: InkWell(
+        onTap: onToggleDone,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -1023,16 +1085,8 @@ class _VocabCard extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: _MasteryToggleChip(
-                label: 'Đã thuộc',
-                isDone: isDone,
-                onTap: onToggleDone,
-              ),
-            ),
           ],
+        ),
         ),
       ),
     );
@@ -1162,22 +1216,35 @@ class _KanjiGridCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final settings = DisplaySettingsScope.of(context);
 
+    final isDark = theme.brightness == Brightness.dark;
+    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+    final cardColor = isDone
+        ? Color.alphaBlend(
+            doneColor.withValues(alpha: isDark ? 0.16 : 0.10),
+            colors.surface,
+          )
+        : null;
+
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _MasteryToggleChip(
-                  label: 'Đã thuộc',
-                  isDone: isDone,
-                  onTap: onToggleDone,
-                  compact: true,
-                ),
-                Container(
+      color: cardColor,
+      clipBehavior: Clip.antiAlias,
+      shape: isDone
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: doneColor.withValues(alpha: 0.55)),
+            )
+          : null,
+      child: InkWell(
+        onTap: onToggleDone,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
@@ -1245,6 +1312,7 @@ class _KanjiGridCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
           ],
+        ),
         ),
       ),
     );

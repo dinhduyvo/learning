@@ -4048,6 +4048,21 @@ class $ItemMasteryTable extends ItemMastery
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
+    'isFavorite',
+  );
+  @override
+  late final GeneratedColumn<bool> isFavorite = GeneratedColumn<bool>(
+    'is_favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_favorite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -4067,6 +4082,7 @@ class $ItemMasteryTable extends ItemMastery
     itemType,
     itemId,
     isDone,
+    isFavorite,
     updatedAt,
   ];
   @override
@@ -4116,6 +4132,12 @@ class $ItemMasteryTable extends ItemMastery
         isDone.isAcceptableOrUnknown(data['is_done']!, _isDoneMeta),
       );
     }
+    if (data.containsKey('is_favorite')) {
+      context.handle(
+        _isFavoriteMeta,
+        isFavorite.isAcceptableOrUnknown(data['is_favorite']!, _isFavoriteMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -4155,6 +4177,10 @@ class $ItemMasteryTable extends ItemMastery
         DriftSqlType.bool,
         data['${effectivePrefix}is_done'],
       )!,
+      isFavorite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_favorite'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -4174,6 +4200,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
   final String itemType;
   final String itemId;
   final bool isDone;
+  final bool isFavorite;
   final DateTime updatedAt;
   const ItemMasteryData({
     required this.id,
@@ -4181,6 +4208,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
     required this.itemType,
     required this.itemId,
     required this.isDone,
+    required this.isFavorite,
     required this.updatedAt,
   });
   @override
@@ -4191,6 +4219,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
     map['item_type'] = Variable<String>(itemType);
     map['item_id'] = Variable<String>(itemId);
     map['is_done'] = Variable<bool>(isDone);
+    map['is_favorite'] = Variable<bool>(isFavorite);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -4202,6 +4231,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
       itemType: Value(itemType),
       itemId: Value(itemId),
       isDone: Value(isDone),
+      isFavorite: Value(isFavorite),
       updatedAt: Value(updatedAt),
     );
   }
@@ -4217,6 +4247,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
       itemType: serializer.fromJson<String>(json['itemType']),
       itemId: serializer.fromJson<String>(json['itemId']),
       isDone: serializer.fromJson<bool>(json['isDone']),
+      isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -4229,6 +4260,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
       'itemType': serializer.toJson<String>(itemType),
       'itemId': serializer.toJson<String>(itemId),
       'isDone': serializer.toJson<bool>(isDone),
+      'isFavorite': serializer.toJson<bool>(isFavorite),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -4239,6 +4271,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
     String? itemType,
     String? itemId,
     bool? isDone,
+    bool? isFavorite,
     DateTime? updatedAt,
   }) => ItemMasteryData(
     id: id ?? this.id,
@@ -4246,6 +4279,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
     itemType: itemType ?? this.itemType,
     itemId: itemId ?? this.itemId,
     isDone: isDone ?? this.isDone,
+    isFavorite: isFavorite ?? this.isFavorite,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   ItemMasteryData copyWithCompanion(ItemMasteryCompanion data) {
@@ -4255,6 +4289,9 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
       itemType: data.itemType.present ? data.itemType.value : this.itemType,
       itemId: data.itemId.present ? data.itemId.value : this.itemId,
       isDone: data.isDone.present ? data.isDone.value : this.isDone,
+      isFavorite: data.isFavorite.present
+          ? data.isFavorite.value
+          : this.isFavorite,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -4267,6 +4304,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
           ..write('itemType: $itemType, ')
           ..write('itemId: $itemId, ')
           ..write('isDone: $isDone, ')
+          ..write('isFavorite: $isFavorite, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -4274,7 +4312,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
 
   @override
   int get hashCode =>
-      Object.hash(id, userId, itemType, itemId, isDone, updatedAt);
+      Object.hash(id, userId, itemType, itemId, isDone, isFavorite, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4284,6 +4322,7 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
           other.itemType == this.itemType &&
           other.itemId == this.itemId &&
           other.isDone == this.isDone &&
+          other.isFavorite == this.isFavorite &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -4293,6 +4332,7 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
   final Value<String> itemType;
   final Value<String> itemId;
   final Value<bool> isDone;
+  final Value<bool> isFavorite;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const ItemMasteryCompanion({
@@ -4301,6 +4341,7 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
     this.itemType = const Value.absent(),
     this.itemId = const Value.absent(),
     this.isDone = const Value.absent(),
+    this.isFavorite = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -4310,6 +4351,7 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
     required String itemType,
     required String itemId,
     this.isDone = const Value.absent(),
+    this.isFavorite = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -4322,6 +4364,7 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
     Expression<String>? itemType,
     Expression<String>? itemId,
     Expression<bool>? isDone,
+    Expression<bool>? isFavorite,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -4331,6 +4374,7 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
       if (itemType != null) 'item_type': itemType,
       if (itemId != null) 'item_id': itemId,
       if (isDone != null) 'is_done': isDone,
+      if (isFavorite != null) 'is_favorite': isFavorite,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4342,6 +4386,7 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
     Value<String>? itemType,
     Value<String>? itemId,
     Value<bool>? isDone,
+    Value<bool>? isFavorite,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -4351,6 +4396,7 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
       itemType: itemType ?? this.itemType,
       itemId: itemId ?? this.itemId,
       isDone: isDone ?? this.isDone,
+      isFavorite: isFavorite ?? this.isFavorite,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -4374,6 +4420,9 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
     if (isDone.present) {
       map['is_done'] = Variable<bool>(isDone.value);
     }
+    if (isFavorite.present) {
+      map['is_favorite'] = Variable<bool>(isFavorite.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -4391,6 +4440,7 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
           ..write('itemType: $itemType, ')
           ..write('itemId: $itemId, ')
           ..write('isDone: $isDone, ')
+          ..write('isFavorite: $isFavorite, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -8084,6 +8134,7 @@ typedef $$ItemMasteryTableCreateCompanionBuilder =
       required String itemType,
       required String itemId,
       Value<bool> isDone,
+      Value<bool> isFavorite,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -8094,6 +8145,7 @@ typedef $$ItemMasteryTableUpdateCompanionBuilder =
       Value<String> itemType,
       Value<String> itemId,
       Value<bool> isDone,
+      Value<bool> isFavorite,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -8146,6 +8198,11 @@ class $$ItemMasteryTableFilterComposer
 
   ColumnFilters<bool> get isDone => $composableBuilder(
     column: $table.isDone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8207,6 +8264,11 @@ class $$ItemMasteryTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -8256,6 +8318,11 @@ class $$ItemMasteryTableAnnotationComposer
 
   GeneratedColumn<bool> get isDone =>
       $composableBuilder(column: $table.isDone, builder: (column) => column);
+
+  GeneratedColumn<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -8317,6 +8384,7 @@ class $$ItemMasteryTableTableManager
                 Value<String> itemType = const Value.absent(),
                 Value<String> itemId = const Value.absent(),
                 Value<bool> isDone = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemMasteryCompanion(
@@ -8325,6 +8393,7 @@ class $$ItemMasteryTableTableManager
                 itemType: itemType,
                 itemId: itemId,
                 isDone: isDone,
+                isFavorite: isFavorite,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -8335,6 +8404,7 @@ class $$ItemMasteryTableTableManager
                 required String itemType,
                 required String itemId,
                 Value<bool> isDone = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemMasteryCompanion.insert(
@@ -8343,6 +8413,7 @@ class $$ItemMasteryTableTableManager
                 itemType: itemType,
                 itemId: itemId,
                 isDone: isDone,
+                isFavorite: isFavorite,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
