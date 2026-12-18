@@ -34,6 +34,7 @@ class LessonDetailScreen extends StatefulWidget {
 
 class _LessonDetailScreenState extends State<LessonDetailScreen> {
   LessonDetailData? _detail;
+  LessonSectionStatus? _sectionStatus;
   late String _status;
   bool _loading = true;
   bool _isPlayingKaiwa = false;
@@ -57,9 +58,14 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   Future<void> _load() async {
     final detail =
         await widget.curriculumRepository.getLessonDetail(widget.lessonId);
+    final sectionStatus = await widget.studyRepository.getLessonSectionStatus(
+      userId: widget.userId,
+      lessonId: widget.lessonId,
+    );
     if (!mounted) return;
     setState(() {
       _detail = detail;
+      _sectionStatus = sectionStatus;
       _loading = false;
     });
     if (detail != null && _status == 'not_started') {
@@ -74,7 +80,42 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       status: nextStatus,
     );
     if (!mounted) return;
-    setState(() => _status = nextStatus);
+    setState(() {
+      _status = nextStatus;
+      _sectionStatus = _sectionStatus?.copyWith(lessonStatus: nextStatus);
+    });
+  }
+
+  Future<void> _toggleItemMastery(
+    String itemType,
+    String itemId,
+    bool nextDone,
+  ) async {
+    final updated = await widget.studyRepository.setItemMastery(
+      userId: widget.userId,
+      lessonId: widget.lessonId,
+      itemType: itemType,
+      itemId: itemId,
+      isDone: nextDone,
+    );
+    if (!mounted) return;
+    setState(() {
+      _sectionStatus = updated;
+      _status = updated.lessonStatus;
+    });
+  }
+
+  Future<void> _toggleKaiwaDone(bool nextDone) async {
+    final updated = await widget.studyRepository.setKaiwaDone(
+      userId: widget.userId,
+      lessonId: widget.lessonId,
+      isDone: nextDone,
+    );
+    if (!mounted) return;
+    setState(() {
+      _sectionStatus = updated;
+      _status = updated.lessonStatus;
+    });
   }
 
   void _openFlashcards(LessonDetailData detail) {
@@ -144,6 +185,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         lessonTitle: detail.lesson.title,
         lines: detail.kaiwa,
         initialMode: initialMode,
+        isKaiwaDone: _sectionStatus?.kaiwaDone ?? false,
+        onToggleKaiwaDone: _toggleKaiwaDone,
       ),
     );
   }
@@ -210,8 +253,12 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       );
     }
 
-    final isCompleted = _status == 'completed';
     final completedColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+    final sectionStatus = _sectionStatus;
+    final isVocabDone = sectionStatus?.isVocabDone ?? false;
+    final isGrammarDone = sectionStatus?.isGrammarDone ?? false;
+    final isKanjiDone = sectionStatus?.isKanjiDone ?? false;
+    final isKaiwaDone = sectionStatus?.isKaiwaDone ?? false;
 
     return DefaultTabController(
       length: 4,
@@ -231,10 +278,26 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             tabAlignment: TabAlignment.center,
             dividerColor: colors.outline,
             tabs: [
-              Tab(text: 'Từ vựng (${detail.vocab.length})'),
-              Tab(text: 'Ngữ pháp (${detail.grammar.length})'),
-              Tab(text: 'Kanji (${detail.kanji.length})'),
-              Tab(text: 'Kaiwa (${detail.kaiwa.length})'),
+              _SectionTab(
+                label: 'Từ vựng (${detail.vocab.length})',
+                isDone: isVocabDone,
+                doneColor: completedColor,
+              ),
+              _SectionTab(
+                label: 'Ngữ pháp (${detail.grammar.length})',
+                isDone: isGrammarDone,
+                doneColor: completedColor,
+              ),
+              _SectionTab(
+                label: 'Kanji (${detail.kanji.length})',
+                isDone: isKanjiDone,
+                doneColor: completedColor,
+              ),
+              _SectionTab(
+                label: 'Kaiwa (${detail.kaiwa.length})',
+                isDone: isKaiwaDone,
+                doneColor: completedColor,
+              ),
             ],
           ),
         ),
@@ -255,6 +318,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                           _LessonSummaryBanner(
                             detail: detail,
                             status: _status,
+                            sectionStatus: sectionStatus,
                           ),
                           if (detail.vocab.isNotEmpty) ...[
                             const SizedBox(height: 12),
@@ -268,9 +332,17 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                       );
                     }
                     final v = detail.vocab[index - 1];
+                    final isDone =
+                        sectionStatus?.masteredVocabIds.contains(v.id) ??
+                            false;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: _VocabCard(item: v),
+                      child: _VocabCard(
+                        item: v,
+                        isDone: isDone,
+                        onToggleDone: () =>
+                            _toggleItemMastery('vocab', v.id, !isDone),
+                      ),
                     );
                   },
                 ),
@@ -285,9 +357,18 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                         itemCount: detail.grammar.length,
                         itemBuilder: (_, index) {
+                          final point = detail.grammar[index];
+                          final isDone = sectionStatus?.masteredGrammarIds
+                                  .contains(point.id) ??
+                              false;
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 12),
-                            child: _GrammarCard(point: detail.grammar[index]),
+                            child: _GrammarCard(
+                              point: point,
+                              isDone: isDone,
+                              onToggleDone: () => _toggleItemMastery(
+                                  'grammar', point.id, !isDone),
+                            ),
                           );
                         },
                       ),
@@ -343,9 +424,18 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                 childAspectRatio: 0.84,
                               ),
                               delegate: SliverChildBuilderDelegate(
-                                (_, index) => _KanjiGridCard(
-                                  kanji: detail.kanji[index],
-                                ),
+                                (_, index) {
+                                  final k = detail.kanji[index];
+                                  final isDone = sectionStatus?.masteredKanjiIds
+                                          .contains(k.id) ??
+                                      false;
+                                  return _KanjiGridCard(
+                                    kanji: k,
+                                    isDone: isDone,
+                                    onToggleDone: () =>
+                                        _toggleItemMastery('kanji', k.id, !isDone),
+                                  );
+                                },
                                 childCount: detail.kanji.length,
                               ),
                             ),
@@ -366,38 +456,50 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                           if (index == 0) {
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 14),
-                              child: Row(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: () =>
-                                          _toggleKaiwaPlayAll(detail.kaiwa),
-                                      icon: Icon(
-                                        _isPlayingKaiwa
-                                            ? Icons.stop_rounded
-                                            : Icons.volume_up_rounded,
-                                        size: 18,
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: OutlinedButton.icon(
+                                          onPressed: () =>
+                                              _toggleKaiwaPlayAll(detail.kaiwa),
+                                          icon: Icon(
+                                            _isPlayingKaiwa
+                                                ? Icons.stop_rounded
+                                                : Icons.volume_up_rounded,
+                                            size: 18,
+                                          ),
+                                          label: Text(
+                                            _isPlayingKaiwa
+                                                ? 'Dừng đọc'
+                                                : 'Nghe đọc',
+                                          ),
+                                        ),
                                       ),
-                                      label: Text(
-                                        _isPlayingKaiwa
-                                            ? 'Dừng đọc'
-                                            : 'Nghe đọc',
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: FilledButton.icon(
+                                          onPressed: () => _openKaiwa(
+                                            detail,
+                                            initialMode: KaiwaMode.roleplay,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.record_voice_over_rounded,
+                                            size: 18,
+                                          ),
+                                          label: const Text('Luyện tập'),
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: FilledButton.icon(
-                                      onPressed: () => _openKaiwa(
-                                        detail,
-                                        initialMode: KaiwaMode.roleplay,
-                                      ),
-                                      icon: const Icon(
-                                        Icons.record_voice_over_rounded,
-                                        size: 18,
-                                      ),
-                                      label: const Text('Luyện tập'),
-                                    ),
+                                  const SizedBox(height: 10),
+                                  _MasteryToggleChip(
+                                    label: 'Đã xong',
+                                    isDone: isKaiwaDone,
+                                    onTap: () => _toggleKaiwaDone(!isKaiwaDone),
+                                    fullWidth: true,
                                   ),
                                 ],
                               ),
@@ -429,48 +531,105 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             ),
           ),
         ),
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            color: colors.surface,
-            border: Border(top: BorderSide(color: colors.outline)),
+      ),
+    );
+  }
+}
+
+class _SectionTab extends StatelessWidget {
+  final String label;
+  final bool isDone;
+  final Color doneColor;
+
+  const _SectionTab({
+    required this.label,
+    required this.isDone,
+    required this.doneColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tab(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label),
+          if (isDone) ...[
+            const SizedBox(width: 5),
+            Icon(Icons.check_circle_rounded, size: 15, color: doneColor),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MasteryToggleChip extends StatelessWidget {
+  final String label;
+  final bool isDone;
+  final VoidCallback onTap;
+  final bool fullWidth;
+  final bool compact;
+
+  const _MasteryToggleChip({
+    required this.label,
+    required this.isDone,
+    required this.onTap,
+    this.fullWidth = false,
+    this.compact = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+    final bgColor = isDone
+        ? doneColor.withValues(alpha: 0.14)
+        : colors.surface;
+    final borderColor = isDone ? doneColor : colors.outline;
+    final fgColor = isDone
+        ? doneColor
+        : (theme.textTheme.bodySmall?.color ?? colors.onSurface);
+
+    return Material(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          width: fullWidth ? double.infinity : null,
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 8 : 12,
+            vertical: compact ? 4 : 6,
           ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 860),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.icon(
-                          style: isCompleted
-                              ? FilledButton.styleFrom(
-                                  backgroundColor: completedColor,
-                                  foregroundColor: Colors.white,
-                                )
-                              : null,
-                          onPressed: () => _updateStatus(
-                            isCompleted ? 'in_progress' : 'completed',
-                          ),
-                          icon: Icon(
-                            isCompleted
-                                ? Icons.check_circle_rounded
-                                : Icons.done_all_rounded,
-                          ),
-                          label: Text(
-                            isCompleted
-                                ? 'Đã hoàn thành (Chạm để học lại)'
-                                : 'Đánh dấu hoàn thành bài',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: borderColor),
+          ),
+          child: Row(
+            mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isDone
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                size: compact ? 14 : 16,
+                color: fgColor,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: compact ? 11 : 12,
+                  fontWeight: FontWeight.w700,
+                  color: fgColor,
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -481,10 +640,12 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 class _LessonSummaryBanner extends StatelessWidget {
   final LessonDetailData detail;
   final String status;
+  final LessonSectionStatus? sectionStatus;
 
   const _LessonSummaryBanner({
     required this.detail,
     required this.status,
+    required this.sectionStatus,
   });
 
   @override
@@ -569,8 +730,90 @@ class _LessonSummaryBanner extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
             ],
+            if (sectionStatus != null) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _SectionProgressChip(
+                    label:
+                        'Từ vựng ${sectionStatus!.vocabDoneCount}/${sectionStatus!.vocabTotalCount}',
+                    isDone: sectionStatus!.isVocabDone,
+                  ),
+                  _SectionProgressChip(
+                    label:
+                        'Ngữ pháp ${sectionStatus!.grammarDoneCount}/${sectionStatus!.grammarTotalCount}',
+                    isDone: sectionStatus!.isGrammarDone,
+                  ),
+                  _SectionProgressChip(
+                    label:
+                        'Kanji ${sectionStatus!.kanjiDoneCount}/${sectionStatus!.kanjiTotalCount}',
+                    isDone: sectionStatus!.isKanjiDone,
+                  ),
+                  _SectionProgressChip(
+                    label: sectionStatus!.isKaiwaDone
+                        ? 'Kaiwa ✓'
+                        : 'Kaiwa Chưa xong',
+                    isDone: sectionStatus!.isKaiwaDone,
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SectionProgressChip extends StatelessWidget {
+  final String label;
+  final bool isDone;
+
+  const _SectionProgressChip({
+    required this.label,
+    required this.isDone,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+    final fgColor = isDone
+        ? doneColor
+        : (theme.textTheme.bodySmall?.color ?? colors.onSurface);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: isDone
+            ? doneColor.withValues(alpha: 0.12)
+            : colors.outline.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isDone
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
+            size: 13,
+            color: fgColor,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: fgColor,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -645,8 +888,14 @@ class _FlashcardLaunchCard extends StatelessWidget {
 
 class _VocabCard extends StatelessWidget {
   final VocabItem item;
+  final bool isDone;
+  final VoidCallback onToggleDone;
 
-  const _VocabCard({required this.item});
+  const _VocabCard({
+    required this.item,
+    required this.isDone,
+    required this.onToggleDone,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -774,6 +1023,15 @@ class _VocabCard extends StatelessWidget {
                 ),
               ),
             ],
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: _MasteryToggleChip(
+                label: 'Đã thuộc',
+                isDone: isDone,
+                onTap: onToggleDone,
+              ),
+            ),
           ],
         ),
       ),
@@ -783,8 +1041,14 @@ class _VocabCard extends StatelessWidget {
 
 class _GrammarCard extends StatelessWidget {
   final GrammarPoint point;
+  final bool isDone;
+  final VoidCallback onToggleDone;
 
-  const _GrammarCard({required this.point});
+  const _GrammarCard({
+    required this.point,
+    required this.isDone,
+    required this.onToggleDone,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -865,6 +1129,15 @@ class _GrammarCard extends StatelessWidget {
                 ),
               ),
             ],
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: _MasteryToggleChip(
+                label: 'Đã hiểu',
+                isDone: isDone,
+                onTap: onToggleDone,
+              ),
+            ),
           ],
         ),
       ),
@@ -874,8 +1147,14 @@ class _GrammarCard extends StatelessWidget {
 
 class _KanjiGridCard extends StatelessWidget {
   final KanjiItem kanji;
+  final bool isDone;
+  final VoidCallback onToggleDone;
 
-  const _KanjiGridCard({required this.kanji});
+  const _KanjiGridCard({
+    required this.kanji,
+    required this.isDone,
+    required this.onToggleDone,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -890,8 +1169,14 @@ class _KanjiGridCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                _MasteryToggleChip(
+                  label: 'Đã thuộc',
+                  isDone: isDone,
+                  onTap: onToggleDone,
+                  compact: true,
+                ),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

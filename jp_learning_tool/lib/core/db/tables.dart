@@ -76,6 +76,7 @@ class LessonProgress extends Table {
   TextColumn get status =>
       text().withDefault(const Constant('not_started'))(); // not_started | in_progress | completed
   IntColumn get quizScore => integer().nullable()();
+  BoolColumn get kaiwaDone => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
@@ -130,4 +131,22 @@ class KaiwaLines extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// Per-user manual completion state for vocab, grammar, and kanji items.
+class ItemMastery extends Table {
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(Users, #id)();
+  TextColumn get itemType => text()(); // 'vocab' | 'grammar' | 'kanji'
+  TextColumn get itemId => text()();
+  BoolColumn get isDone => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {userId, itemType, itemId},
+      ];
 }

@@ -2802,6 +2802,21 @@ class $LessonProgressTable extends LessonProgress
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _kaiwaDoneMeta = const VerificationMeta(
+    'kaiwaDone',
+  );
+  @override
+  late final GeneratedColumn<bool> kaiwaDone = GeneratedColumn<bool>(
+    'kaiwa_done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("kaiwa_done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -2821,6 +2836,7 @@ class $LessonProgressTable extends LessonProgress
     lessonId,
     status,
     quizScore,
+    kaiwaDone,
     updatedAt,
   ];
   @override
@@ -2868,6 +2884,12 @@ class $LessonProgressTable extends LessonProgress
         quizScore.isAcceptableOrUnknown(data['quiz_score']!, _quizScoreMeta),
       );
     }
+    if (data.containsKey('kaiwa_done')) {
+      context.handle(
+        _kaiwaDoneMeta,
+        kaiwaDone.isAcceptableOrUnknown(data['kaiwa_done']!, _kaiwaDoneMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -2907,6 +2929,10 @@ class $LessonProgressTable extends LessonProgress
         DriftSqlType.int,
         data['${effectivePrefix}quiz_score'],
       ),
+      kaiwaDone: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}kaiwa_done'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -2927,6 +2953,7 @@ class LessonProgressData extends DataClass
   final String lessonId;
   final String status;
   final int? quizScore;
+  final bool kaiwaDone;
   final DateTime updatedAt;
   const LessonProgressData({
     required this.id,
@@ -2934,6 +2961,7 @@ class LessonProgressData extends DataClass
     required this.lessonId,
     required this.status,
     this.quizScore,
+    required this.kaiwaDone,
     required this.updatedAt,
   });
   @override
@@ -2946,6 +2974,7 @@ class LessonProgressData extends DataClass
     if (!nullToAbsent || quizScore != null) {
       map['quiz_score'] = Variable<int>(quizScore);
     }
+    map['kaiwa_done'] = Variable<bool>(kaiwaDone);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -2959,6 +2988,7 @@ class LessonProgressData extends DataClass
       quizScore: quizScore == null && nullToAbsent
           ? const Value.absent()
           : Value(quizScore),
+      kaiwaDone: Value(kaiwaDone),
       updatedAt: Value(updatedAt),
     );
   }
@@ -2974,6 +3004,7 @@ class LessonProgressData extends DataClass
       lessonId: serializer.fromJson<String>(json['lessonId']),
       status: serializer.fromJson<String>(json['status']),
       quizScore: serializer.fromJson<int?>(json['quizScore']),
+      kaiwaDone: serializer.fromJson<bool>(json['kaiwaDone']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -2986,6 +3017,7 @@ class LessonProgressData extends DataClass
       'lessonId': serializer.toJson<String>(lessonId),
       'status': serializer.toJson<String>(status),
       'quizScore': serializer.toJson<int?>(quizScore),
+      'kaiwaDone': serializer.toJson<bool>(kaiwaDone),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -2996,6 +3028,7 @@ class LessonProgressData extends DataClass
     String? lessonId,
     String? status,
     Value<int?> quizScore = const Value.absent(),
+    bool? kaiwaDone,
     DateTime? updatedAt,
   }) => LessonProgressData(
     id: id ?? this.id,
@@ -3003,6 +3036,7 @@ class LessonProgressData extends DataClass
     lessonId: lessonId ?? this.lessonId,
     status: status ?? this.status,
     quizScore: quizScore.present ? quizScore.value : this.quizScore,
+    kaiwaDone: kaiwaDone ?? this.kaiwaDone,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   LessonProgressData copyWithCompanion(LessonProgressCompanion data) {
@@ -3012,6 +3046,7 @@ class LessonProgressData extends DataClass
       lessonId: data.lessonId.present ? data.lessonId.value : this.lessonId,
       status: data.status.present ? data.status.value : this.status,
       quizScore: data.quizScore.present ? data.quizScore.value : this.quizScore,
+      kaiwaDone: data.kaiwaDone.present ? data.kaiwaDone.value : this.kaiwaDone,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -3024,14 +3059,22 @@ class LessonProgressData extends DataClass
           ..write('lessonId: $lessonId, ')
           ..write('status: $status, ')
           ..write('quizScore: $quizScore, ')
+          ..write('kaiwaDone: $kaiwaDone, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, userId, lessonId, status, quizScore, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    lessonId,
+    status,
+    quizScore,
+    kaiwaDone,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3041,6 +3084,7 @@ class LessonProgressData extends DataClass
           other.lessonId == this.lessonId &&
           other.status == this.status &&
           other.quizScore == this.quizScore &&
+          other.kaiwaDone == this.kaiwaDone &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -3050,6 +3094,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
   final Value<String> lessonId;
   final Value<String> status;
   final Value<int?> quizScore;
+  final Value<bool> kaiwaDone;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const LessonProgressCompanion({
@@ -3058,6 +3103,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     this.lessonId = const Value.absent(),
     this.status = const Value.absent(),
     this.quizScore = const Value.absent(),
+    this.kaiwaDone = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3067,6 +3113,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     required String lessonId,
     this.status = const Value.absent(),
     this.quizScore = const Value.absent(),
+    this.kaiwaDone = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3078,6 +3125,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     Expression<String>? lessonId,
     Expression<String>? status,
     Expression<int>? quizScore,
+    Expression<bool>? kaiwaDone,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -3087,6 +3135,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
       if (lessonId != null) 'lesson_id': lessonId,
       if (status != null) 'status': status,
       if (quizScore != null) 'quiz_score': quizScore,
+      if (kaiwaDone != null) 'kaiwa_done': kaiwaDone,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3098,6 +3147,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     Value<String>? lessonId,
     Value<String>? status,
     Value<int?>? quizScore,
+    Value<bool>? kaiwaDone,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -3107,6 +3157,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
       lessonId: lessonId ?? this.lessonId,
       status: status ?? this.status,
       quizScore: quizScore ?? this.quizScore,
+      kaiwaDone: kaiwaDone ?? this.kaiwaDone,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -3130,6 +3181,9 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     if (quizScore.present) {
       map['quiz_score'] = Variable<int>(quizScore.value);
     }
+    if (kaiwaDone.present) {
+      map['kaiwa_done'] = Variable<bool>(kaiwaDone.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -3147,6 +3201,7 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
           ..write('lessonId: $lessonId, ')
           ..write('status: $status, ')
           ..write('quizScore: $quizScore, ')
+          ..write('kaiwaDone: $kaiwaDone, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3933,6 +3988,416 @@ class AppMetadataCompanion extends UpdateCompanion<AppMetadataData> {
   }
 }
 
+class $ItemMasteryTable extends ItemMastery
+    with TableInfo<$ItemMasteryTable, ItemMasteryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ItemMasteryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _itemTypeMeta = const VerificationMeta(
+    'itemType',
+  );
+  @override
+  late final GeneratedColumn<String> itemType = GeneratedColumn<String>(
+    'item_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isDoneMeta = const VerificationMeta('isDone');
+  @override
+  late final GeneratedColumn<bool> isDone = GeneratedColumn<bool>(
+    'is_done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    userId,
+    itemType,
+    itemId,
+    isDone,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'item_mastery';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ItemMasteryData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('item_type')) {
+      context.handle(
+        _itemTypeMeta,
+        itemType.isAcceptableOrUnknown(data['item_type']!, _itemTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemTypeMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('is_done')) {
+      context.handle(
+        _isDoneMeta,
+        isDone.isAcceptableOrUnknown(data['is_done']!, _isDoneMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {userId, itemType, itemId},
+  ];
+  @override
+  ItemMasteryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ItemMasteryData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      itemType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_type'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      isDone: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_done'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ItemMasteryTable createAlias(String alias) {
+    return $ItemMasteryTable(attachedDatabase, alias);
+  }
+}
+
+class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
+  final String id;
+  final String userId;
+  final String itemType;
+  final String itemId;
+  final bool isDone;
+  final DateTime updatedAt;
+  const ItemMasteryData({
+    required this.id,
+    required this.userId,
+    required this.itemType,
+    required this.itemId,
+    required this.isDone,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['item_type'] = Variable<String>(itemType);
+    map['item_id'] = Variable<String>(itemId);
+    map['is_done'] = Variable<bool>(isDone);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ItemMasteryCompanion toCompanion(bool nullToAbsent) {
+    return ItemMasteryCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      itemType: Value(itemType),
+      itemId: Value(itemId),
+      isDone: Value(isDone),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ItemMasteryData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ItemMasteryData(
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      itemType: serializer.fromJson<String>(json['itemType']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      isDone: serializer.fromJson<bool>(json['isDone']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'itemType': serializer.toJson<String>(itemType),
+      'itemId': serializer.toJson<String>(itemId),
+      'isDone': serializer.toJson<bool>(isDone),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ItemMasteryData copyWith({
+    String? id,
+    String? userId,
+    String? itemType,
+    String? itemId,
+    bool? isDone,
+    DateTime? updatedAt,
+  }) => ItemMasteryData(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    itemType: itemType ?? this.itemType,
+    itemId: itemId ?? this.itemId,
+    isDone: isDone ?? this.isDone,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ItemMasteryData copyWithCompanion(ItemMasteryCompanion data) {
+    return ItemMasteryData(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      itemType: data.itemType.present ? data.itemType.value : this.itemType,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      isDone: data.isDone.present ? data.isDone.value : this.isDone,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemMasteryData(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('itemType: $itemType, ')
+          ..write('itemId: $itemId, ')
+          ..write('isDone: $isDone, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, userId, itemType, itemId, isDone, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ItemMasteryData &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.itemType == this.itemType &&
+          other.itemId == this.itemId &&
+          other.isDone == this.isDone &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
+  final Value<String> id;
+  final Value<String> userId;
+  final Value<String> itemType;
+  final Value<String> itemId;
+  final Value<bool> isDone;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ItemMasteryCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.itemType = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.isDone = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ItemMasteryCompanion.insert({
+    required String id,
+    required String userId,
+    required String itemType,
+    required String itemId,
+    this.isDone = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId),
+       itemType = Value(itemType),
+       itemId = Value(itemId);
+  static Insertable<ItemMasteryData> custom({
+    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<String>? itemType,
+    Expression<String>? itemId,
+    Expression<bool>? isDone,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (itemType != null) 'item_type': itemType,
+      if (itemId != null) 'item_id': itemId,
+      if (isDone != null) 'is_done': isDone,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ItemMasteryCompanion copyWith({
+    Value<String>? id,
+    Value<String>? userId,
+    Value<String>? itemType,
+    Value<String>? itemId,
+    Value<bool>? isDone,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ItemMasteryCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      itemType: itemType ?? this.itemType,
+      itemId: itemId ?? this.itemId,
+      isDone: isDone ?? this.isDone,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (itemType.present) {
+      map['item_type'] = Variable<String>(itemType.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (isDone.present) {
+      map['is_done'] = Variable<bool>(isDone.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemMasteryCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('itemType: $itemType, ')
+          ..write('itemId: $itemId, ')
+          ..write('isDone: $isDone, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3945,6 +4410,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LessonProgressTable lessonProgress = $LessonProgressTable(this);
   late final $SrsCardsTable srsCards = $SrsCardsTable(this);
   late final $AppMetadataTable appMetadata = $AppMetadataTable(this);
+  late final $ItemMasteryTable itemMastery = $ItemMasteryTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3959,6 +4425,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     lessonProgress,
     srsCards,
     appMetadata,
+    itemMastery,
   ];
 }
 
@@ -4019,6 +4486,24 @@ final class $$UsersTableReferences
     ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_srsCardsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ItemMasteryTable, List<ItemMasteryData>>
+  _itemMasteryRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.itemMastery,
+    aliasName: 'users__id__item_mastery__user_id',
+  );
+
+  $$ItemMasteryTableProcessedTableManager get itemMasteryRefs {
+    final manager = $$ItemMasteryTableTableManager(
+      $_db,
+      $_db.itemMastery,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_itemMasteryRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -4109,6 +4594,31 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
           }) => $$SrsCardsTableFilterComposer(
             $db: $db,
             $table: $db.srsCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> itemMasteryRefs(
+    Expression<bool> Function($$ItemMasteryTableFilterComposer f) f,
+  ) {
+    final $$ItemMasteryTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.itemMastery,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ItemMasteryTableFilterComposer(
+            $db: $db,
+            $table: $db.itemMastery,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4249,6 +4759,31 @@ class $$UsersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> itemMasteryRefs<T extends Object>(
+    Expression<T> Function($$ItemMasteryTableAnnotationComposer a) f,
+  ) {
+    final $$ItemMasteryTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.itemMastery,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ItemMasteryTableAnnotationComposer(
+            $db: $db,
+            $table: $db.itemMastery,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsersTableTableManager
@@ -4264,7 +4799,11 @@ class $$UsersTableTableManager
           $$UsersTableUpdateCompanionBuilder,
           (User, $$UsersTableReferences),
           User,
-          PrefetchHooks Function({bool lessonProgressRefs, bool srsCardsRefs})
+          PrefetchHooks Function({
+            bool lessonProgressRefs,
+            bool srsCardsRefs,
+            bool itemMasteryRefs,
+          })
         > {
   $$UsersTableTableManager(_$AppDatabase db, $UsersTable table)
     : super(
@@ -4326,12 +4865,17 @@ class $$UsersTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({lessonProgressRefs = false, srsCardsRefs = false}) {
+              ({
+                lessonProgressRefs = false,
+                srsCardsRefs = false,
+                itemMasteryRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (lessonProgressRefs) db.lessonProgress,
                     if (srsCardsRefs) db.srsCards,
+                    if (itemMasteryRefs) db.itemMastery,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -4376,6 +4920,26 @@ class $$UsersTableTableManager
                           referencedColumn: 'user_id',
                           typedResults: items,
                         ),
+                      if (itemMasteryRefs)
+                        await $_getPrefetchedDataByColumns<
+                          User,
+                          $UsersTable,
+                          ItemMasteryData,
+                          $ItemMasteryTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._itemMasteryRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).itemMasteryRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'user_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4396,7 +4960,11 @@ typedef $$UsersTableProcessedTableManager =
       $$UsersTableUpdateCompanionBuilder,
       (User, $$UsersTableReferences),
       User,
-      PrefetchHooks Function({bool lessonProgressRefs, bool srsCardsRefs})
+      PrefetchHooks Function({
+        bool lessonProgressRefs,
+        bool srsCardsRefs,
+        bool itemMasteryRefs,
+      })
     >;
 typedef $$LessonsTableCreateCompanionBuilder = LessonsCompanion Function({
   required String id,
@@ -6523,6 +7091,7 @@ typedef $$LessonProgressTableCreateCompanionBuilder =
       required String lessonId,
       Value<String> status,
       Value<int?> quizScore,
+      Value<bool> kaiwaDone,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -6533,6 +7102,7 @@ typedef $$LessonProgressTableUpdateCompanionBuilder =
       Value<String> lessonId,
       Value<String> status,
       Value<int?> quizScore,
+      Value<bool> kaiwaDone,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -6606,6 +7176,11 @@ class $$LessonProgressTableFilterComposer
 
   ColumnFilters<int> get quizScore => $composableBuilder(
     column: $table.quizScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get kaiwaDone => $composableBuilder(
+    column: $table.kaiwaDone,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6685,6 +7260,11 @@ class $$LessonProgressTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get kaiwaDone => $composableBuilder(
+    column: $table.kaiwaDone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -6754,6 +7334,9 @@ class $$LessonProgressTableAnnotationComposer
 
   GeneratedColumn<int> get quizScore =>
       $composableBuilder(column: $table.quizScore, builder: (column) => column);
+
+  GeneratedColumn<bool> get kaiwaDone =>
+      $composableBuilder(column: $table.kaiwaDone, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -6840,6 +7423,7 @@ class $$LessonProgressTableTableManager
                 Value<String> lessonId = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int?> quizScore = const Value.absent(),
+                Value<bool> kaiwaDone = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LessonProgressCompanion(
@@ -6848,6 +7432,7 @@ class $$LessonProgressTableTableManager
                 lessonId: lessonId,
                 status: status,
                 quizScore: quizScore,
+                kaiwaDone: kaiwaDone,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -6858,6 +7443,7 @@ class $$LessonProgressTableTableManager
                 required String lessonId,
                 Value<String> status = const Value.absent(),
                 Value<int?> quizScore = const Value.absent(),
+                Value<bool> kaiwaDone = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LessonProgressCompanion.insert(
@@ -6866,6 +7452,7 @@ class $$LessonProgressTableTableManager
                 lessonId: lessonId,
                 status: status,
                 quizScore: quizScore,
+                kaiwaDone: kaiwaDone,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -7490,6 +8077,340 @@ typedef $$AppMetadataTableProcessedTableManager =
       AppMetadataData,
       PrefetchHooks Function()
     >;
+typedef $$ItemMasteryTableCreateCompanionBuilder =
+    ItemMasteryCompanion Function({
+      required String id,
+      required String userId,
+      required String itemType,
+      required String itemId,
+      Value<bool> isDone,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ItemMasteryTableUpdateCompanionBuilder =
+    ItemMasteryCompanion Function({
+      Value<String> id,
+      Value<String> userId,
+      Value<String> itemType,
+      Value<String> itemId,
+      Value<bool> isDone,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$ItemMasteryTableReferences
+    extends BaseReferences<_$AppDatabase, $ItemMasteryTable, ItemMasteryData> {
+  $$ItemMasteryTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsersTable _userIdTable(_$AppDatabase db) =>
+      db.users.createAlias('item_mastery__user_id__users__id');
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ItemMasteryTableFilterComposer
+    extends Composer<_$AppDatabase, $ItemMasteryTable> {
+  $$ItemMasteryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDone => $composableBuilder(
+    column: $table.isDone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemMasteryTableOrderingComposer
+    extends Composer<_$AppDatabase, $ItemMasteryTable> {
+  $$ItemMasteryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDone => $composableBuilder(
+    column: $table.isDone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemMasteryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ItemMasteryTable> {
+  $$ItemMasteryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get itemType =>
+      $composableBuilder(column: $table.itemType, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDone =>
+      $composableBuilder(column: $table.isDone, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemMasteryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ItemMasteryTable,
+          ItemMasteryData,
+          $$ItemMasteryTableFilterComposer,
+          $$ItemMasteryTableOrderingComposer,
+          $$ItemMasteryTableAnnotationComposer,
+          $$ItemMasteryTableCreateCompanionBuilder,
+          $$ItemMasteryTableUpdateCompanionBuilder,
+          (ItemMasteryData, $$ItemMasteryTableReferences),
+          ItemMasteryData,
+          PrefetchHooks Function({bool userId})
+        > {
+  $$ItemMasteryTableTableManager(_$AppDatabase db, $ItemMasteryTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ItemMasteryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ItemMasteryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ItemMasteryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> itemType = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<bool> isDone = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ItemMasteryCompanion(
+                id: id,
+                userId: userId,
+                itemType: itemType,
+                itemId: itemId,
+                isDone: isDone,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String userId,
+                required String itemType,
+                required String itemId,
+                Value<bool> isDone = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ItemMasteryCompanion.insert(
+                id: id,
+                userId: userId,
+                itemType: itemType,
+                itemId: itemId,
+                isDone: isDone,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ItemMasteryTable, ItemMasteryData>(table),
+                  $$ItemMasteryTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.userId,
+                        referencedTable: $$ItemMasteryTableReferences
+                            ._userIdTable(db),
+                        referencedColumn: $$ItemMasteryTableReferences
+                            ._userIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ItemMasteryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ItemMasteryTable,
+      ItemMasteryData,
+      $$ItemMasteryTableFilterComposer,
+      $$ItemMasteryTableOrderingComposer,
+      $$ItemMasteryTableAnnotationComposer,
+      $$ItemMasteryTableCreateCompanionBuilder,
+      $$ItemMasteryTableUpdateCompanionBuilder,
+      (ItemMasteryData, $$ItemMasteryTableReferences),
+      ItemMasteryData,
+      PrefetchHooks Function({bool userId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7512,4 +8433,6 @@ class $AppDatabaseManager {
       $$SrsCardsTableTableManager(_db, _db.srsCards);
   $$AppMetadataTableTableManager get appMetadata =>
       $$AppMetadataTableTableManager(_db, _db.appMetadata);
+  $$ItemMasteryTableTableManager get itemMastery =>
+      $$ItemMasteryTableTableManager(_db, _db.itemMastery);
 }

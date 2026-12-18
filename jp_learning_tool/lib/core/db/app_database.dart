@@ -20,6 +20,7 @@ part 'app_database.g.dart';
     LessonProgress,
     SrsCards,
     AppMetadata,
+    ItemMastery,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -29,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -39,6 +40,10 @@ class AppDatabase extends _$AppDatabase {
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.createTable(kaiwaLines);
+          }
+          if (from < 3) {
+            await m.createTable(itemMastery);
+            await m.addColumn(lessonProgress, lessonProgress.kaiwaDone);
           }
         },
         beforeOpen: (details) async {

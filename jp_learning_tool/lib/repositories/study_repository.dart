@@ -3,6 +3,74 @@ import 'package:uuid/uuid.dart';
 
 import '../core/db/app_database.dart';
 
+/// Per-lesson completion breakdown across all four sections.
+class LessonSectionStatus {
+  final Set<String> masteredVocabIds;
+  final Set<String> masteredGrammarIds;
+  final Set<String> masteredKanjiIds;
+  final int vocabTotalCount;
+  final int grammarTotalCount;
+  final int kanjiTotalCount;
+  final int kaiwaTotalCount;
+  final bool kaiwaDone;
+  final String lessonStatus;
+
+  const LessonSectionStatus({
+    required this.masteredVocabIds,
+    required this.masteredGrammarIds,
+    required this.masteredKanjiIds,
+    required this.vocabTotalCount,
+    required this.grammarTotalCount,
+    required this.kanjiTotalCount,
+    required this.kaiwaTotalCount,
+    required this.kaiwaDone,
+    required this.lessonStatus,
+  });
+
+  int get vocabDoneCount => masteredVocabIds.length;
+  int get grammarDoneCount => masteredGrammarIds.length;
+  int get kanjiDoneCount => masteredKanjiIds.length;
+
+  bool get isVocabDone => vocabTotalCount == 0 || vocabDoneCount >= vocabTotalCount;
+  bool get isGrammarDone =>
+      grammarTotalCount == 0 || grammarDoneCount >= grammarTotalCount;
+  bool get isKanjiDone => kanjiTotalCount == 0 || kanjiDoneCount >= kanjiTotalCount;
+  bool get isKaiwaDone => kaiwaTotalCount == 0 || kaiwaDone;
+
+  bool get allSectionsDone =>
+      isVocabDone && isGrammarDone && isKanjiDone && isKaiwaDone;
+
+  int get completedSectionsCount =>
+      (isVocabDone ? 1 : 0) +
+      (isGrammarDone ? 1 : 0) +
+      (isKanjiDone ? 1 : 0) +
+      (isKaiwaDone ? 1 : 0);
+
+  LessonSectionStatus copyWith({
+    Set<String>? masteredVocabIds,
+    Set<String>? masteredGrammarIds,
+    Set<String>? masteredKanjiIds,
+    int? vocabTotalCount,
+    int? grammarTotalCount,
+    int? kanjiTotalCount,
+    int? kaiwaTotalCount,
+    bool? kaiwaDone,
+    String? lessonStatus,
+  }) {
+    return LessonSectionStatus(
+      masteredVocabIds: masteredVocabIds ?? this.masteredVocabIds,
+      masteredGrammarIds: masteredGrammarIds ?? this.masteredGrammarIds,
+      masteredKanjiIds: masteredKanjiIds ?? this.masteredKanjiIds,
+      vocabTotalCount: vocabTotalCount ?? this.vocabTotalCount,
+      grammarTotalCount: grammarTotalCount ?? this.grammarTotalCount,
+      kanjiTotalCount: kanjiTotalCount ?? this.kanjiTotalCount,
+      kaiwaTotalCount: kaiwaTotalCount ?? this.kaiwaTotalCount,
+      kaiwaDone: kaiwaDone ?? this.kaiwaDone,
+      lessonStatus: lessonStatus ?? this.lessonStatus,
+    );
+  }
+}
+
 /// Manages per-user lesson progress and SM-2 spaced repetition state.
 class StudyRepository {
   final AppDatabase _db;
@@ -22,6 +90,7 @@ class StudyRepository {
     required String lessonId,
     required String status,
     int? quizScore,
+    bool? kaiwaDone,
   }) async {
     final existing = await (_db.select(_db.lessonProgress)
           ..where((p) => p.userId.equals(userId) & p.lessonId.equals(lessonId)))
@@ -36,6 +105,7 @@ class StudyRepository {
               lessonId: lessonId,
               status: Value(status),
               quizScore: Value(quizScore),
+              kaiwaDone: Value(kaiwaDone ?? false),
               updatedAt: Value(now),
             ),
           );
@@ -46,10 +116,153 @@ class StudyRepository {
         LessonProgressCompanion(
           status: Value(status),
           quizScore: Value(quizScore ?? existing.quizScore),
+          kaiwaDone: Value(kaiwaDone ?? existing.kaiwaDone),
           updatedAt: Value(now),
         ),
       );
     }
+  }
+
+  /// Returns completion counts and item mastery IDs for each section of [lessonId].
+  Future<LessonSectionStatus> getLessonSectionStatus({
+    required String userId,
+    required String lessonId,
+  }) async {
+    final vocabIds = (await (_db.select(_db.vocabItems)
+              ..where((v) => v.lessonId.equals(lessonId)))
+            .get())
+        .map((v) => v.id)
+        .toSet();
+    final grammarIds = (await (_db.select(_db.grammarPoints)
+              ..where((g) => g.lessonId.equals(lessonId)))
+            .get())
+        .map((g) => g.id)
+        .toSet();
+    final kanjiIds = (await (_db.select(_db.kanjiItems)
+              ..where((k) => k.lessonId.equals(lessonId)))
+            .get())
+        .map((k) => k.id)
+        .toSet();
+    final kaiwaCount = (await (_db.select(_db.kaiwaLines)
+              ..where((k) => k.lessonId.equals(lessonId)))
+            .get())
+        .length;
+
+    final masteryRows = await (_db.select(_db.itemMastery)
+          ..where((m) => m.userId.equals(userId) & m.isDone.equals(true)))
+        .get();
+
+    final masteredVocabIds = <String>{};
+    final masteredGrammarIds = <String>{};
+    final masteredKanjiIds = <String>{};
+
+    for (final row in masteryRows) {
+      switch (row.itemType) {
+        case 'vocab':
+          if (vocabIds.contains(row.itemId)) masteredVocabIds.add(row.itemId);
+        case 'grammar':
+          if (grammarIds.contains(row.itemId)) {
+            masteredGrammarIds.add(row.itemId);
+          }
+        case 'kanji':
+          if (kanjiIds.contains(row.itemId)) masteredKanjiIds.add(row.itemId);
+      }
+    }
+
+    final progress = await (_db.select(_db.lessonProgress)
+          ..where((p) => p.userId.equals(userId) & p.lessonId.equals(lessonId)))
+        .getSingleOrNull();
+
+    return LessonSectionStatus(
+      masteredVocabIds: masteredVocabIds,
+      masteredGrammarIds: masteredGrammarIds,
+      masteredKanjiIds: masteredKanjiIds,
+      vocabTotalCount: vocabIds.length,
+      grammarTotalCount: grammarIds.length,
+      kanjiTotalCount: kanjiIds.length,
+      kaiwaTotalCount: kaiwaCount,
+      kaiwaDone: progress?.kaiwaDone ?? false,
+      lessonStatus: progress?.status ?? 'not_started',
+    );
+  }
+
+  /// Toggles manual completion for a vocab, grammar, or kanji item and syncs lesson status.
+  Future<LessonSectionStatus> setItemMastery({
+    required String userId,
+    required String lessonId,
+    required String itemType,
+    required String itemId,
+    required bool isDone,
+  }) async {
+    final existing = await (_db.select(_db.itemMastery)
+          ..where((m) =>
+              m.userId.equals(userId) &
+              m.itemType.equals(itemType) &
+              m.itemId.equals(itemId)))
+        .getSingleOrNull();
+
+    final now = DateTime.now();
+    if (existing == null) {
+      await _db.into(_db.itemMastery).insert(
+            ItemMasteryCompanion.insert(
+              id: _uuid.v4(),
+              userId: userId,
+              itemType: itemType,
+              itemId: itemId,
+              isDone: Value(isDone),
+              updatedAt: Value(now),
+            ),
+          );
+    } else {
+      await (_db.update(_db.itemMastery)
+            ..where((m) => m.id.equals(existing.id)))
+          .write(
+        ItemMasteryCompanion(
+          isDone: Value(isDone),
+          updatedAt: Value(now),
+        ),
+      );
+    }
+
+    return _syncLessonCompletion(userId: userId, lessonId: lessonId);
+  }
+
+  /// Toggles Kaiwa section completion for [lessonId] and syncs lesson status.
+  Future<LessonSectionStatus> setKaiwaDone({
+    required String userId,
+    required String lessonId,
+    required bool isDone,
+  }) async {
+    final existing = await (_db.select(_db.lessonProgress)
+          ..where((p) => p.userId.equals(userId) & p.lessonId.equals(lessonId)))
+        .getSingleOrNull();
+
+    await upsertLessonProgress(
+      userId: userId,
+      lessonId: lessonId,
+      status: existing?.status ?? 'in_progress',
+      kaiwaDone: isDone,
+    );
+
+    return _syncLessonCompletion(userId: userId, lessonId: lessonId);
+  }
+
+  Future<LessonSectionStatus> _syncLessonCompletion({
+    required String userId,
+    required String lessonId,
+  }) async {
+    final sectionStatus = await getLessonSectionStatus(
+      userId: userId,
+      lessonId: lessonId,
+    );
+    final nextStatus =
+        sectionStatus.allSectionsDone ? 'completed' : 'in_progress';
+    await upsertLessonProgress(
+      userId: userId,
+      lessonId: lessonId,
+      status: nextStatus,
+    );
+    return sectionStatus.copyWith(lessonStatus: nextStatus);
   }
 
   /// Records a review using a simplified SM-2 algorithm (quality 0..5).

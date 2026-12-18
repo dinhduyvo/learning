@@ -18,12 +18,16 @@ class KaiwaSheet extends StatefulWidget {
   final String lessonTitle;
   final List<KaiwaLine> lines;
   final KaiwaMode initialMode;
+  final bool isKaiwaDone;
+  final ValueChanged<bool>? onToggleKaiwaDone;
 
   const KaiwaSheet({
     super.key,
     required this.lessonTitle,
     required this.lines,
     this.initialMode = KaiwaMode.study,
+    this.isKaiwaDone = false,
+    this.onToggleKaiwaDone,
   });
 
   @override
@@ -32,6 +36,7 @@ class KaiwaSheet extends StatefulWidget {
 
 class _KaiwaSheetState extends State<KaiwaSheet> {
   late KaiwaMode _mode;
+  late bool _isKaiwaDone;
 
   // Study mode state
   bool _isPlayingAll = false;
@@ -51,6 +56,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
   void initState() {
     super.initState();
     _mode = widget.initialMode;
+    _isKaiwaDone = widget.isKaiwaDone;
     final seen = <String>{};
     final chars = <KaiwaCharacter>[];
     for (final line in widget.lines) {
@@ -303,6 +309,42 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                 selected: {_mode},
                 onSelectionChanged: (selection) => _switchMode(selection.first),
               ),
+              if (widget.onToggleKaiwaDone != null) ...[
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      final next = !_isKaiwaDone;
+                      setState(() => _isKaiwaDone = next);
+                      widget.onToggleKaiwaDone?.call(next);
+                    },
+                    style: _isKaiwaDone
+                        ? OutlinedButton.styleFrom(
+                            backgroundColor: (theme.brightness == Brightness.dark
+                                    ? AppPalette.matchaSoft
+                                    : AppPalette.matcha)
+                                .withValues(alpha: 0.14),
+                            foregroundColor: theme.brightness == Brightness.dark
+                                ? AppPalette.matchaSoft
+                                : AppPalette.matcha,
+                            side: BorderSide(
+                              color: theme.brightness == Brightness.dark
+                                  ? AppPalette.matchaSoft
+                                  : AppPalette.matcha,
+                            ),
+                          )
+                        : null,
+                    icon: Icon(
+                      _isKaiwaDone
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      size: 18,
+                    ),
+                    label: const Text('Đã xong'),
+                  ),
+                ),
+              ],
               const SizedBox(height: 14),
 
               // Body
