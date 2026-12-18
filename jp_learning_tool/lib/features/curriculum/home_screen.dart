@@ -371,13 +371,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTapNextLesson:
                       nextLesson != null ? () => _openLesson(nextLesson) : null,
                 ),
-                const SizedBox(height: 12),
-
-                // Due Kanji Writing Review CTA / Compact Status
-                _DueKanjiReviewCard(
-                  dueCount: _dueKanji.length,
-                  onTap: _dueKanji.isNotEmpty ? _openDueKanjiReview : null,
-                ),
+                // Due Kanji Writing Review CTA (only shown when due Kanji exist)
+                if (_dueKanji.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _DueKanjiReviewCard(
+                    dueCount: _dueKanji.length,
+                    onTap: _openDueKanjiReview,
+                  ),
+                ],
                 if (_favoriteVocab.isNotEmpty || _favoriteKanji.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   _FavoriteReviewCard(

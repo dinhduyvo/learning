@@ -393,8 +393,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ôn viết Kanji'), findsOneWidget);
-    expect(find.text('Đã ôn hết Kanji đến hạn'), findsOneWidget);
+    expect(find.text('Ôn viết Kanji'), findsNothing);
+    expect(find.text('Đã ôn hết Kanji đến hạn'), findsNothing);
 
     // 2. Make 1 Kanji due -> HomeScreen shows due count, launches sheet, and refreshes.
     final detail = await curriculumRepo.getLessonDetail('n5_01');
@@ -449,7 +449,7 @@ void main() {
 
     // HomeScreen refreshes to caught-up state.
     expect(find.byType(KanjiWritingSheet), findsNothing);
-    expect(find.text('Đã ôn hết Kanji đến hạn'), findsOneWidget);
+    expect(find.text('Đã ôn hết Kanji đến hạn'), findsNothing);
   });
 
   test('KanjiStrokeService loads 61 kanji and grades strokes accurately',

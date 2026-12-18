@@ -297,45 +297,38 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
               const SizedBox(height: 18),
 
               // Action Controls
-              if (!_isFlipped)
-                FilledButton.icon(
-                  onPressed: _toggleFlip,
-                  icon: const Icon(Icons.flip_rounded),
-                  label: const Text('Lật thẻ xem nghĩa'),
-                )
-              else
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Mức độ ghi nhớ của bạn?',
-                      style: theme.textTheme.bodySmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _SrsRatingButton(
-                            label: 'Chưa thuộc',
-                            color: colors.error,
-                            onTap: () => _rateCard(1, false),
-                          ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Mức độ ghi nhớ của bạn?',
+                    style: theme.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _SrsRatingButton(
+                          label: 'Chưa thuộc',
+                          color: colors.error,
+                          onTap: () => _rateCard(1, false),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _SrsRatingButton(
-                            label: 'Đã thuộc',
-                            color: isDark
-                                ? AppPalette.matchaSoft
-                                : AppPalette.matcha,
-                            onTap: () => _rateCard(5, true),
-                          ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _SrsRatingButton(
+                          label: 'Đã thuộc',
+                          color: isDark
+                              ? AppPalette.matchaSoft
+                              : AppPalette.matcha,
+                          onTap: () => _rateCard(5, true),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ],
           ],
         ),

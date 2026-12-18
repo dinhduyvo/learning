@@ -298,35 +298,27 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
           ),
         ),
         const SizedBox(height: 16),
-        if (!_isFlipped)
-          FilledButton.icon(
-            onPressed: _toggleFlip,
-            icon: const Icon(Icons.flip_rounded),
-            label: const Text('Lật thẻ xem nghĩa'),
-          )
-        else ...[
-          Text(
-            'Mức độ ghi nhớ của bạn?',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _RateButton(
-                label: 'Chưa thuộc',
-                color: isDark ? AppPalette.sakuraSoft : AppPalette.sakura,
-                onTap: () => _rateAndNext(1, false),
-              ),
-              const SizedBox(width: 10),
-              _RateButton(
-                label: 'Đã thuộc',
-                color: isDark ? AppPalette.matchaSoft : AppPalette.matcha,
-                onTap: () => _rateAndNext(5, true),
-              ),
-            ],
-          ),
-        ],
+        Text(
+          'Mức độ ghi nhớ của bạn?',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall,
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _RateButton(
+              label: 'Chưa thuộc',
+              color: isDark ? AppPalette.sakuraSoft : AppPalette.sakura,
+              onTap: () => _rateAndNext(1, false),
+            ),
+            const SizedBox(width: 10),
+            _RateButton(
+              label: 'Đã thuộc',
+              color: isDark ? AppPalette.matchaSoft : AppPalette.matcha,
+              onTap: () => _rateAndNext(5, true),
+            ),
+          ],
+        ),
       ],
     );
   }

@@ -565,21 +565,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Open VocabFlashcardSheet, favourite the card, flip, and mark "Đã thuộc"
+    // Open VocabFlashcardSheet, favourite the card, and mark "Đã thuộc" directly
     await tester.tap(find.text('Luyện Flashcard SRS (1 từ)'));
     await tester.pumpAndSettle();
     expect(find.text('Flashcard Từ vựng (SRS)'), findsOneWidget);
+    expect(find.text('Lật thẻ xem nghĩa'), findsNothing);
 
     await tester.tap(find.byIcon(Icons.favorite_border_rounded));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
 
-    await tester.tap(find.text('Lật thẻ xem nghĩa'));
-    await tester.pumpAndSettle();
     expect(find.text('Chưa thuộc'), findsOneWidget);
-    expect(find.text('Đã thuộc'), findsWidgets);
+    expect(find.text('Đã thuộc'), findsOneWidget);
 
-    await tester.tap(find.text('Đã thuộc').last);
+    await tester.tap(find.text('Đã thuộc'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xong'));
     await tester.pumpAndSettle();
@@ -594,27 +593,24 @@ void main() {
         ['fc_v1']);
     expect(status.lessonStatus, 'in_progress');
 
-    // Switch to Kanji tab, open KanjiFlashcardSheet, favourite, flip, test "Chưa thuộc" -> then "Đã thuộc"
+    // Switch to Kanji tab, open KanjiFlashcardSheet, favourite, test "Chưa thuộc" -> then "Đã thuộc"
     await tester.tap(find.text('Kanji (1)'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Flash card'));
     await tester.pumpAndSettle();
     expect(find.text('Flashcard Kanji'), findsOneWidget);
+    expect(find.text('Lật thẻ xem nghĩa'), findsNothing);
 
     await tester.tap(find.byIcon(Icons.favorite_border_rounded));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
 
-    await tester.tap(find.text('Lật thẻ xem nghĩa'));
-    await tester.pumpAndSettle();
     expect(find.text('Chưa thuộc'), findsOneWidget);
     await tester.tap(find.text('Chưa thuộc'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ôn lại'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lật thẻ xem nghĩa'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Đã thuộc').last);
+    await tester.tap(find.text('Đã thuộc'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xong'));
     await tester.pumpAndSettle();
