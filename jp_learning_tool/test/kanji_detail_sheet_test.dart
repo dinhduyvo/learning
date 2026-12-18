@@ -76,6 +76,18 @@ void main() {
     expect(find.text(firstKanji.character), findsOneWidget);
     expect(find.text('Chi tiết Kanji'), findsNothing);
 
+    // Tapping the top-left brush icon on the Kanji card opens KanjiWritingSheet directly for that 1 Kanji.
+    final brushButton = find.byTooltip('Luyện viết chữ này').first;
+    await tester.ensureVisible(brushButton);
+    await tester.tap(brushButton);
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Chi tiết Kanji'), findsNothing);
+    expect(find.text('1 / 1'), findsOneWidget);
+    expect(find.text(firstKanji.character), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded).first);
+    await tester.pumpAndSettle();
+
     // Tapping the Kanji card opens KanjiDetailSheet.
     await tester.tap(find.text(firstKanji.character));
     await tester.pump(const Duration(milliseconds: 350));
@@ -84,6 +96,21 @@ void main() {
     expect(find.text('Chi tiết Kanji'), findsOneWidget);
     expect(find.text('Ví dụ'), findsOneWidget);
     expect(find.text('${firstKanji.strokes} nét'), findsWidgets);
+    expect(find.text('Luyện viết chữ này'), findsOneWidget);
+
+    // Tapping "Luyện viết chữ này" opens KanjiWritingSheet for only that 1 Kanji.
+    await tester.tap(find.text('Luyện viết chữ này'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chi tiết Kanji'), findsNothing);
+    expect(find.text('1 / 1'), findsOneWidget);
+    expect(find.text(firstKanji.character), findsOneWidget);
+
+    // Close KanjiWritingSheet and re-open KanjiDetailSheet to test mastery toggle.
+    await tester.tap(find.byIcon(Icons.close_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(firstKanji.character));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
 
     // Tapping "Đã thuộc" persists Kanji mastery and closes the drawer.
     await tester.tap(find.text('Đã thuộc'));

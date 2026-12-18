@@ -18,6 +18,7 @@ class KanjiDetailSheet extends StatefulWidget {
   final Map<String, String> readings;
   final bool isMastered;
   final Future<void> Function(bool isDone) onSetMastered;
+  final VoidCallback? onPracticeWriting;
 
   const KanjiDetailSheet({
     super.key,
@@ -29,6 +30,7 @@ class KanjiDetailSheet extends StatefulWidget {
     this.readings = const {},
     required this.isMastered,
     required this.onSetMastered,
+    this.onPracticeWriting,
   });
 
   @override
@@ -312,6 +314,20 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
                             ),
                           ],
                         ),
+                        if (widget.onPracticeWriting != null) ...[
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.tonalIcon(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                widget.onPracticeWriting!();
+                              },
+                              icon: const Icon(Icons.draw_rounded, size: 18),
+                              label: const Text('Luyện viết chữ này'),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

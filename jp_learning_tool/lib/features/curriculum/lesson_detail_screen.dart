@@ -272,11 +272,15 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         readings: _vocabReadings,
         isMastered: isMastered,
         onSetMastered: (isDone) => _toggleItemMastery('kanji', kanji.id, isDone),
+        onPracticeWriting: () => _openKanjiWriting(detail, kanji: [kanji]),
       ),
     );
   }
 
-  void _openKanjiWriting(LessonDetailData detail) {
+  void _openKanjiWriting(
+    LessonDetailData detail, {
+    List<KanjiItem>? kanji,
+  }) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -287,7 +291,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       builder: (_) => KanjiWritingSheet(
         userId: widget.userId,
         title: detail.lesson.title,
-        kanji: detail.kanji,
+        kanji: kanji ?? detail.kanji,
         studyRepository: widget.studyRepository,
       ),
     );
@@ -690,6 +694,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                       isDone: isDone,
                                       onTap: () =>
                                           _openKanjiDetail(detail, k, isDone),
+                                      onPracticeWriting: () =>
+                                          _openKanjiWriting(detail, kanji: [k]),
                                       onToggleDone: () => _toggleItemMastery(
                                           'kanji', k.id, !isDone),
                                     );
@@ -1410,12 +1416,14 @@ class _KanjiGridCard extends StatelessWidget {
   final KanjiItem kanji;
   final bool isDone;
   final VoidCallback? onTap;
+  final VoidCallback? onPracticeWriting;
   final VoidCallback onToggleDone;
 
   const _KanjiGridCard({
     required this.kanji,
     required this.isDone,
     this.onTap,
+    this.onPracticeWriting,
     required this.onToggleDone,
   });
 
@@ -1452,8 +1460,26 @@ class _KanjiGridCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  if (onPracticeWriting != null)
+                    IconButton(
+                      onPressed: onPracticeWriting,
+                      tooltip: 'Luyện viết chữ này',
+                      icon: Icon(
+                        Icons.brush_rounded,
+                        size: 18,
+                        color: colors.primary,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 28,
+                        minHeight: 28,
+                      ),
+                    )
+                  else
+                    const SizedBox.shrink(),
                   Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
