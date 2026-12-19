@@ -62,6 +62,15 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
   bool _isMachineSpeaking = false;
   bool _showRoleplayHint = true;
 
+  bool get _hasRecordedProgress => _roleplayStarted && !_roleplayFinished;
+
+  Future<void> _confirmExit() async {
+    final confirmed = await showStudyExitDialog(context);
+    if (confirmed && mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -309,119 +318,128 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final maxHeight = MediaQuery.of(context).size.height * 0.88;
 
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            StudySheetHeader(
-              title: 'Luyện hội thoại Kaiwa',
-              subtitle: widget.lessonTitle,
-              showDivider: false,
-            ),
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-
-              // Mode switcher
-              SegmentedButton<KaiwaMode>(
-                segments: const [
-                  ButtonSegment(
-                    value: KaiwaMode.study,
-                    icon: Icon(Icons.menu_book_rounded, size: 18),
-                    label: Text('Học hội thoại'),
-                  ),
-                  ButtonSegment(
-                    value: KaiwaMode.roleplay,
-                    icon: Icon(Icons.record_voice_over_rounded, size: 18),
-                    label: Text('Nhập vai'),
-                  ),
-                ],
-                selected: {_mode},
-                onSelectionChanged: (selection) => _switchMode(selection.first),
+    return PopScope(
+      canPop: !_hasRecordedProgress,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (!didPop) {
+          await _confirmExit();
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              StudySheetHeader(
+                title: 'Luyện hội thoại Kaiwa',
+                subtitle: widget.lessonTitle,
+                showDivider: false,
+                isFullScreen: true,
               ),
-              if (widget.onToggleKaiwaDone != null) ...[
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: OutlinedButton.icon(
-                    onPressed:
-                        _isSavingKaiwaDone ? null : _handleToggleKaiwaDone,
-                    style: _isKaiwaDone
-                        ? OutlinedButton.styleFrom(
-                            backgroundColor: (isDark
-                                    ? AppPalette.matchaSoft
-                                    : AppPalette.matcha)
-                                .withValues(alpha: isDark ? 0.14 : 0.08),
-                            foregroundColor: isDark
-                                ? AppPalette.matchaSoft
-                                : AppPalette.matcha,
-                            side: BorderSide(
-                              color: isDark
-                                  ? AppPalette.matchaSoft
-                                  : AppPalette.matcha,
-                            ),
-                          )
-                        : null,
-                    icon: Icon(
-                      _isKaiwaDone
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      size: 18,
-                    ),
-                    label: const Text('Đã xong'),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 14),
-
-              // Body
-              if (widget.lines.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 28),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(
-                        Icons.forum_outlined,
-                        size: 44,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      // Mode switcher
+                      SegmentedButton<KaiwaMode>(
+                        segments: const [
+                          ButtonSegment(
+                            value: KaiwaMode.study,
+                            icon: Icon(Icons.menu_book_rounded, size: 18),
+                            label: Text('Học hội thoại'),
+                          ),
+                          ButtonSegment(
+                            value: KaiwaMode.roleplay,
+                            icon: Icon(Icons.record_voice_over_rounded, size: 18),
+                            label: Text('Nhập vai'),
+                          ),
+                        ],
+                        selected: {_mode},
+                        onSelectionChanged: (selection) =>
+                            _switchMode(selection.first),
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Chưa có hội thoại cho bài học này',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                      if (widget.onToggleKaiwaDone != null) ...[
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: OutlinedButton.icon(
+                            onPressed: _isSavingKaiwaDone
+                                ? null
+                                : _handleToggleKaiwaDone,
+                            style: _isKaiwaDone
+                                ? OutlinedButton.styleFrom(
+                                    backgroundColor: (isDark
+                                            ? AppPalette.matchaSoft
+                                            : AppPalette.matcha)
+                                        .withValues(
+                                            alpha: isDark ? 0.14 : 0.08),
+                                    foregroundColor: isDark
+                                        ? AppPalette.matchaSoft
+                                        : AppPalette.matcha,
+                                    side: BorderSide(
+                                      color: isDark
+                                          ? AppPalette.matchaSoft
+                                          : AppPalette.matcha,
+                                    ),
+                                  )
+                                : null,
+                            icon: Icon(
+                              _isKaiwaDone
+                                  ? Icons.check_circle_rounded
+                                  : Icons.radio_button_unchecked_rounded,
+                              size: 18,
+                            ),
+                            label: const Text('Đã xong'),
+                          ),
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Đóng'),
-                      ),
+                      ],
+                      const SizedBox(height: 14),
+
+                      // Body
+                      if (widget.lines.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 28),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.forum_outlined,
+                                size: 44,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Chưa có hội thoại cho bài học này',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 16),
+                              FilledButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('Đóng'),
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        Expanded(
+                          child: _mode == KaiwaMode.study
+                              ? _buildStudyBody(context)
+                              : _buildRoleplayBody(context),
+                        ),
                     ],
                   ),
-                )
-              else
-                Flexible(
-                  child: _mode == KaiwaMode.study
-                      ? _buildStudyBody(context)
-                      : _buildRoleplayBody(context),
-                ),
-                  ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -36,6 +36,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   final List<List<Offset>> _strokes = [];
   bool _showHint = false;
   bool _isRevealed = false;
+  bool _showAnswerOverlay = true;
   bool _isAccurateComplete = false;
   bool _isFinished = false;
   bool _isSubmitting = false;
@@ -44,6 +45,16 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   String? _strokeFeedback;
   String? _errorMessage;
   int _reviewedCount = 0;
+
+  bool get _hasRecordedProgress =>
+      !_isFinished && (_reviewedCount > 0 || _strokes.isNotEmpty);
+
+  Future<void> _confirmExit() async {
+    final confirmed = await showStudyExitDialog(context);
+    if (confirmed && mounted) {
+      Navigator.of(context).pop();
+    }
+  }
 
   @override
   void initState() {
@@ -147,6 +158,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   void _revealAnswer() {
     setState(() {
       _isRevealed = true;
+      _showAnswerOverlay = true;
       _isAccurateComplete = false;
       _strokeFeedback = null;
       _errorMessage = null;
@@ -158,6 +170,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     setState(() {
       _strokes.clear();
       _isRevealed = false;
+      _showAnswerOverlay = true;
       _isAccurateComplete = false;
       _strokeFeedback = null;
       _errorMessage = null;
@@ -205,6 +218,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
         _currentIndex++;
         _strokes.clear();
         _isRevealed = false;
+        _showAnswerOverlay = true;
         _isAccurateComplete = false;
         _strokeFeedback = null;
         _isSubmitting = false;
@@ -217,6 +231,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
       _currentIndex = 0;
       _strokes.clear();
       _isRevealed = false;
+      _showAnswerOverlay = true;
       _isAccurateComplete = false;
       _strokeFeedback = null;
       _isFinished = false;
@@ -232,23 +247,30 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            StudySheetHeader(
-              title: 'Luyện viết Kanji (SRS)',
-              subtitle: widget.title,
-              showDivider: false,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+    return PopScope(
+      canPop: !_hasRecordedProgress,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (!didPop) {
+          await _confirmExit();
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              StudySheetHeader(
+                title: 'Luyện viết Kanji (SRS)',
+                subtitle: widget.title,
+                showDivider: false,
+                isFullScreen: true,
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
 
             if (widget.kanji.isEmpty)
               Padding(
@@ -331,9 +353,11 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                           color: colors.primary,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          'Đang tải dữ liệu nét viết...',
-                          style: theme.textTheme.bodySmall,
+                        Flexible(
+                          child: Text(
+                            'Đang tải dữ liệu nét viết...',
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ),
                       ],
                     ),
@@ -368,39 +392,9 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
               LayoutBuilder(
                 builder: (context, constraints) {
                   final screenHeight = MediaQuery.sizeOf(context).height;
-                  final targetSize = (screenHeight * 0.43).clamp(220.0, 330.0);
+                  final targetSize = (screenHeight * 0.40).clamp(260.0, 300.0);
                   final canvasSize =
                       math.min(constraints.maxWidth, targetSize).toDouble();
-
-                  if (_isRevealed) {
-                    const gap = 12.0;
-                    final pairSize = math
-                        .min((constraints.maxWidth - gap) / 2,
-                            math.min(canvasSize, 200.0))
-                        .toDouble();
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _GenkouyoushiCanvas(
-                          size: pairSize,
-                          character: widget.kanji[_currentIndex].character,
-                          strokes: _strokes,
-                          referenceStrokes: _currentReferenceStrokes,
-                          showHint: _showHint,
-                          enabled: false,
-                          onStrokeStart: _startStroke,
-                          onStrokeUpdate: _appendStrokePoint,
-                          onStrokeEnd: _endStroke,
-                          onStrokeCancel: _cancelCurrentStroke,
-                        ),
-                        const SizedBox(width: gap),
-                        _KanjiAnswerCard(
-                          size: pairSize,
-                          character: widget.kanji[_currentIndex].character,
-                        ),
-                      ],
-                    );
-                  }
 
                   return Center(
                     child: _GenkouyoushiCanvas(
@@ -409,7 +403,8 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                       strokes: _strokes,
                       referenceStrokes: _currentReferenceStrokes,
                       showHint: _showHint,
-                      enabled: true,
+                      showAnswerOverlay: _isRevealed && _showAnswerOverlay,
+                      enabled: !_isRevealed,
                       onStrokeStart: _startStroke,
                       onStrokeUpdate: _appendStrokePoint,
                       onStrokeEnd: _endStroke,
@@ -460,21 +455,21 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
 
               // Canvas toolbar
               if (!_isRevealed) ...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     OutlinedButton.icon(
                       onPressed: _strokes.isNotEmpty ? _undoStroke : null,
                       icon: const Icon(Icons.undo_rounded, size: 18),
                       label: const Text('Hoàn tác'),
                     ),
-                    const SizedBox(width: 8),
                     OutlinedButton.icon(
                       onPressed: _strokes.isNotEmpty ? _clearCanvas : null,
                       icon: const Icon(Icons.delete_outline_rounded, size: 18),
                       label: const Text('Xóa'),
                     ),
-                    const SizedBox(width: 8),
                     OutlinedButton.icon(
                       onPressed: () => setState(() => _showHint = !_showHint),
                       icon: Icon(
@@ -491,13 +486,31 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                 FilledButton.icon(
                   onPressed: _revealAnswer,
                   icon: const Icon(Icons.visibility_rounded),
-                  label: Text(
-                    _currentReferenceStrokes != null
-                        ? 'Bỏ qua & xem đáp án'
-                        : 'Xem đáp án',
-                  ),
+                  label: const Text('Xem đáp án'),
                 ),
               ] else ...[
+                Center(
+                  child: OutlinedButton.icon(
+                    onPressed: () => setState(
+                      () => _showAnswerOverlay = !_showAnswerOverlay,
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    icon: Icon(
+                      _showAnswerOverlay
+                          ? Icons.layers_clear_outlined
+                          : Icons.layers_outlined,
+                      size: 18,
+                    ),
+                    label: Text(
+                      _showAnswerOverlay
+                          ? 'Ẩn đáp án đối chiếu'
+                          : 'Hiện đáp án đối chiếu',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 if (_isAccurateComplete) ...[
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -566,6 +579,11 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                 SrsActionBar(
                   actions: [
                     SrsActionOption(
+                      label: 'Chưa thuộc',
+                      color: colors.error,
+                      onTap: _isSubmitting ? null : () => _rateCard(1),
+                    ),
+                    SrsActionOption(
                       label: 'Viết lại',
                       color: colors.primary,
                       onTap: _isSubmitting ? null : _retryCurrentKanji,
@@ -579,10 +597,12 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                 ),
               ],
             ],
-                ],
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -682,6 +702,7 @@ class _GenkouyoushiCanvas extends StatefulWidget {
   final List<List<Offset>> strokes;
   final List<List<Offset>>? referenceStrokes;
   final bool showHint;
+  final bool showAnswerOverlay;
   final bool enabled;
   final ValueChanged<Offset> onStrokeStart;
   final ValueChanged<Offset> onStrokeUpdate;
@@ -694,6 +715,7 @@ class _GenkouyoushiCanvas extends StatefulWidget {
     required this.strokes,
     required this.referenceStrokes,
     required this.showHint,
+    this.showAnswerOverlay = false,
     required this.enabled,
     required this.onStrokeStart,
     required this.onStrokeUpdate,
@@ -853,8 +875,34 @@ class _GenkouyoushiCanvasState extends State<_GenkouyoushiCanvas> {
                             gridColor: colors.outline.withValues(alpha: 0.7),
                           ),
                         ),
-                        // Layer 2: Stroke-order & direction hint (or char fallback)
-                        if (widget.showHint && widget.referenceStrokes != null)
+                        // Layer 2: Reference answer overlay (when revealed) or stroke hint
+                        if (widget.showAnswerOverlay &&
+                            widget.referenceStrokes != null)
+                          IgnorePointer(
+                            child: CustomPaint(
+                              painter: _StrokePainter(
+                                strokes: widget.referenceStrokes!,
+                                strokeColor:
+                                    colors.primary.withValues(alpha: 0.38),
+                              ),
+                            ),
+                          )
+                        else if (widget.showAnswerOverlay)
+                          IgnorePointer(
+                            child: Center(
+                              child: Text(
+                                widget.character,
+                                style: TextStyle(
+                                  fontSize: widget.size * 0.65,
+                                  fontWeight: FontWeight.w500,
+                                  color: colors.primary.withValues(alpha: 0.24),
+                                  height: 1.0,
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (widget.showHint &&
+                            widget.referenceStrokes != null)
                           IgnorePointer(
                             child: CustomPaint(
                               painter: _StrokeOrderHintPainter(
@@ -894,76 +942,6 @@ class _GenkouyoushiCanvasState extends State<_GenkouyoushiCanvas> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _KanjiAnswerCard extends StatelessWidget {
-  final double size;
-  final String character;
-
-  const _KanjiAnswerCard({
-    required this.size,
-    required this.character,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: colors.primary.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.primary.withValues(alpha: 0.35),
-          width: 1.5,
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _GenkouyoushiGridPainter(
-                gridColor: colors.primary.withValues(alpha: 0.16),
-              ),
-            ),
-          ),
-          Center(
-            child: Text(
-              character,
-              style: TextStyle(
-                fontSize: size * 0.65,
-                fontWeight: FontWeight.w700,
-                color: colors.onSurface,
-                height: 1.0,
-              ),
-            ),
-          ),
-          Positioned(
-            top: 8,
-            left: 10,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                'Đáp án',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: colors.primary,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -6,6 +6,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/favorite_icon_button.dart';
+import '../../../core/widgets/japanese_audio_button.dart';
 import '../../../core/widgets/srs_action_bar.dart';
 import '../../../core/widgets/study_completion_card.dart';
 import '../../../core/widgets/study_sheet_header.dart';
@@ -38,6 +39,22 @@ class KanjiFlashcardSheet extends StatefulWidget {
   State<KanjiFlashcardSheet> createState() => _KanjiFlashcardSheetState();
 }
 
+class _KanjiUndoEntry {
+  final int previousIndex;
+  final String itemId;
+  final SrsCard? previousSrs;
+  final bool wasMastered;
+  final bool newMastered;
+
+  const _KanjiUndoEntry({
+    required this.previousIndex,
+    required this.itemId,
+    required this.previousSrs,
+    required this.wasMastered,
+    required this.newMastered,
+  });
+}
+
 class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
     with SingleTickerProviderStateMixin {
   late final AnimationController _flipController;
@@ -47,16 +64,29 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
   bool _isSubmitting = false;
   bool _isTogglingFavorite = false;
   int _reviewedCount = 0;
+  String? _errorMessage;
   late Set<String> _favoriteIds;
+  late Set<String> _masteredIds;
+  final List<_KanjiUndoEntry> _undoStack = [];
+
+  bool get _hasRecordedProgress => !_isFinished && _reviewedCount > 0;
 
   @override
   void initState() {
     super.initState();
     _favoriteIds = Set<String>.from(widget.favoriteIds);
+    _masteredIds = Set<String>.from(widget.masteredIds);
     _flipController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 320),
     );
+  }
+
+  Future<void> _confirmExit() async {
+    final confirmed = await showStudyExitDialog(context);
+    if (confirmed && mounted) {
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _toggleCurrentFavorite() async {
@@ -121,10 +151,20 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
   }
 
   Future<void> _rateAndNext(int quality, bool isMastered) async {
-    if (_isSubmitting || widget.kanji.isEmpty) return;
+    if (_isSubmitting || !_isFlipped || widget.kanji.isEmpty) return;
     final item = widget.kanji[_currentIndex];
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
     try {
+      final previousSrs = await widget.studyRepository.getSrsCard(
+        userId: widget.userId,
+        itemType: 'kanji',
+        itemId: item.id,
+      );
+      final wasMastered = _masteredIds.contains(item.id);
+
       await widget.studyRepository.recordSrsReview(
         userId: widget.userId,
         itemType: 'kanji',
@@ -134,6 +174,20 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
       await widget.onToggleMastered?.call(item.id, isMastered);
 
       if (!mounted) return;
+      _undoStack.add(
+        _KanjiUndoEntry(
+          previousIndex: _currentIndex,
+          itemId: item.id,
+          previousSrs: previousSrs,
+          wasMastered: wasMastered,
+          newMastered: isMastered,
+        ),
+      );
+      if (isMastered) {
+        _masteredIds.add(item.id);
+      } else {
+        _masteredIds.remove(item.id);
+      }
       setState(() {
         _reviewedCount++;
         if (_currentIndex + 1 >= widget.kanji.length) {
@@ -146,12 +200,56 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
       });
     } catch (_) {
       if (mounted) {
+        const msg = 'Không thể lưu kết quả ôn tập. Vui lòng thử lại.';
+        setState(() => _errorMessage = msg);
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Không thể lưu kết quả ôn tập. Vui lòng thử lại.',
-            ),
-          ),
+          const SnackBar(content: Text(msg)),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  Future<void> _undoLastReview() async {
+    if (_isSubmitting || _undoStack.isEmpty) return;
+    final entry = _undoStack.last;
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+    try {
+      await widget.studyRepository.restoreSrsCard(
+        userId: widget.userId,
+        itemType: 'kanji',
+        itemId: entry.itemId,
+        previous: entry.previousSrs,
+      );
+      if (entry.wasMastered != entry.newMastered) {
+        await widget.onToggleMastered?.call(entry.itemId, entry.wasMastered);
+      }
+      if (!mounted) return;
+      _undoStack.removeLast();
+      if (entry.wasMastered) {
+        _masteredIds.add(entry.itemId);
+      } else {
+        _masteredIds.remove(entry.itemId);
+      }
+      _flipController.value = 0;
+      setState(() {
+        _reviewedCount = math.max(0, _reviewedCount - 1);
+        _currentIndex = entry.previousIndex;
+        _isFinished = false;
+        _isFlipped = false;
+      });
+    } catch (_) {
+      if (mounted) {
+        const msg = 'Không thể hoàn tác đánh giá. Vui lòng thử lại.';
+        setState(() => _errorMessage = msg);
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(content: Text(msg)),
         );
       }
     } finally {
@@ -167,6 +265,8 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
       _isFlipped = false;
       _isFinished = false;
       _reviewedCount = 0;
+      _errorMessage = null;
+      _undoStack.clear();
       _flipController.value = 0;
     });
   }
@@ -178,38 +278,84 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
     final isDark = theme.brightness == Brightness.dark;
     final total = widget.kanji.length;
 
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          StudySheetHeader(
-            title: 'Flashcard Kanji',
-            subtitle: widget.lessonTitle,
-            showDivider: false,
+    return PopScope(
+      canPop: !_hasRecordedProgress,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (!didPop) {
+          await _confirmExit();
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              StudySheetHeader(
+                title: 'Flashcard Kanji',
+                subtitle: widget.lessonTitle,
+                showDivider: false,
+                isFullScreen: true,
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_errorMessage != null) ...[
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: colors.error.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: colors.error.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: Text(
+                            _errorMessage!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.error,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                      if (widget.kanji.isEmpty)
+                        _buildEmptyCard(theme, colors)
+                      else if (_isFinished) ...[
+                        StudyCompletionCard(
+                          title: 'Hoàn thành phiên ôn Kanji!',
+                          subtitle:
+                              'Bạn đã ôn $_reviewedCount chữ Kanji và cập nhật lịch nhắc SRS.',
+                          onRestart: _restart,
+                          onDone: () => Navigator.of(context).pop(),
+                        ),
+                        if (_undoStack.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Center(
+                            child: TextButton.icon(
+                              onPressed:
+                                  _isSubmitting ? null : _undoLastReview,
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                              ),
+                              icon: const Icon(Icons.undo_rounded, size: 18),
+                              label: const Text('Hoàn tác'),
+                            ),
+                          ),
+                        ],
+                      ] else
+                        _buildFlashcardArea(theme, colors, isDark, total),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.kanji.isEmpty)
-                  _buildEmptyCard(theme, colors)
-                else if (_isFinished)
-                  StudyCompletionCard(
-                    title: 'Hoàn thành phiên ôn Kanji!',
-                    subtitle:
-                        'Bạn đã ôn $_reviewedCount chữ Kanji và cập nhật lịch nhắc SRS.',
-                    onRestart: _restart,
-                    onDone: () => Navigator.of(context).pop(),
-                  )
-                else
-                  _buildFlashcardArea(theme, colors, isDark, total),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -311,19 +457,39 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
         ),
         const SizedBox(height: 16),
         SrsActionBar(
+          prompt: _isFlipped
+              ? 'Mức độ ghi nhớ của bạn?'
+              : 'Lật thẻ trước khi đánh giá',
           actions: [
             SrsActionOption(
               label: 'Chưa thuộc',
               color: AppPalette.sakuraFor(theme.brightness),
-              onTap: () => _rateAndNext(1, false),
+              onTap: (_isFlipped && !_isSubmitting)
+                  ? () => _rateAndNext(1, false)
+                  : null,
             ),
             SrsActionOption(
               label: 'Đã thuộc',
               color: AppPalette.matchaFor(theme.brightness),
-              onTap: () => _rateAndNext(5, true),
+              onTap: (_isFlipped && !_isSubmitting)
+                  ? () => _rateAndNext(5, true)
+                  : null,
             ),
           ],
         ),
+        if (_undoStack.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton.icon(
+              onPressed: _isSubmitting ? null : _undoLastReview,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+              ),
+              icon: const Icon(Icons.undo_rounded, size: 18),
+              label: const Text('Hoàn tác'),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -391,6 +557,18 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
     );
   }
 
+  String _preferredAudioText(KanjiItem item) {
+    final kun = item.kunyomi
+        .split(RegExp(r'[,、/\s]+'))
+        .firstWhere((s) => s.isNotEmpty, orElse: () => '');
+    if (kun.isNotEmpty) return kun;
+    final on = item.onyomi
+        .split(RegExp(r'[,、/\s]+'))
+        .firstWhere((s) => s.isNotEmpty, orElse: () => '');
+    if (on.isNotEmpty) return on;
+    return item.character;
+  }
+
   Widget _buildBackCard(
     ThemeData theme,
     ColorScheme colors,
@@ -401,8 +579,10 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
     final settings = DisplaySettingsScope.of(context);
     final showReadings = settings.showReading &&
         (item.onyomi.isNotEmpty || item.kunyomi.isNotEmpty);
+    final bothHidden = !settings.showReading && !settings.showMeaningVi;
+
     return Container(
-      constraints: const BoxConstraints(minHeight: 240),
+      constraints: const BoxConstraints(minHeight: 280),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.06),
@@ -412,14 +592,54 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            item.character,
-            style: TextStyle(
-              fontSize: 36,
-              fontWeight: FontWeight.w800,
-              color: colors.onSurface,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                item.character,
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w800,
+                  color: colors.onSurface,
+                ),
+              ),
+              const SizedBox(width: 6),
+              JapaneseAudioButton(
+                text: _preferredAudioText(item),
+                languageCode: 'ja-JP',
+                size: 20,
+              ),
+            ],
           ),
+          if (bothHidden) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.visibility_off_outlined,
+                    size: 16,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'Đang ẩn nghĩa và cách đọc. Bật lại ở góc trên để xem.',
+                      style: theme.textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (settings.showMeaningVi) ...[
             const SizedBox(height: 8),
             Text(
@@ -450,6 +670,22 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
               textAlign: TextAlign.center,
             ),
           ],
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.touch_app_outlined,
+                size: 15,
+                color: theme.textTheme.bodySmall?.color,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                'Chạm để lật lại',
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
+              ),
+            ],
+          ),
         ],
       ),
     );

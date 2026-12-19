@@ -8,6 +8,7 @@ class StudySheetHeader extends StatelessWidget {
   final String subtitle;
   final bool showDisplayToggles;
   final bool showDivider;
+  final bool isFullScreen;
   final VoidCallback? onClose;
 
   const StudySheetHeader({
@@ -16,6 +17,7 @@ class StudySheetHeader extends StatelessWidget {
     required this.subtitle,
     this.showDisplayToggles = true,
     this.showDivider = true,
+    this.isFullScreen = false,
     this.onClose,
   });
 
@@ -28,20 +30,22 @@ class StudySheetHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+          padding: EdgeInsets.fromLTRB(20, isFullScreen ? 8 : 12, 12, 8),
           child: Column(
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: colors.outline,
-                    borderRadius: BorderRadius.circular(999),
+              if (!isFullScreen) ...[
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: colors.outline,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
+                const SizedBox(height: 12),
+              ],
               Row(
                 children: [
                   Expanded(
@@ -67,7 +71,8 @@ class StudySheetHeader extends StatelessWidget {
                   IconButton(
                     tooltip: 'Đóng',
                     icon: const Icon(Icons.close_rounded),
-                    onPressed: onClose ?? () => Navigator.of(context).pop(),
+                    onPressed:
+                        onClose ?? () => Navigator.of(context).maybePop(),
                   ),
                 ],
               ),
@@ -78,4 +83,30 @@ class StudySheetHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Prompts the learner before leaving an in-progress full-screen study session.
+Future<bool> showStudyExitDialog(
+  BuildContext context, {
+  String title = 'Thoát phiên luyện tập?',
+  String message = 'Bạn đang luyện tập dở. Bạn có muốn thoát không?',
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('Tiếp tục'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('Thoát'),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
 }

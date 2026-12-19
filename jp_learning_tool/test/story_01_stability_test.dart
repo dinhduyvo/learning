@@ -300,6 +300,10 @@ void main() {
         findsOneWidget,
       );
 
+      // Flip card before rating (REQ-10 flip-gated SRS)
+      await tester.tap(find.text('Chạm để lật thẻ'));
+      await tester.pumpAndSettle();
+
       // Double-tap SRS "Đã thuộc" while pending -> only 1 call
       await tester.tap(find.text('Đã thuộc'));
       await tester.pump();

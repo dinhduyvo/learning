@@ -280,6 +280,10 @@ void main() {
         );
       }
 
+      // Flip card before rating (REQ-10 flip-gated SRS)
+      await tester.tap(find.text('Chạm để lật thẻ'));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.text('Đã thuộc'));
       await tester.pumpAndSettle();
       expect(find.byType(StudyCompletionCard), findsOneWidget);
@@ -312,6 +316,10 @@ void main() {
         final box = inkWell.renderObject! as RenderBox;
         expect(box.size.height, inInclusiveRange(52.0, 56.0));
       }
+
+      // Flip card before rating (REQ-10 flip-gated SRS)
+      await tester.tap(find.text('Chạm để lật thẻ'));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Đã thuộc'));
       await tester.pumpAndSettle();

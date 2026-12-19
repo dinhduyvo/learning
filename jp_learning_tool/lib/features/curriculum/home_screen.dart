@@ -179,18 +179,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _openDueKanjiReview() async {
     if (_dueKanji.isEmpty) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => KanjiWritingSheet(
-        userId: widget.user.id,
-        title: 'Ôn tập Kanji đến hạn',
-        kanji: _dueKanji,
-        studyRepository: widget.studyRepository,
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => KanjiWritingSheet(
+          userId: widget.user.id,
+          title: 'Ôn tập Kanji đến hạn',
+          kanji: _dueKanji,
+          studyRepository: widget.studyRepository,
+        ),
       ),
     );
     if (!mounted) return;
@@ -212,32 +208,28 @@ class _HomeScreenState extends State<HomeScreen> {
     final favVocab = _courseFavoriteVocab;
     if (favVocab.isEmpty) return;
     final lessonById = {for (final v in favVocab) v.id: v.lessonId};
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => VocabFlashcardSheet(
-        userId: widget.user.id,
-        lessonTitle: 'Thẻ từ vựng yêu thích',
-        vocab: favVocab,
-        studyRepository: widget.studyRepository,
-        languageCode: _isEnglishCourse ? 'en-US' : 'ja-JP',
-        favoriteIds: {for (final v in favVocab) v.id},
-        onToggleMastered: (id, isDone) async {
-          final lessonId = lessonById[id];
-          if (lessonId != null) {
-            await widget.studyRepository.setItemMastery(
-              userId: widget.user.id,
-              lessonId: lessonId,
-              itemType: 'vocab',
-              itemId: id,
-              isDone: isDone,
-            );
-          }
-        },
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VocabFlashcardSheet(
+          userId: widget.user.id,
+          lessonTitle: 'Thẻ từ vựng yêu thích',
+          vocab: favVocab,
+          studyRepository: widget.studyRepository,
+          languageCode: _isEnglishCourse ? 'en-US' : 'ja-JP',
+          favoriteIds: {for (final v in favVocab) v.id},
+          onToggleMastered: (id, isDone) async {
+            final lessonId = lessonById[id];
+            if (lessonId != null) {
+              await widget.studyRepository.setItemMastery(
+                userId: widget.user.id,
+                lessonId: lessonId,
+                itemType: 'vocab',
+                itemId: id,
+                isDone: isDone,
+              );
+            }
+          },
+        ),
       ),
     );
     if (!mounted) return;
@@ -247,31 +239,27 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openFavoriteKanjiReview() async {
     if (_favoriteKanji.isEmpty) return;
     final lessonById = {for (final k in _favoriteKanji) k.id: k.lessonId};
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => KanjiFlashcardSheet(
-        userId: widget.user.id,
-        lessonTitle: 'Thẻ Kanji yêu thích',
-        kanji: _favoriteKanji,
-        studyRepository: widget.studyRepository,
-        favoriteIds: {for (final k in _favoriteKanji) k.id},
-        onToggleMastered: (id, isDone) async {
-          final lessonId = lessonById[id];
-          if (lessonId != null) {
-            await widget.studyRepository.setItemMastery(
-              userId: widget.user.id,
-              lessonId: lessonId,
-              itemType: 'kanji',
-              itemId: id,
-              isDone: isDone,
-            );
-          }
-        },
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => KanjiFlashcardSheet(
+          userId: widget.user.id,
+          lessonTitle: 'Thẻ Kanji yêu thích',
+          kanji: _favoriteKanji,
+          studyRepository: widget.studyRepository,
+          favoriteIds: {for (final k in _favoriteKanji) k.id},
+          onToggleMastered: (id, isDone) async {
+            final lessonId = lessonById[id];
+            if (lessonId != null) {
+              await widget.studyRepository.setItemMastery(
+                userId: widget.user.id,
+                lessonId: lessonId,
+                itemType: 'kanji',
+                itemId: id,
+                isDone: isDone,
+              );
+            }
+          },
+        ),
       ),
     );
     if (!mounted) return;

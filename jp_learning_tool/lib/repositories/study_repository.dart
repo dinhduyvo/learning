@@ -413,6 +413,71 @@ class StudyRepository {
   }
 
   /// Records a review using a simplified SM-2 algorithm (quality 0..5).
+  /// Returns the current [SrsCard] snapshot for an item, or `null` if none.
+  Future<SrsCard?> getSrsCard({
+    required String userId,
+    required String itemType,
+    required String itemId,
+  }) {
+    return (_db.select(_db.srsCards)
+          ..where((c) =>
+              c.userId.equals(userId) &
+              c.itemType.equals(itemType) &
+              c.itemId.equals(itemId)))
+        .getSingleOrNull();
+  }
+
+  /// Restores a previously snapshotted [SrsCard], or deletes the row if [previous] is `null`.
+  Future<void> restoreSrsCard({
+    required String userId,
+    required String itemType,
+    required String itemId,
+    required SrsCard? previous,
+  }) async {
+    if (previous == null) {
+      await (_db.delete(_db.srsCards)
+            ..where((c) =>
+                c.userId.equals(userId) &
+                c.itemType.equals(itemType) &
+                c.itemId.equals(itemId)))
+          .go();
+      return;
+    }
+
+    final existing = await getSrsCard(
+      userId: userId,
+      itemType: itemType,
+      itemId: itemId,
+    );
+
+    if (existing == null) {
+      await _db.into(_db.srsCards).insert(
+            SrsCardsCompanion.insert(
+              id: previous.id,
+              userId: previous.userId,
+              itemType: previous.itemType,
+              itemId: previous.itemId,
+              easeFactor: Value(previous.easeFactor),
+              intervalDays: Value(previous.intervalDays),
+              repetitions: Value(previous.repetitions),
+              nextReviewAt: previous.nextReviewAt,
+              updatedAt: Value(previous.updatedAt),
+            ),
+          );
+    } else {
+      await (_db.update(_db.srsCards)..where((c) => c.id.equals(existing.id)))
+          .write(
+        SrsCardsCompanion(
+          easeFactor: Value(previous.easeFactor),
+          intervalDays: Value(previous.intervalDays),
+          repetitions: Value(previous.repetitions),
+          nextReviewAt: Value(previous.nextReviewAt),
+          updatedAt: Value(previous.updatedAt),
+        ),
+      );
+    }
+  }
+
   Future<void> recordSrsReview({
     required String userId,
     required String itemType,

@@ -311,26 +311,22 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   }
 
   void _openFlashcards(LessonDetailData detail) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => VocabFlashcardSheet(
-        userId: widget.userId,
-        lessonTitle: detail.lesson.title,
-        vocab: detail.vocab,
-        studyRepository: widget.studyRepository,
-        readings: _vocabReadings,
-        masteredIds: _sectionStatus?.masteredVocabIds ?? const {},
-        onToggleMastered: (id, isDone) =>
-            _toggleItemMastery('vocab', id, isDone, handleError: false),
-        favoriteIds: _sectionStatus?.favoriteVocabIds ?? const {},
-        onToggleFavorite: (id, isFavorite) =>
-            _toggleItemFavorite('vocab', id, isFavorite, handleError: false),
-        languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VocabFlashcardSheet(
+          userId: widget.userId,
+          lessonTitle: detail.lesson.title,
+          vocab: detail.vocab,
+          studyRepository: widget.studyRepository,
+          readings: _vocabReadings,
+          masteredIds: _sectionStatus?.masteredVocabIds ?? const {},
+          onToggleMastered: (id, isDone) =>
+              _toggleItemMastery('vocab', id, isDone, handleError: false),
+          favoriteIds: _sectionStatus?.favoriteVocabIds ?? const {},
+          onToggleFavorite: (id, isFavorite) =>
+              _toggleItemFavorite('vocab', id, isFavorite, handleError: false),
+          languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
+        ),
       ),
     );
   }
@@ -367,41 +363,33 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     LessonDetailData detail, {
     List<KanjiItem>? kanji,
   }) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => KanjiWritingSheet(
-        userId: widget.userId,
-        title: detail.lesson.title,
-        kanji: kanji ?? detail.kanji,
-        studyRepository: widget.studyRepository,
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => KanjiWritingSheet(
+          userId: widget.userId,
+          title: detail.lesson.title,
+          kanji: kanji ?? detail.kanji,
+          studyRepository: widget.studyRepository,
+        ),
       ),
     );
   }
 
   void _openKanjiFlashcards(LessonDetailData detail) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => KanjiFlashcardSheet(
-        userId: widget.userId,
-        lessonTitle: detail.lesson.title,
-        kanji: detail.kanji,
-        studyRepository: widget.studyRepository,
-        masteredIds: _sectionStatus?.masteredKanjiIds ?? const {},
-        onToggleMastered: (id, isDone) =>
-            _toggleItemMastery('kanji', id, isDone, handleError: false),
-        favoriteIds: _sectionStatus?.favoriteKanjiIds ?? const {},
-        onToggleFavorite: (id, isFavorite) =>
-            _toggleItemFavorite('kanji', id, isFavorite, handleError: false),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => KanjiFlashcardSheet(
+          userId: widget.userId,
+          lessonTitle: detail.lesson.title,
+          kanji: detail.kanji,
+          studyRepository: widget.studyRepository,
+          masteredIds: _sectionStatus?.masteredKanjiIds ?? const {},
+          onToggleMastered: (id, isDone) =>
+              _toggleItemMastery('kanji', id, isDone, handleError: false),
+          favoriteIds: _sectionStatus?.favoriteKanjiIds ?? const {},
+          onToggleFavorite: (id, isFavorite) =>
+              _toggleItemFavorite('kanji', id, isFavorite, handleError: false),
+        ),
       ),
     );
   }
@@ -411,22 +399,18 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     KaiwaMode initialMode = KaiwaMode.study,
   }) {
     _stopKaiwaPlayback();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => KaiwaSheet(
-        lessonTitle: detail.lesson.title,
-        lines: detail.kaiwa,
-        initialMode: initialMode,
-        readings: _vocabReadings,
-        isKaiwaDone: _sectionStatus?.kaiwaDone ?? false,
-        onToggleKaiwaDone: (next) =>
-            _toggleKaiwaDone(next, handleError: false),
-        languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => KaiwaSheet(
+          lessonTitle: detail.lesson.title,
+          lines: detail.kaiwa,
+          initialMode: initialMode,
+          readings: _vocabReadings,
+          isKaiwaDone: _sectionStatus?.kaiwaDone ?? false,
+          onToggleKaiwaDone: (next) =>
+              _toggleKaiwaDone(next, handleError: false),
+          languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
+        ),
       ),
     );
   }
