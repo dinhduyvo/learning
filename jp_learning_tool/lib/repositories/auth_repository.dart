@@ -416,6 +416,15 @@ class AuthRepository {
     } catch (_) {
       // Allow local logout even if offline.
     }
+    await _db.transaction(() async {
+      await _db.delete(_db.itemMastery).go();
+      await _db.delete(_db.srsCards).go();
+      await _db.delete(_db.lessonProgress).go();
+      await _db.delete(_db.users).go();
+      await (_db.delete(_db.appMetadata)
+            ..where((m) => m.key.like('last_synced_at_%')))
+          .go();
+    });
     await _session.clearSession();
   }
 

@@ -8,6 +8,7 @@ import 'core/db/app_database.dart';
 import 'core/db/seed_loader.dart';
 import 'core/session/session_service.dart';
 import 'core/settings/display_settings.dart';
+import 'core/sync/sync_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/curriculum/course_onboarding_screen.dart';
@@ -70,6 +71,12 @@ Future<void> main() async {
   );
   final curriculumRepo = CurriculumRepository(db);
   final studyRepo = StudyRepository(db);
+  final syncService = SyncService(
+    db,
+    gateway: supabaseEnabled
+        ? SupabaseSyncGateway(Supabase.instance.client)
+        : null,
+  );
   final currentUser = await authRepo.getCurrentUser();
   final initialNeedsOnboarding = currentUser != null &&
       await authRepo.needsCourseOnboarding(currentUser.id);
@@ -92,6 +99,7 @@ Future<void> main() async {
       authRepository: authRepo,
       curriculumRepository: curriculumRepo,
       studyRepository: studyRepo,
+      syncService: syncService,
       displaySettings: displaySettings,
       initialThemeMode: initialThemeMode,
     ),
@@ -104,6 +112,7 @@ class JpLearningApp extends StatefulWidget {
   final AuthRepository authRepository;
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
+  final SyncService? syncService;
   final DisplaySettingsController displaySettings;
   final ThemeMode initialThemeMode;
 
@@ -114,6 +123,7 @@ class JpLearningApp extends StatefulWidget {
     required this.authRepository,
     required this.curriculumRepository,
     required this.studyRepository,
+    this.syncService,
     required this.displaySettings,
     this.initialThemeMode = ThemeMode.system,
   });
@@ -122,7 +132,8 @@ class JpLearningApp extends StatefulWidget {
   State<JpLearningApp> createState() => _JpLearningAppState();
 }
 
-class _JpLearningAppState extends State<JpLearningApp> {
+class _JpLearningAppState extends State<JpLearningApp>
+    with WidgetsBindingObserver {
   User? _currentUser;
   bool _needsOnboarding = false;
   late ThemeMode _themeMode;
@@ -130,23 +141,51 @@ class _JpLearningAppState extends State<JpLearningApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _currentUser = widget.initialUser;
     _needsOnboarding =
         widget.initialUser != null && widget.initialNeedsOnboarding;
     _themeMode = widget.initialThemeMode;
     widget.displaySettings.onSettingsChanged = _handleDisplaySettingsChanged;
+    widget.studyRepository.onDataMutated = _handleStudyDataMutated;
     if (_currentUser != null) {
       unawaited(_refreshUserProfileInBackground(_currentUser!.id));
+      unawaited(_syncUserDataInBackground(_currentUser!.id));
     }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (widget.displaySettings.onSettingsChanged ==
         _handleDisplaySettingsChanged) {
       widget.displaySettings.onSettingsChanged = null;
     }
+    if (widget.studyRepository.onDataMutated == _handleStudyDataMutated) {
+      widget.studyRepository.onDataMutated = null;
+    }
+    widget.syncService?.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      final user = _currentUser;
+      if (user != null) {
+        unawaited(_syncUserDataInBackground(user.id));
+      }
+    }
+  }
+
+  void _handleStudyDataMutated() {
+    final user = _currentUser;
+    if (user == null) return;
+    widget.syncService?.scheduleSync(user.id);
+  }
+
+  Future<void> _syncUserDataInBackground(String userId) async {
+    await widget.syncService?.syncAll(userId);
   }
 
   Future<void> _refreshUserProfileInBackground(String userId) async {
@@ -189,6 +228,7 @@ class _JpLearningAppState extends State<JpLearningApp> {
   }
 
   Future<void> _handleAuthenticated(User user) async {
+    widget.syncService?.clearSessionExpired();
     await _applyProfilePreferencesLocally(user);
     final needsOnboarding =
         await widget.authRepository.needsCourseOnboarding(user.id);
@@ -197,6 +237,7 @@ class _JpLearningAppState extends State<JpLearningApp> {
       _currentUser = user;
       _needsOnboarding = needsOnboarding;
     });
+    unawaited(_syncUserDataInBackground(user.id));
   }
 
   void _toggleTheme() {
@@ -266,10 +307,15 @@ class _JpLearningAppState extends State<JpLearningApp> {
                     authRepository: widget.authRepository,
                     curriculumRepository: widget.curriculumRepository,
                     studyRepository: widget.studyRepository,
-                    onLoggedOut: () => setState(() {
-                      _currentUser = null;
-                      _needsOnboarding = false;
-                    }),
+                    syncService: widget.syncService,
+                    onLoggedOut: () {
+                      widget.syncService?.cancelPendingSync();
+                      widget.syncService?.clearSessionExpired();
+                      setState(() {
+                        _currentUser = null;
+                        _needsOnboarding = false;
+                      });
+                    },
                     themeMode: _themeMode,
                     onToggleTheme: _toggleTheme,
                   ),

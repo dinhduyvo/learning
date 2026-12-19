@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/settings/display_settings.dart';
+import '../../core/sync/sync_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/curriculum_repository.dart';
@@ -16,6 +17,7 @@ class HomeScreen extends StatefulWidget {
   final AuthRepository authRepository;
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
+  final SyncService? syncService;
   final VoidCallback onLoggedOut;
   final ThemeMode themeMode;
   final VoidCallback onToggleTheme;
@@ -26,6 +28,7 @@ class HomeScreen extends StatefulWidget {
     required this.authRepository,
     required this.curriculumRepository,
     required this.studyRepository,
+    this.syncService,
     required this.onLoggedOut,
     required this.themeMode,
     required this.onToggleTheme,
@@ -51,18 +54,45 @@ class _HomeScreenState extends State<HomeScreen> {
   List<KanjiItem> _favoriteKanji = const [];
   bool _loading = true;
   String? _loadError;
+  bool _syncingNow = false;
+  bool _isLoggingOut = false;
+  bool _isSessionExpired = false;
 
   @override
   void initState() {
     super.initState();
     _selectedLevel = widget.user.targetLevel;
+    _isSessionExpired = widget.syncService?.sessionExpired.value ?? false;
+    widget.syncService?.sessionExpired.addListener(_onSessionExpiredChanged);
     _loadData();
   }
 
   @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.syncService != widget.syncService) {
+      oldWidget.syncService?.sessionExpired
+          .removeListener(_onSessionExpiredChanged);
+      _isSessionExpired = widget.syncService?.sessionExpired.value ?? false;
+      widget.syncService?.sessionExpired.addListener(_onSessionExpiredChanged);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.syncService?.sessionExpired.removeListener(_onSessionExpiredChanged);
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onSessionExpiredChanged() {
+    if (!mounted) return;
+    final expired = widget.syncService?.sessionExpired.value ?? false;
+    if (expired != _isSessionExpired) {
+      setState(() {
+        _isSessionExpired = expired;
+      });
+    }
   }
 
   Future<void> _loadData() async {
@@ -159,6 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
         currentLevel: _selectedLevel,
         themeMode: widget.themeMode,
         onToggleTheme: widget.onToggleTheme,
+        onSyncNow: widget.syncService != null ? _manualSync : null,
         onLogout: _logout,
       ),
     );
@@ -331,9 +362,115 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadData();
   }
 
+  Future<void> _manualSync() async {
+    final syncService = widget.syncService;
+    if (syncService == null || _syncingNow) return;
+
+    setState(() {
+      _syncingNow = true;
+    });
+    final result = await syncService.syncAll(widget.user.id);
+    if (!mounted) return;
+    setState(() {
+      _syncingNow = false;
+    });
+
+    if (result.isSuccess) {
+      await _loadData();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Đã đồng bộ (đẩy ${result.pushedCount}, tải ${result.pulledCount})',
+            ),
+          ),
+        );
+      return;
+    }
+
+    final message = result.errorCode == 'auth_401'
+        ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+        : 'Không thể đồng bộ lúc này. Dữ liệu vẫn được lưu trên máy.';
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _showReLoginDialog() async {
+    final synced = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _ReLoginDialog(
+        email: widget.user.email,
+        userId: widget.user.id,
+        authRepository: widget.authRepository,
+        syncService: widget.syncService,
+      ),
+    );
+
+    if (synced != null && mounted) {
+      await _loadData();
+      if (!mounted) return;
+      final message = synced
+          ? 'Đã đăng nhập lại và đồng bộ dữ liệu.'
+          : 'Đã đăng nhập lại, nhưng chưa thể đồng bộ lúc này. Dữ liệu vẫn được giữ trên máy.';
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   Future<void> _logout() async {
-    await widget.authRepository.logout();
-    widget.onLoggedOut();
+    if (_isLoggingOut) return;
+    _isLoggingOut = true;
+    try {
+      final syncService = widget.syncService;
+      if (syncService != null) {
+        final pushedCleanly = await syncService.pushBeforeLogout(
+          widget.user.id,
+          timeout: const Duration(seconds: 3),
+        );
+        if (!mounted) return;
+        if (!pushedCleanly) {
+          final confirmed = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) {
+              final colors = Theme.of(dialogContext).colorScheme;
+              return AlertDialog(
+                title: const Text('Dữ liệu chưa được đồng bộ'),
+                content: const Text(
+                  'Không thể đẩy các thay đổi chưa đồng bộ lên máy chủ (đang ngoại tuyến hoặc hết phiên). Nếu đăng xuất ngay, dữ liệu chưa đồng bộ trên thiết bị này sẽ bị xóa.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
+                    child: const Text('Hủy'),
+                  ),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.error,
+                      foregroundColor: colors.onError,
+                    ),
+                    onPressed: () => Navigator.of(dialogContext).pop(true),
+                    child: const Text('Đăng xuất và xóa'),
+                  ),
+                ],
+              );
+            },
+          );
+          if (confirmed != true || !mounted) return;
+        }
+        syncService.cancelPendingSync();
+        syncService.clearSessionExpired();
+      }
+
+      await widget.authRepository.logout();
+      widget.onLoggedOut();
+    } finally {
+      _isLoggingOut = false;
+    }
   }
 
   List<Lesson> get _filteredLessons {
@@ -466,6 +603,18 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          if (widget.syncService != null)
+            IconButton(
+              tooltip: 'Đồng bộ ngay',
+              onPressed: _syncingNow ? null : _manualSync,
+              icon: _syncingNow
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.sync_rounded),
+            ),
           const DisplayToggleButtons(),
           const SizedBox(width: 8),
         ],
@@ -473,7 +622,12 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 860),
-          child: RefreshIndicator(
+          child: Column(
+            children: [
+              if (_isSessionExpired)
+                _SessionExpiredBanner(onReLogin: _showReLoginDialog),
+              Expanded(
+                child: RefreshIndicator(
             onRefresh: _loadData,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -671,6 +825,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   }),
               ],
             ),
+          ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1714,11 +1871,170 @@ class _CourseSwitcherSheet extends StatelessWidget {
   }
 }
 
+class _ReLoginDialog extends StatefulWidget {
+  final String email;
+  final String userId;
+  final AuthRepository authRepository;
+  final SyncService? syncService;
+
+  const _ReLoginDialog({
+    required this.email,
+    required this.userId,
+    required this.authRepository,
+    required this.syncService,
+  });
+
+  @override
+  State<_ReLoginDialog> createState() => _ReLoginDialogState();
+}
+
+class _ReLoginDialogState extends State<_ReLoginDialog> {
+  final _passwordController = TextEditingController();
+  String? _errorText;
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final password = _passwordController.text;
+    if (password.isEmpty) {
+      setState(() {
+        _errorText = 'Vui lòng nhập mật khẩu.';
+      });
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _errorText = null;
+    });
+    try {
+      await widget.authRepository.login(
+        email: widget.email,
+        password: password,
+      );
+      widget.syncService?.clearSessionExpired();
+      final result = await widget.syncService?.syncAll(widget.userId);
+      if (mounted) {
+        Navigator.of(context).pop(result?.isSuccess ?? true);
+      }
+    } on AuthException catch (e) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _errorText = e.message;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _errorText = 'Đăng nhập lại thất bại. Vui lòng thử lại.';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Đăng nhập lại'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Phiên đăng nhập đã hết hạn. Nhập mật khẩu cho ${widget.email} để tiếp tục đồng bộ.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _passwordController,
+            obscureText: true,
+            enabled: !_submitting,
+            decoration: InputDecoration(
+              labelText: 'Mật khẩu',
+              errorText: _errorText,
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(
+          onPressed: _submitting ? null : _submit,
+          child: _submitting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Đăng nhập'),
+        ),
+      ],
+    );
+  }
+}
+
+class _SessionExpiredBanner extends StatelessWidget {
+  final VoidCallback onReLogin;
+
+  const _SessionExpiredBanner({required this.onReLogin});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Material(
+        color: colors.errorContainer,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                color: colors.onErrorContainer,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Phiên đăng nhập đã hết hạn. Dữ liệu học tập chưa đồng bộ vẫn được giữ an toàn.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onErrorContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.tonal(
+                onPressed: onReLogin,
+                child: const Text('Đăng nhập lại'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ProfileSettingsSheet extends StatelessWidget {
   final User user;
   final String currentLevel;
   final ThemeMode themeMode;
   final VoidCallback onToggleTheme;
+  final Future<void> Function()? onSyncNow;
   final Future<void> Function() onLogout;
 
   const _ProfileSettingsSheet({
@@ -1726,6 +2042,7 @@ class _ProfileSettingsSheet extends StatelessWidget {
     required this.currentLevel,
     required this.themeMode,
     required this.onToggleTheme,
+    this.onSyncNow,
     required this.onLogout,
   });
 
@@ -1817,6 +2134,16 @@ class _ProfileSettingsSheet extends StatelessWidget {
               value: settings.showMeaningVi,
               onChanged: (_) => settings.toggleMeaningVi(),
             ),
+            if (onSyncNow != null)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.sync_rounded),
+                title: const Text('Đồng bộ ngay'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  onSyncNow!();
+                },
+              ),
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
