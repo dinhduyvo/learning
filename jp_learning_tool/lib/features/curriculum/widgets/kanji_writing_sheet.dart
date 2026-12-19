@@ -461,16 +461,25 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                   runSpacing: 8,
                   children: [
                     OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
                       onPressed: _strokes.isNotEmpty ? _undoStroke : null,
                       icon: const Icon(Icons.undo_rounded, size: 18),
                       label: const Text('Hoàn tác'),
                     ),
                     OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
                       onPressed: _strokes.isNotEmpty ? _clearCanvas : null,
                       icon: const Icon(Icons.delete_outline_rounded, size: 18),
                       label: const Text('Xóa'),
                     ),
                     OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
                       onPressed: () => setState(() => _showHint = !_showHint),
                       icon: Icon(
                         _showHint
@@ -822,10 +831,13 @@ class _GenkouyoushiCanvasState extends State<_GenkouyoushiCanvas> {
     final isDark = theme.brightness == Brightness.dark;
     final bgColor = isDark ? AppPalette.darkSurfaceMuted : AppPalette.lightSurface;
 
-    return SizedBox(
-      width: widget.size,
-      height: widget.size,
-      child: AspectRatio(
+    return Semantics(
+      label: 'Bảng tập viết Kanji ${widget.character}',
+      hint: 'Vẽ nét chữ vào khung',
+      child: SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: AspectRatio(
         aspectRatio: 1,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(18),
@@ -892,6 +904,7 @@ class _GenkouyoushiCanvasState extends State<_GenkouyoushiCanvas> {
                             child: Center(
                               child: Text(
                                 widget.character,
+                                textScaler: TextScaler.noScaling,
                                 style: TextStyle(
                                   fontSize: widget.size * 0.65,
                                   fontWeight: FontWeight.w500,
@@ -918,6 +931,7 @@ class _GenkouyoushiCanvasState extends State<_GenkouyoushiCanvas> {
                             child: Center(
                               child: Text(
                                 widget.character,
+                                textScaler: TextScaler.noScaling,
                                 style: TextStyle(
                                   fontSize: widget.size * 0.65,
                                   fontWeight: FontWeight.w500,
@@ -943,6 +957,7 @@ class _GenkouyoushiCanvasState extends State<_GenkouyoushiCanvas> {
           ),
         ),
       ),
+    ),
     );
   }
 }

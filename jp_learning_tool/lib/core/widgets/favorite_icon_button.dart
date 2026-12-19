@@ -16,15 +16,21 @@ class FavoriteIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final favColor = AppPalette.sakuraFor(Theme.of(context).brightness);
+    final label = isFavorite ? 'Bỏ yêu thích' : 'Yêu thích để học lại sau';
 
-    return IconButton(
-      tooltip: isFavorite ? 'Bỏ yêu thích' : 'Yêu thích để học lại sau',
-      onPressed: onTap,
-      visualDensity: VisualDensity.compact,
-      icon: Icon(
-        isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-        color: isFavorite ? favColor : Theme.of(context).colorScheme.outline,
-        size: 22,
+    return MergeSemantics(
+      child: Semantics(
+        toggled: isFavorite,
+        child: IconButton(
+          tooltip: label,
+          onPressed: onTap,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          icon: Icon(
+            isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+            color: isFavorite ? favColor : Theme.of(context).colorScheme.outline,
+            size: 22,
+          ),
+        ),
       ),
     );
   }

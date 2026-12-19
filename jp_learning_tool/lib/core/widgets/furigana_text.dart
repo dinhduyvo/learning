@@ -204,42 +204,52 @@ class FuriganaText extends StatelessWidget {
     }
 
     final baseFontSize = baseStyle.fontSize ?? 14;
-    final rubyStyle = furiganaStyle ??
-        baseStyle.copyWith(
-          fontSize: math.max(9.5, baseFontSize * 0.62),
-          height: 1.05,
-          fontWeight: FontWeight.w500,
-          color: Theme.of(context).colorScheme.primary,
-        );
+    final defaultRubySize = math.max(11.0, baseFontSize * 0.62);
+    final rubyStyle = furiganaStyle != null
+        ? furiganaStyle!.copyWith(
+            fontSize: math.max(11.0, furiganaStyle!.fontSize ?? defaultRubySize),
+          )
+        : baseStyle.copyWith(
+            fontSize: defaultRubySize,
+            height: 1.05,
+            fontWeight: FontWeight.w500,
+            color: Theme.of(context).colorScheme.primary,
+          );
 
-    return Text.rich(
-      TextSpan(
-        style: baseStyle,
-        children: [
-          for (final seg in segments)
-            if (seg.reading == null)
-              TextSpan(text: seg.surface, style: baseStyle)
-            else
-              WidgetSpan(
-                alignment: PlaceholderAlignment.bottom,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 1),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        seg.reading!,
-                        style: rubyStyle,
-                      ),
-                      Text(
-                        seg.surface,
-                        style: baseStyle.copyWith(height: 1.15),
-                      ),
-                    ],
+    return Semantics(
+      label: text,
+      excludeSemantics: true,
+      child: Text.rich(
+        TextSpan(
+          style: baseStyle,
+          children: [
+            for (final seg in segments)
+              if (seg.reading == null)
+                TextSpan(text: seg.surface, style: baseStyle)
+              else
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.bottom,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 1),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ExcludeSemantics(
+                          child: Text(
+                            seg.reading!,
+                            style: rubyStyle,
+                          ),
+                        ),
+                        Text(
+                          seg.surface,
+                          style: baseStyle.copyWith(height: 1.15),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-        ],
+          ],
+        ),
       ),
     );
   }

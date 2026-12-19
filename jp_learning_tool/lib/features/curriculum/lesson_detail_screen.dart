@@ -554,11 +554,11 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             SizedBox(width: 8),
           ],
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(54),
+            preferredSize: const Size.fromHeight(70),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
               child: Container(
-                height: 42,
+                height: 58,
                 decoration: BoxDecoration(
                   color: isDark
                       ? AppPalette.darkSurface
@@ -794,34 +794,49 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             ),
                             SliverPadding(
                               padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-                              sliver: SliverGrid(
-                                gridDelegate:
-                                    const SliverGridDelegateWithMaxCrossAxisExtent(
-                                  maxCrossAxisExtent: 260,
-                                  mainAxisSpacing: 12,
-                                  crossAxisSpacing: 12,
-                                  mainAxisExtent: 224,
-                                ),
-                                delegate: SliverChildBuilderDelegate(
-                                  (_, index) {
-                                    final k = detail.kanji[index];
-                                    final isDone = sectionStatus
-                                            ?.masteredKanjiIds
-                                            .contains(k.id) ??
-                                        false;
-                                    return _KanjiGridCard(
-                                      kanji: k,
-                                      isDone: isDone,
-                                      onTap: () =>
-                                          _openKanjiDetail(detail, k, isDone),
-                                      onPracticeWriting: () =>
-                                          _openKanjiWriting(detail, kanji: [k]),
-                                      onToggleDone: () => _toggleItemMastery(
-                                          'kanji', k.id, !isDone),
-                                    );
-                                  },
-                                  childCount: detail.kanji.length,
-                                ),
+                              sliver: Builder(
+                                builder: (context) {
+                                  final textScale =
+                                      MediaQuery.textScalerOf(context)
+                                          .scale(1.0)
+                                          .clamp(1.0, 2.0);
+                                  final gridExtent = 224.0 +
+                                      (textScale > 1.0
+                                          ? (textScale - 1.0) * 140.0
+                                          : 0.0) +
+                                      20.0;
+                                  return SliverGrid(
+                                    gridDelegate:
+                                        SliverGridDelegateWithMaxCrossAxisExtent(
+                                      maxCrossAxisExtent: 260,
+                                      mainAxisSpacing: 12,
+                                      crossAxisSpacing: 12,
+                                      mainAxisExtent: gridExtent,
+                                    ),
+                                    delegate: SliverChildBuilderDelegate(
+                                      (_, index) {
+                                        final k = detail.kanji[index];
+                                        final isDone = sectionStatus
+                                                ?.masteredKanjiIds
+                                                .contains(k.id) ??
+                                            false;
+                                        return _KanjiGridCard(
+                                          kanji: k,
+                                          isDone: isDone,
+                                          onTap: () => _openKanjiDetail(
+                                              detail, k, isDone),
+                                          onPracticeWriting: () =>
+                                              _openKanjiWriting(detail,
+                                                  kanji: [k]),
+                                          onToggleDone: () =>
+                                              _toggleItemMastery(
+                                                  'kanji', k.id, !isDone),
+                                        );
+                                      },
+                                      childCount: detail.kanji.length,
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                           ],
@@ -973,7 +988,7 @@ class _SectionTab extends StatelessWidget {
     final hasBadge = count != null || isDone;
 
     return Tab(
-      height: 36,
+      height: 48,
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
@@ -1055,43 +1070,51 @@ class _MasteryToggleChip extends StatelessWidget {
         ? doneColor
         : (theme.textTheme.bodySmall?.color ?? colors.onSurface);
 
-    return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
+    return Semantics(
+      button: true,
+      toggled: isDone,
+      label: label,
+      child: Material(
+        color: bgColor,
         borderRadius: BorderRadius.circular(999),
-        child: Container(
-          width: fullWidth ? double.infinity : null,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 6,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: borderColor),
-          ),
-          child: Row(
-            mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                isDone
-                    ? Icons.check_circle_rounded
-                    : Icons.radio_button_unchecked_rounded,
-                size: 16,
-                color: fgColor,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Container(
+              width: fullWidth ? double.infinity : null,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 10,
               ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: fgColor,
-                ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: borderColor),
               ),
-            ],
+              child: Row(
+                mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    isDone
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    size: 16,
+                    color: fgColor,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: fgColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -1139,51 +1162,57 @@ class _LessonSummaryBanner extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    detail.lesson.language == 'en'
-                        ? 'CEFR ${detail.lesson.level} • Bài ${detail.lesson.lessonNumber}'
-                        : 'JLPT ${detail.lesson.level} • Bài ${detail.lesson.lessonNumber}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: colors.primary,
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      detail.lesson.language == 'en'
+                          ? 'CEFR ${detail.lesson.level} • Bài ${detail.lesson.lessonNumber}'
+                          : 'JLPT ${detail.lesson.level} • Bài ${detail.lesson.lessonNumber}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: colors.primary,
+                      ),
                     ),
                   ),
-                ),
-                const Spacer(),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(statusIcon, size: 13, color: statusColor),
-                      const SizedBox(width: 4),
-                      Text(
-                        statusLabel,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: statusColor,
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(statusIcon, size: 13, color: statusColor),
+                        const SizedBox(width: 4),
+                        Text(
+                          statusLabel,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: statusColor,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -1202,9 +1231,12 @@ class _FlashcardLaunchCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+    return Semantics(
+      button: true,
+      label: 'Luyện Flashcard SRS ($count từ)',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
@@ -1255,6 +1287,7 @@ class _FlashcardLaunchCard extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -1293,34 +1326,37 @@ class _VocabCard extends StatelessWidget {
           )
         : null;
 
-    return Card(
-      color: cardColor,
-      clipBehavior: Clip.antiAlias,
-      shape: isDone
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: doneColor.withValues(alpha: 0.55)),
-            )
-          : null,
-      child: InkWell(
-        onTap: onTap,
-        onDoubleTap: onToggleDone,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 10,
-                      runSpacing: 6,
-                      children: [
-                        Text(
-                          item.word,
+    return Semantics(
+      button: true,
+      label: '${item.word}, ${item.meaning}',
+      child: Card(
+        color: cardColor,
+        clipBehavior: Clip.antiAlias,
+        shape: isDone
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: doneColor.withValues(alpha: 0.55)),
+              )
+            : null,
+        child: InkWell(
+          onTap: onTap,
+          onDoubleTap: onToggleDone,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 10,
+                        runSpacing: 6,
+                        children: [
+                          Text(
+                            item.word,
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
@@ -1390,6 +1426,7 @@ class _VocabCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -1427,32 +1464,35 @@ class _GrammarCard extends StatelessWidget {
           )
         : null;
 
-    return Card(
-      color: cardColor,
-      clipBehavior: Clip.antiAlias,
-      shape: isDone
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: doneColor.withValues(alpha: 0.55)),
-            )
-          : null,
-      child: InkWell(
-        onTap: onTap,
-        onDoubleTap: onToggleDone,
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                point.pattern,
+    return Semantics(
+      button: true,
+      label: point.pattern,
+      child: Card(
+        color: cardColor,
+        clipBehavior: Clip.antiAlias,
+        shape: isDone
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: doneColor.withValues(alpha: 0.55)),
+              )
+            : null,
+        child: InkWell(
+          onTap: onTap,
+          onDoubleTap: onToggleDone,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  point.pattern,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: colors.primary,
                   fontWeight: FontWeight.w800,
@@ -1528,6 +1568,7 @@ class _GrammarCard extends StatelessWidget {
         ),
         ),
       ),
+    ),
     );
   }
 }
@@ -1562,59 +1603,71 @@ class _KanjiGridCard extends StatelessWidget {
           )
         : null;
 
-    return Card(
-      color: cardColor,
-      clipBehavior: Clip.antiAlias,
-      shape: isDone
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: doneColor.withValues(alpha: 0.55)),
-            )
-          : null,
-      child: InkWell(
-        onTap: onTap,
-        onDoubleTap: onToggleDone,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  if (onPracticeWriting != null)
-                    IconButton(
-                      onPressed: onPracticeWriting,
-                      tooltip: 'Luyện viết chữ này',
-                      icon: Icon(
-                        Icons.brush_rounded,
-                        size: 18,
-                        color: colors.primary,
+    return Semantics(
+      button: true,
+      label: '${kanji.character}, ${kanji.meaning}',
+      child: Card(
+        color: cardColor,
+        clipBehavior: Clip.antiAlias,
+        shape: isDone
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: doneColor.withValues(alpha: 0.55)),
+              )
+            : null,
+        child: InkWell(
+          onTap: onTap,
+          onDoubleTap: onToggleDone,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (onPracticeWriting != null)
+                      Semantics(
+                        button: true,
+                        label: 'Luyện viết ${kanji.character}',
+                        child: IconButton(
+                          onPressed: onPracticeWriting,
+                          tooltip: 'Luyện viết chữ này',
+                          icon: Icon(
+                            Icons.brush_rounded,
+                            size: 18,
+                            color: colors.primary,
+                          ),
+                          padding: const EdgeInsets.all(8),
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                        ),
+                      )
+                    else
+                      const SizedBox.shrink(),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
                       ),
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 28,
-                        minHeight: 28,
+                      decoration: BoxDecoration(
+                        color: colors.outline.withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(6),
                       ),
-                    )
-                  else
-                    const SizedBox.shrink(),
-                  Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: colors.outline.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    '${kanji.strokes} nét',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                      child: Text(
+                        '${kanji.strokes} nét',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 4),
@@ -1671,6 +1724,7 @@ class _KanjiGridCard extends StatelessWidget {
         ),
         ),
       ),
+    ),
     );
   }
 }
@@ -1772,17 +1826,20 @@ class _KaiwaChatBubble extends StatelessWidget {
           )
         : const SizedBox(width: 30);
 
-    final bubble = Material(
-      color: bubbleBg,
-      shape: RoundedRectangleBorder(
-        borderRadius: bubbleRadius,
-        side: BorderSide(
-          color: bubbleBorder,
-          width: isActive ? 1.6 : 1,
+    final bubble = Semantics(
+      button: true,
+      label: '${line.speakerName}: ${line.textJp}',
+      child: Material(
+        color: bubbleBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: bubbleRadius,
+          side: BorderSide(
+            color: bubbleBorder,
+            width: isActive ? 1.6 : 1,
+          ),
         ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
         onTap: () async {
           bool ok = false;
           try {
@@ -1860,6 +1917,7 @@ class _KaiwaChatBubble extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
 
     return Row(
@@ -2241,21 +2299,27 @@ class _ReadingTabState extends State<_ReadingTab> {
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: Material(
-                      color: bgColor ?? colors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InkWell(
+                    child: Semantics(
+                      button: true,
+                      selected: isSelected,
+                      enabled: !_submitted,
+                      label: options[optIndex],
+                      child: Material(
+                        color: bgColor ?? colors.surface,
                         borderRadius: BorderRadius.circular(12),
-                        onTap: _submitted
-                            ? null
-                            : () => setState(
-                                () => _selectedAnswers[question.id] = optIndex),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: _submitted
+                              ? null
+                              : () => setState(() =>
+                                  _selectedAnswers[question.id] = optIndex),
+                          child: Container(
+                            width: double.infinity,
+                            constraints: const BoxConstraints(minHeight: 48),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
@@ -2289,6 +2353,7 @@ class _ReadingTabState extends State<_ReadingTab> {
                           ),
                         ),
                       ),
+                    ),
                     ),
                   );
                 },

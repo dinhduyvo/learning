@@ -313,54 +313,61 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 12,
-        title: InkWell(
-          onTap: _openProfileSettings,
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 19,
-                  backgroundColor: colors.primary.withValues(alpha: 0.14),
-                  foregroundColor: colors.primary,
-                  child: Text(
-                    initials,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+        title: Semantics(
+          button: true,
+          label: 'Mở cài đặt hồ sơ',
+          child: InkWell(
+            onTap: _openProfileSettings,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 19,
+                    backgroundColor: colors.primary.withValues(alpha: 0.14),
+                    foregroundColor: colors.primary,
+                    child: Text(
+                      initials,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'こんにちは, ${widget.user.displayName}',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'こんにちは, ${widget.user.displayName}',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Row(
-                        children: [
-                          Text(
-                            'Đang học: ${_formatCourseLevel(_selectedLevel)}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontSize: 12,
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Đang học: ${_formatCourseLevel(_selectedLevel)}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 12,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.tune_rounded,
-                            size: 12,
-                            color: theme.textTheme.bodySmall?.color,
-                          ),
-                        ],
-                      ),
-                    ],
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.tune_rounded,
+                              size: 12,
+                              color: theme.textTheme.bodySmall?.color,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -685,82 +692,103 @@ class _ProgressHeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Material(
-                color: pillBg,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(color: pillBorder),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Semantics(
+                  button: true,
+                  label: 'Chuyển khóa học',
+                  child: Material(
+                    color: pillBg,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      side: BorderSide(color: pillBorder),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: onTapCourseSwitcher,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _CourseSwitcherSheet._cefrOrder
+                                        .containsKey(level)
+                                    ? 'CEFR $level'
+                                    : 'JLPT $level',
+                                style: TextStyle(
+                                  color: pillFg,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.6,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 16,
+                                color: pillFg,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: onTapCourseSwitcher,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
+                if (dueSrsCount > 0)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      borderRadius: BorderRadius.circular(20),
+                      border: isDark
+                          ? Border.all(
+                              color:
+                                  AppPalette.sakuraSoft.withValues(alpha: 0.35),
+                            )
+                          : null,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          _CourseSwitcherSheet._cefrOrder.containsKey(level)
-                              ? 'CEFR $level'
-                              : 'JLPT $level',
-                          style: TextStyle(
-                            color: pillFg,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.6,
-                          ),
+                        Icon(
+                          Icons.auto_awesome,
+                          size: 13,
+                          color: badgeFg,
                         ),
                         const SizedBox(width: 4),
-                        Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 16,
-                          color: pillFg,
+                        Flexible(
+                          child: Text(
+                            'Cần ôn: $dueSrsCount thẻ',
+                            style: TextStyle(
+                              color: badgeFg,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ),
-              ),
-              const Spacer(),
-              if (dueSrsCount > 0)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: BorderRadius.circular(20),
-                    border: isDark
-                        ? Border.all(
-                            color: AppPalette.sakuraSoft.withValues(alpha: 0.35),
-                          )
-                        : null,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.auto_awesome,
-                        size: 13,
-                        color: badgeFg,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Cần ôn: $dueSrsCount thẻ',
-                        style: TextStyle(
-                          color: badgeFg,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           Row(
@@ -776,14 +804,16 @@ class _ProgressHeroCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  '$completedCount / $totalCount bài hoàn thành',
-                  style: TextStyle(
-                    color: secondaryText,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    '$completedCount / $totalCount bài hoàn thành',
+                    style: TextStyle(
+                      color: secondaryText,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
@@ -833,19 +863,23 @@ class _ProgressHeroCard extends StatelessWidget {
           ),
           if (nextLesson != null && onTapNextLesson != null) ...[
             const SizedBox(height: 16),
-            Material(
-              color: ctaBg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: isDark
-                    ? BorderSide(
-                        color: AppPalette.indigoSoft.withValues(alpha: 0.25),
-                      )
-                    : BorderSide.none,
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onTapNextLesson,
+            Semantics(
+              button: true,
+              label:
+                  '${nextLessonIsResume ? 'Tiếp tục' : 'Bắt đầu'}: ${_stripLessonPrefix(nextLesson!)}',
+              child: Material(
+                color: ctaBg,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: isDark
+                      ? BorderSide(
+                          color: AppPalette.indigoSoft.withValues(alpha: 0.25),
+                        )
+                      : BorderSide.none,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTapNextLesson,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -894,6 +928,7 @@ class _ProgressHeroCard extends StatelessWidget {
                 ),
               ),
             ),
+          ),
           ],
         ],
       ),
@@ -928,45 +963,57 @@ class _FavoriteReviewCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: favColor.withValues(alpha: 0.35)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: favColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(Icons.favorite_rounded, color: favColor, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Thẻ yêu thích',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: favColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                Text(
-                  'Học lại các thẻ bạn đã đánh dấu',
-                  style: theme.textTheme.bodySmall,
+                child: Icon(Icons.favorite_rounded, color: favColor, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Thẻ yêu thích',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'Học lại các thẻ bạn đã đánh dấu',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               if (onTapVocab != null)
                 OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                  ),
                   onPressed: onTapVocab,
                   child: Text('Từ vựng ($vocabCount)'),
                 ),
               if (onTapKanji != null)
                 OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                  ),
                   onPressed: onTapKanji,
                   child: Text('Kanji ($kanjiCount)'),
                 ),
@@ -1027,17 +1074,20 @@ class _DueKanjiReviewCard extends StatelessWidget {
       );
     }
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: colors.secondary.withValues(alpha: 0.35),
-          width: 1.2,
+    return Semantics(
+      button: true,
+      label: 'Ôn viết Kanji ($dueCount chữ đến hạn)',
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: colors.secondary.withValues(alpha: 0.35),
+            width: 1.2,
+          ),
         ),
-      ),
-      child: InkWell(
-        onTap: onTap,
+        child: InkWell(
+          onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
@@ -1094,6 +1144,7 @@ class _DueKanjiReviewCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -1160,34 +1211,42 @@ class _FilterChipItem extends StatelessWidget {
         : colors.surfaceContainerLow;
     final borderColor = selected ? accentColor : colors.outline;
 
-    return Tooltip(
-      message: '$tooltip ($count)',
-      child: Material(
-        color: bg,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: borderColor),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 18, color: fg),
-                const SizedBox(width: 4),
-                Text(
-                  '$count',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    color: fg,
-                  ),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$tooltip ($count)',
+      child: Tooltip(
+        message: '$tooltip ($count)',
+        child: Material(
+          color: bg,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: borderColor),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 18, color: fg),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$count',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                        color: fg,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -1238,19 +1297,22 @@ class _LessonCard extends StatelessWidget {
     final badgeFg = status == 'not_started' ? colors.primary : statusColor;
     final displayTitle = _stripLessonPrefix(lesson);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      shape: status == 'in_progress'
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: BorderSide(
-                color: statusColor.withValues(alpha: 0.45),
-                width: 1.2,
-              ),
-            )
-          : null,
-      child: InkWell(
-        onTap: onTap,
+    return Semantics(
+      button: true,
+      label: '$displayTitle, $statusLabel',
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        shape: status == 'in_progress'
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+                side: BorderSide(
+                  color: statusColor.withValues(alpha: 0.45),
+                  width: 1.2,
+                ),
+              )
+            : null,
+        child: InkWell(
+          onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           child: Row(
@@ -1331,6 +1393,7 @@ class _LessonCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

@@ -80,30 +80,40 @@ class DisplayToggleButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = DisplaySettingsScope.of(context);
     final colors = Theme.of(context).colorScheme;
-    final mutedColor = colors.onSurfaceVariant.withValues(alpha: 0.45);
+    final mutedColor = colors.onSurfaceVariant;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          tooltip: 'Ẩn/Hiện phiên âm',
-          visualDensity: VisualDensity.compact,
-          icon: Icon(
-            settings.showReading
-                ? Icons.subtitles_outlined
-                : Icons.subtitles_off_outlined,
-            color: settings.showReading ? colors.primary : mutedColor,
+        MergeSemantics(
+          child: Semantics(
+            toggled: settings.showReading,
+            child: IconButton(
+              tooltip: 'Ẩn/Hiện phiên âm',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: Icon(
+                settings.showReading
+                    ? Icons.subtitles_outlined
+                    : Icons.subtitles_off_outlined,
+                color: settings.showReading ? colors.primary : mutedColor,
+              ),
+              onPressed: settings.toggleReading,
+            ),
           ),
-          onPressed: settings.toggleReading,
         ),
-        IconButton(
-          tooltip: 'Ẩn/Hiện nghĩa tiếng Việt',
-          visualDensity: VisualDensity.compact,
-          icon: Icon(
-            Icons.translate_rounded,
-            color: settings.showMeaningVi ? colors.primary : mutedColor,
+        MergeSemantics(
+          child: Semantics(
+            toggled: settings.showMeaningVi,
+            child: IconButton(
+              tooltip: 'Ẩn/Hiện nghĩa tiếng Việt',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: Icon(
+                Icons.translate_rounded,
+                color: settings.showMeaningVi ? colors.primary : mutedColor,
+              ),
+              onPressed: settings.toggleMeaningVi,
+            ),
           ),
-          onPressed: settings.toggleMeaningVi,
         ),
       ],
     );

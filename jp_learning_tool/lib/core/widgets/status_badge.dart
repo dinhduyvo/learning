@@ -42,12 +42,15 @@ class StatusBadge extends StatelessWidget {
             color: isMastered ? doneColor : colors.onSurface,
           ),
           const SizedBox(width: 5),
-          Text(
-            isMastered ? masteredLabel : pendingLabel,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: isMastered ? doneColor : colors.onSurface,
+          Flexible(
+            child: Text(
+              isMastered ? masteredLabel : pendingLabel,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: isMastered ? doneColor : colors.onSurface,
+              ),
             ),
           ),
         ],

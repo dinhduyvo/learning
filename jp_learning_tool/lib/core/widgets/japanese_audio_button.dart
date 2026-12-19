@@ -62,26 +62,30 @@ class _JapaneseAudioButtonState extends State<JapaneseAudioButton> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final iconColor = widget.color ?? colors.primary;
-    return IconButton(
-      tooltip: widget.tooltip,
-      visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-      padding: const EdgeInsets.all(4),
-      icon: _isPlaying
-          ? SizedBox(
-              width: widget.size,
-              height: widget.size,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
+    return Semantics(
+      button: true,
+      enabled: !_isPlaying,
+      label: widget.tooltip,
+      child: IconButton(
+        tooltip: widget.tooltip,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        padding: const EdgeInsets.all(8),
+        icon: _isPlaying
+            ? SizedBox(
+                width: widget.size,
+                height: widget.size,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: iconColor,
+                ),
+              )
+            : Icon(
+                Icons.volume_up_rounded,
+                size: widget.size,
                 color: iconColor,
               ),
-            )
-          : Icon(
-              Icons.volume_up_rounded,
-              size: widget.size,
-              color: iconColor,
-            ),
-      onPressed: _isPlaying ? null : _handleSpeak,
+        onPressed: _isPlaying ? null : _handleSpeak,
+      ),
     );
   }
 }

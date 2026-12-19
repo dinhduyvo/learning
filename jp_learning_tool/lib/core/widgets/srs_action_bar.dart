@@ -76,33 +76,39 @@ class _SrsActionButton extends StatelessWidget {
         ? option.color
         : Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5);
 
-    return Material(
-      color: Colors.transparent,
-      borderRadius: radius,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: option.onTap,
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: option.label,
+      child: Material(
+        color: Colors.transparent,
         borderRadius: radius,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: option.color.withValues(alpha: tintAlpha),
-            borderRadius: radius,
-            border: Border.all(
-              color: option.color.withValues(alpha: enabled ? 0.48 : 0.22),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: option.onTap,
+          borderRadius: radius,
+          child: Ink(
+            decoration: BoxDecoration(
+              color: option.color.withValues(alpha: tintAlpha),
+              borderRadius: radius,
+              border: Border.all(
+                color: option.color.withValues(alpha: enabled ? 0.48 : 0.22),
+              ),
             ),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 54),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              child: Center(
-                child: Text(
-                  option.label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: effectiveColor,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13.5,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 54),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                child: Center(
+                  child: Text(
+                    option.label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: effectiveColor,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
+                    ),
                   ),
                 ),
               ),

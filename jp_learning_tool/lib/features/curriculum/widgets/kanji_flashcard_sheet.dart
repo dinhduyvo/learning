@@ -432,8 +432,13 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
           ],
         ),
         const SizedBox(height: 18),
-        GestureDetector(
-          onTap: _toggleFlip,
+        Semantics(
+          button: true,
+          label: _isFlipped
+              ? 'Lật lại mặt trước'
+              : 'Lật thẻ xem đáp án',
+          child: GestureDetector(
+            onTap: _toggleFlip,
           child: AnimatedBuilder(
             animation: _flipController,
             builder: (context, _) {
@@ -454,6 +459,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
               );
             },
           ),
+        ),
         ),
         const SizedBox(height: 16),
         SrsActionBar(

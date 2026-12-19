@@ -371,6 +371,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                                 : _handleToggleKaiwaDone,
                             style: _isKaiwaDone
                                 ? OutlinedButton.styleFrom(
+                                    minimumSize: const Size(48, 48),
                                     backgroundColor: (isDark
                                             ? AppPalette.matchaSoft
                                             : AppPalette.matcha)
@@ -385,7 +386,9 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                                           : AppPalette.matcha,
                                     ),
                                   )
-                                : null,
+                                : OutlinedButton.styleFrom(
+                                    minimumSize: const Size(48, 48),
+                                  ),
                             icon: Icon(
                               _isKaiwaDone
                                   ? Icons.check_circle_rounded
@@ -601,25 +604,34 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
       children: [
         // Progress + reset row
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppPalette.slateTealFor(theme.brightness)
-                    .withValues(alpha: isDark ? 0.08 : 0.10),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                'Lượt ${_roleplayIndex + 1} / ${widget.lines.length} • Vai: $_selectedCharacter',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppPalette.slateTealFor(theme.brightness),
+            Flexible(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppPalette.slateTealFor(theme.brightness)
+                      .withValues(alpha: isDark ? 0.08 : 0.10),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'Lượt ${_roleplayIndex + 1} / ${widget.lines.length} • Vai: $_selectedCharacter',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppPalette.slateTealFor(theme.brightness),
+                  ),
                 ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+              ),
               onPressed: _resetRoleplay,
               icon: const Icon(Icons.restart_alt_rounded, size: 18),
               label: const Text('Làm lại'),
@@ -679,6 +691,9 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                       ),
                     ),
                     TextButton.icon(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
                       onPressed: () =>
                           setState(() => _showRoleplayHint = !_showRoleplayHint),
                       icon: Icon(
@@ -765,12 +780,16 @@ class _KaiwaLineTile extends StatelessWidget {
         ? (isDark ? AppPalette.indigoSoft : AppPalette.indigo)
         : (isDark ? AppPalette.sakuraSoft : AppPalette.sakura);
 
-    return Material(
-      color: isActive
-          ? colors.primary.withValues(alpha: 0.09)
-          : theme.cardTheme.color ?? colors.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
+    return Semantics(
+      button: onTap != null,
+      label:
+          '${line.speakerName}$badgeSuffix: ${hideContent ? 'Ẩn lời thoại' : line.textJp}',
+      child: Material(
+        color: isActive
+            ? colors.primary.withValues(alpha: 0.09)
+            : theme.cardTheme.color ?? colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
@@ -855,6 +874,7 @@ class _KaiwaLineTile extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

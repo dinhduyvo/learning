@@ -412,8 +412,13 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                         const SizedBox(height: 16),
 
                         // 3D Flip Card
-                        GestureDetector(
-                          onTap: _toggleFlip,
+                        Semantics(
+                          button: true,
+                          label: _isFlipped
+                              ? 'Lật lại mặt trước'
+                              : 'Lật thẻ xem đáp án',
+                          child: GestureDetector(
+                            onTap: _toggleFlip,
                           child: AnimatedBuilder(
                             animation: _flipController,
                             builder: (context, _) {
@@ -443,8 +448,9 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                                         height: cardHeight,
                                         languageCode: widget.languageCode,
                                       ),
-                              );
-                            },
+                                );
+                              },
+                            ),
                           ),
                         ),
                         const SizedBox(height: 16),
