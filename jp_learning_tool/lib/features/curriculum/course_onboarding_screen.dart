@@ -146,7 +146,7 @@ class _CourseOnboardingScreenState extends State<CourseOnboardingScreen> {
               tooltip: 'Đổi giao diện',
               onPressed: widget.onToggleTheme,
               icon: Icon(
-                widget.themeMode == ThemeMode.dark
+                theme.brightness == Brightness.dark
                     ? Icons.light_mode_outlined
                     : Icons.dark_mode_outlined,
               ),

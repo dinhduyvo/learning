@@ -8,7 +8,7 @@ import '../../../core/widgets/japanese_audio_button.dart';
 
 /// Full-height bottom drawer displaying vocabulary details, contextual example,
 /// and "Học thêm" / "Đã thuộc" mastery actions.
-class VocabDetailSheet extends StatelessWidget {
+class VocabDetailSheet extends StatefulWidget {
   final String lessonTitle;
   final VocabItem item;
   final Map<String, String> readings;
@@ -29,7 +29,39 @@ class VocabDetailSheet extends StatelessWidget {
   });
 
   @override
+  State<VocabDetailSheet> createState() => _VocabDetailSheetState();
+}
+
+class _VocabDetailSheetState extends State<VocabDetailSheet> {
+  bool _isSaving = false;
+
+  Future<void> _handleSetMastered(bool isDone) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await widget.onSetMastered(isDone);
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text('Không thể cập nhật tiến độ. Vui lòng thử lại.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final lessonTitle = widget.lessonTitle;
+    final item = widget.item;
+    final readings = widget.readings;
+    final isEnglish = widget.isEnglish;
+    final languageCode = widget.languageCode;
+    final isMastered = widget.isMastered;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
@@ -336,10 +368,8 @@ class VocabDetailSheet extends StatelessWidget {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () async {
-                        await onSetMastered(false);
-                        if (context.mounted) Navigator.of(context).pop();
-                      },
+                      onPressed:
+                          _isSaving ? null : () => _handleSetMastered(false),
                       icon: const Icon(Icons.menu_book_rounded, size: 18),
                       label: const Text('Học thêm'),
                     ),
@@ -351,10 +381,8 @@ class VocabDetailSheet extends StatelessWidget {
                         backgroundColor: doneColor,
                         foregroundColor: Colors.white,
                       ),
-                      onPressed: () async {
-                        await onSetMastered(true);
-                        if (context.mounted) Navigator.of(context).pop();
-                      },
+                      onPressed:
+                          _isSaving ? null : () => _handleSetMastered(true),
                       icon: const Icon(Icons.check_circle_rounded, size: 18),
                       label: const Text('Đã thuộc'),
                     ),

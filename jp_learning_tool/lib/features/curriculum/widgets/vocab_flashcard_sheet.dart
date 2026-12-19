@@ -45,6 +45,8 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
   int _currentIndex = 0;
   bool _isFlipped = false;
   bool _isFinished = false;
+  bool _isSubmitting = false;
+  bool _isTogglingFavorite = false;
   int _reviewedCount = 0;
   late Set<String> _favoriteIds;
 
@@ -59,24 +61,48 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
   }
 
   Future<void> _toggleCurrentFavorite() async {
+    if (_isTogglingFavorite || widget.vocab.isEmpty) return;
     final item = widget.vocab[_currentIndex];
-    final nextFav = !_favoriteIds.contains(item.id);
+    final wasFav = _favoriteIds.contains(item.id);
+    final nextFav = !wasFav;
     setState(() {
+      _isTogglingFavorite = true;
       if (nextFav) {
         _favoriteIds.add(item.id);
       } else {
         _favoriteIds.remove(item.id);
       }
     });
-    if (widget.onToggleFavorite != null) {
-      await widget.onToggleFavorite!(item.id, nextFav);
-    } else {
-      await widget.studyRepository.setItemFavorite(
-        userId: widget.userId,
-        itemType: 'vocab',
-        itemId: item.id,
-        isFavorite: nextFav,
-      );
+    try {
+      if (widget.onToggleFavorite != null) {
+        await widget.onToggleFavorite!(item.id, nextFav);
+      } else {
+        await widget.studyRepository.setItemFavorite(
+          userId: widget.userId,
+          itemType: 'vocab',
+          itemId: item.id,
+          isFavorite: nextFav,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          if (wasFav) {
+            _favoriteIds.add(item.id);
+          } else {
+            _favoriteIds.remove(item.id);
+          }
+        });
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text('Không thể cập nhật yêu thích. Vui lòng thử lại.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isTogglingFavorite = false);
+      }
     }
   }
 
@@ -96,25 +122,43 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
   }
 
   Future<void> _rateCard(int quality, bool isMastered) async {
+    if (_isSubmitting || widget.vocab.isEmpty) return;
     final item = widget.vocab[_currentIndex];
-    await widget.studyRepository.recordSrsReview(
-      userId: widget.userId,
-      itemType: 'vocab',
-      itemId: item.id,
-      quality: quality,
-    );
-    await widget.onToggleMastered?.call(item.id, isMastered);
+    setState(() => _isSubmitting = true);
+    try {
+      await widget.studyRepository.recordSrsReview(
+        userId: widget.userId,
+        itemType: 'vocab',
+        itemId: item.id,
+        quality: quality,
+      );
+      await widget.onToggleMastered?.call(item.id, isMastered);
 
-    if (!mounted) return;
-    _reviewedCount++;
-    if (_currentIndex + 1 >= widget.vocab.length) {
-      setState(() => _isFinished = true);
-    } else {
-      _flipController.reset();
-      setState(() {
-        _currentIndex++;
-        _isFlipped = false;
-      });
+      if (!mounted) return;
+      _reviewedCount++;
+      if (_currentIndex + 1 >= widget.vocab.length) {
+        setState(() => _isFinished = true);
+      } else {
+        _flipController.reset();
+        setState(() {
+          _currentIndex++;
+          _isFlipped = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Không thể lưu kết quả ôn tập. Vui lòng thử lại.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
     }
   }
 
@@ -186,7 +230,38 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
             ),
             const SizedBox(height: 12),
 
-            if (_isFinished) ...[
+            if (widget.vocab.isEmpty) ...[
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: colors.outline),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.style_outlined,
+                      size: 44,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Chưa có từ vựng để ôn tập',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Đóng'),
+                    ),
+                  ],
+                ),
+              ),
+            ] else if (_isFinished) ...[
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(

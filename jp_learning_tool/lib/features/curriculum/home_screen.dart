@@ -49,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<VocabItem> _favoriteVocab = const [];
   List<KanjiItem> _favoriteKanji = const [];
   bool _loading = true;
+  String? _loadError;
 
   @override
   void initState() {
@@ -64,30 +65,41 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadData() async {
-    setState(() => _loading = true);
-    final allLessons = await widget.curriculumRepository.getAllLessons();
-    final progress =
-        await widget.studyRepository.getProgressMap(widget.user.id);
-    final dueCount =
-        await widget.studyRepository.getDueSrsCount(widget.user.id);
-    final dueKanji =
-        await widget.studyRepository.getDueKanjiItems(widget.user.id);
-    final favVocab =
-        await widget.studyRepository.getFavoriteVocabItems(widget.user.id);
-    final favKanji =
-        await widget.studyRepository.getFavoriteKanjiItems(widget.user.id);
-
-    if (!mounted) return;
     setState(() {
-      _allLessons = allLessons;
-      _lessons = allLessons.where((l) => l.level == _selectedLevel).toList();
-      _progress = progress;
-      _dueSrsCount = dueCount;
-      _dueKanji = dueKanji;
-      _favoriteVocab = favVocab;
-      _favoriteKanji = favKanji;
-      _loading = false;
+      _loading = true;
+      _loadError = null;
     });
+    try {
+      final allLessons = await widget.curriculumRepository.getAllLessons();
+      final progress =
+          await widget.studyRepository.getProgressMap(widget.user.id);
+      final dueCount =
+          await widget.studyRepository.getDueSrsCount(widget.user.id);
+      final dueKanji =
+          await widget.studyRepository.getDueKanjiItems(widget.user.id);
+      final favVocab =
+          await widget.studyRepository.getFavoriteVocabItems(widget.user.id);
+      final favKanji =
+          await widget.studyRepository.getFavoriteKanjiItems(widget.user.id);
+
+      if (!mounted) return;
+      setState(() {
+        _allLessons = allLessons;
+        _lessons = allLessons.where((l) => l.level == _selectedLevel).toList();
+        _progress = progress;
+        _dueSrsCount = dueCount;
+        _dueKanji = dueKanji;
+        _favoriteVocab = favVocab;
+        _favoriteKanji = favKanji;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadError = 'Không thể tải dữ liệu bài học. Vui lòng thử lại.';
+      });
+    }
   }
 
   Future<void> _openLesson(Lesson lesson) async {
@@ -497,6 +509,36 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 48),
                     child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (_loadError != null)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 32,
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.error_outline_rounded,
+                            size: 42,
+                            color: colors.error,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _loadError!,
+                            style: theme.textTheme.titleMedium,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 14),
+                          FilledButton.icon(
+                            onPressed: _loadData,
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: const Text('Thử lại'),
+                          ),
+                        ],
+                      ),
+                    ),
                   )
                 else if (filtered.isEmpty)
                   Card(

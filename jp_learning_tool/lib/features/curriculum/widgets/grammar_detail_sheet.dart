@@ -8,7 +8,7 @@ import '../../../core/widgets/japanese_audio_button.dart';
 
 /// Full-height bottom drawer displaying detailed grammar explanation,
 /// multiple contextual examples, and "Học thêm" / "Đã hiểu" actions.
-class GrammarDetailSheet extends StatelessWidget {
+class GrammarDetailSheet extends StatefulWidget {
   final String lessonTitle;
   final GrammarPoint point;
   final List<VocabItem> lessonVocab;
@@ -30,12 +30,38 @@ class GrammarDetailSheet extends StatelessWidget {
     this.languageCode = 'ja-JP',
   });
 
+  @override
+  State<GrammarDetailSheet> createState() => _GrammarDetailSheetState();
+}
+
+class _GrammarDetailSheetState extends State<GrammarDetailSheet> {
+  bool _isSaving = false;
+
+  Future<void> _handleSetUnderstood(bool isDone) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await widget.onSetUnderstood(isDone);
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text('Không thể cập nhật tiến độ. Vui lòng thử lại.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
   List<({String jp, String vi})> _collectExtraExamples() {
-    final primaryJp = point.exampleJp.trim();
+    final primaryJp = widget.point.exampleJp.trim();
     final extras = <({String jp, String vi})>[];
     final seen = <String>{if (primaryJp.isNotEmpty) primaryJp};
 
-    for (final line in lessonKaiwa) {
+    for (final line in widget.lessonKaiwa) {
       final jp = line.textJp.trim();
       if (jp.isEmpty || seen.contains(jp)) continue;
       seen.add(jp);
@@ -43,7 +69,7 @@ class GrammarDetailSheet extends StatelessWidget {
       if (extras.length >= 3) return extras;
     }
 
-    for (final v in lessonVocab) {
+    for (final v in widget.lessonVocab) {
       final jp = v.exampleJp.trim();
       if (jp.isEmpty || seen.contains(jp)) continue;
       seen.add(jp);
@@ -55,6 +81,11 @@ class GrammarDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lessonTitle = widget.lessonTitle;
+    final point = widget.point;
+    final readings = widget.readings;
+    final isUnderstood = widget.isUnderstood;
+    final languageCode = widget.languageCode;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
@@ -276,10 +307,8 @@ class GrammarDetailSheet extends StatelessWidget {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () async {
-                        await onSetUnderstood(false);
-                        if (context.mounted) Navigator.of(context).pop();
-                      },
+                      onPressed:
+                          _isSaving ? null : () => _handleSetUnderstood(false),
                       icon: const Icon(Icons.menu_book_rounded, size: 18),
                       label: const Text('Học thêm'),
                     ),
@@ -291,10 +320,8 @@ class GrammarDetailSheet extends StatelessWidget {
                         backgroundColor: doneColor,
                         foregroundColor: Colors.white,
                       ),
-                      onPressed: () async {
-                        await onSetUnderstood(true);
-                        if (context.mounted) Navigator.of(context).pop();
-                      },
+                      onPressed:
+                          _isSaving ? null : () => _handleSetUnderstood(true),
                       icon: const Icon(Icons.check_circle_rounded, size: 18),
                       label: const Text('Đã hiểu'),
                     ),

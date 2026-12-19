@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/audio/japanese_tts_service.dart';
@@ -21,7 +23,7 @@ class KaiwaSheet extends StatefulWidget {
   final KaiwaMode initialMode;
   final Map<String, String> readings;
   final bool isKaiwaDone;
-  final ValueChanged<bool>? onToggleKaiwaDone;
+  final FutureOr<void> Function(bool)? onToggleKaiwaDone;
   final String languageCode;
 
   const KaiwaSheet({
@@ -42,6 +44,7 @@ class KaiwaSheet extends StatefulWidget {
 class _KaiwaSheetState extends State<KaiwaSheet> {
   late KaiwaMode _mode;
   late bool _isKaiwaDone;
+  bool _isSavingKaiwaDone = false;
 
   // Study mode state
   bool _isPlayingAll = false;
@@ -93,6 +96,44 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
     });
   }
 
+  void _showTtsError() {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Không thể phát âm thanh. Vui lòng kiểm tra gói giọng đọc TTS trên thiết bị.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleToggleKaiwaDone() async {
+    if (_isSavingKaiwaDone) return;
+    final prev = _isKaiwaDone;
+    final next = !prev;
+    setState(() {
+      _isSavingKaiwaDone = true;
+      _isKaiwaDone = next;
+    });
+    try {
+      await widget.onToggleKaiwaDone?.call(next);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isKaiwaDone = prev);
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Không thể cập nhật trạng thái hội thoại. Vui lòng thử lại.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSavingKaiwaDone = false);
+      }
+    }
+  }
+
   Future<void> _playSingleLine(int index) async {
     final token = ++_playbackToken;
     final line = widget.lines[index];
@@ -101,17 +142,21 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
       _activeStudyIndex = index;
     });
 
+    bool ok = false;
     try {
-      await JapaneseTtsService.instance.speakWithGender(
+      ok = await JapaneseTtsService.instance.speakWithGender(
         line.textJp,
         gender: line.speakerGender,
         languageCode: widget.languageCode,
       );
     } catch (_) {
-      // Ignore TTS errors cleanly.
+      ok = false;
     }
 
     if (!mounted || token != _playbackToken) return;
+    if (!ok) {
+      _showTtsError();
+    }
     setState(() {
       if (_activeStudyIndex == index) {
         _activeStudyIndex = null;
@@ -132,14 +177,24 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
       setState(() => _activeStudyIndex = i);
 
       final line = widget.lines[i];
+      bool ok = false;
       try {
-        await JapaneseTtsService.instance.speakWithGender(
+        ok = await JapaneseTtsService.instance.speakWithGender(
           line.textJp,
           gender: line.speakerGender,
           languageCode: widget.languageCode,
         );
       } catch (_) {
-        // Ignore TTS errors and continue sequence.
+        ok = false;
+      }
+      if (!mounted || token != _playbackToken) return;
+      if (!ok) {
+        setState(() {
+          _isPlayingAll = false;
+          _activeStudyIndex = null;
+        });
+        _showTtsError();
+        return;
       }
     }
 
@@ -211,17 +266,23 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
     final token = ++_playbackToken;
     setState(() => _isMachineSpeaking = true);
 
+    bool ok = false;
     try {
-      await JapaneseTtsService.instance.speakWithGender(
+      ok = await JapaneseTtsService.instance.speakWithGender(
         currentLine.textJp,
         gender: currentLine.speakerGender,
         languageCode: widget.languageCode,
       );
     } catch (_) {
-      // Log/ignore TTS failure and still advance.
+      ok = false;
     }
 
     if (!mounted || token != _playbackToken || !_roleplayStarted) return;
+    if (!ok) {
+      setState(() => _isMachineSpeaking = false);
+      _showTtsError();
+      return;
+    }
     _advanceRoleplayTurn();
   }
 
@@ -322,11 +383,8 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: OutlinedButton.icon(
-                    onPressed: () {
-                      final next = !_isKaiwaDone;
-                      setState(() => _isKaiwaDone = next);
-                      widget.onToggleKaiwaDone?.call(next);
-                    },
+                    onPressed:
+                        _isSavingKaiwaDone ? null : _handleToggleKaiwaDone,
                     style: _isKaiwaDone
                         ? OutlinedButton.styleFrom(
                             backgroundColor: (theme.brightness == Brightness.dark
@@ -356,11 +414,39 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
               const SizedBox(height: 14),
 
               // Body
-              Flexible(
-                child: _mode == KaiwaMode.study
-                    ? _buildStudyBody(context)
-                    : _buildRoleplayBody(context),
-              ),
+              if (widget.lines.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.forum_outlined,
+                        size: 44,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Chưa có hội thoại cho bài học này',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Đóng'),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Flexible(
+                  child: _mode == KaiwaMode.study
+                      ? _buildStudyBody(context)
+                      : _buildRoleplayBody(context),
+                ),
             ],
           ),
         ),

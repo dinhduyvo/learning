@@ -44,9 +44,13 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   Map<String, String> _vocabReadings = const {};
   late String _status;
   bool _loading = true;
+  String? _loadError;
   bool _isPlayingKaiwa = false;
   int? _activeKaiwaIndex;
   int _kaiwaPlayToken = 0;
+  final Set<String> _inFlightMasteryKeys = <String>{};
+  final Set<String> _inFlightFavoriteKeys = <String>{};
+  bool _isSavingKaiwaDone = false;
 
   @override
   void initState() {
@@ -63,69 +67,128 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   }
 
   Future<void> _load() async {
-    final detail =
-        await widget.curriculumRepository.getLessonDetail(widget.lessonId);
-    final sectionStatus = await widget.studyRepository.getLessonSectionStatus(
-      userId: widget.userId,
-      lessonId: widget.lessonId,
-    );
-    final vocabReadings =
-        await widget.curriculumRepository.getVocabReadingMap();
-    if (!mounted) return;
     setState(() {
-      _detail = detail;
-      _sectionStatus = sectionStatus;
-      _vocabReadings = vocabReadings;
-      _loading = false;
+      _loading = true;
+      _loadError = null;
     });
-    if (detail != null && _status == 'not_started') {
-      await _updateStatus('in_progress');
+    try {
+      final detail =
+          await widget.curriculumRepository.getLessonDetail(widget.lessonId);
+      final sectionStatus = await widget.studyRepository.getLessonSectionStatus(
+        userId: widget.userId,
+        lessonId: widget.lessonId,
+      );
+      final vocabReadings =
+          await widget.curriculumRepository.getVocabReadingMap();
+      if (!mounted) return;
+      setState(() {
+        _detail = detail;
+        _sectionStatus = sectionStatus;
+        _vocabReadings = vocabReadings;
+        _loading = false;
+      });
+      if (detail != null && _status == 'not_started') {
+        await _updateStatus('in_progress');
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadError = 'Không thể tải nội dung bài học. Vui lòng thử lại.';
+      });
     }
   }
 
   Future<void> _updateStatus(String nextStatus) async {
-    await widget.studyRepository.upsertLessonProgress(
-      userId: widget.userId,
-      lessonId: widget.lessonId,
-      status: nextStatus,
-    );
-    if (!mounted) return;
-    setState(() {
-      _status = nextStatus;
-      _sectionStatus = _sectionStatus?.copyWith(lessonStatus: nextStatus);
-    });
+    try {
+      await widget.studyRepository.upsertLessonProgress(
+        userId: widget.userId,
+        lessonId: widget.lessonId,
+        status: nextStatus,
+      );
+      if (!mounted) return;
+      setState(() {
+        _status = nextStatus;
+        _sectionStatus = _sectionStatus?.copyWith(lessonStatus: nextStatus);
+      });
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text('Không thể cập nhật trạng thái bài học.'),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _toggleItemMastery(
     String itemType,
     String itemId,
-    bool nextDone,
-  ) async {
-    final updated = await widget.studyRepository.setItemMastery(
-      userId: widget.userId,
-      lessonId: widget.lessonId,
-      itemType: itemType,
-      itemId: itemId,
-      isDone: nextDone,
-    );
-    if (!mounted) return;
-    setState(() {
-      _sectionStatus = updated;
-      _status = updated.lessonStatus;
-    });
+    bool nextDone, {
+    bool handleError = true,
+  }) async {
+    final key = '$itemType:$itemId';
+    if (_inFlightMasteryKeys.contains(key)) return;
+    _inFlightMasteryKeys.add(key);
+    try {
+      final updated = await widget.studyRepository.setItemMastery(
+        userId: widget.userId,
+        lessonId: widget.lessonId,
+        itemType: itemType,
+        itemId: itemId,
+        isDone: nextDone,
+      );
+      if (!mounted) return;
+      setState(() {
+        _sectionStatus = updated;
+        _status = updated.lessonStatus;
+      });
+    } catch (_) {
+      if (!handleError) rethrow;
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text('Không thể cập nhật tiến độ. Vui lòng thử lại.'),
+          ),
+        );
+      }
+    } finally {
+      _inFlightMasteryKeys.remove(key);
+    }
   }
 
-  Future<void> _toggleKaiwaDone(bool nextDone) async {
-    final updated = await widget.studyRepository.setKaiwaDone(
-      userId: widget.userId,
-      lessonId: widget.lessonId,
-      isDone: nextDone,
-    );
-    if (!mounted) return;
-    setState(() {
-      _sectionStatus = updated;
-      _status = updated.lessonStatus;
-    });
+  Future<void> _toggleKaiwaDone(
+    bool nextDone, {
+    bool handleError = true,
+  }) async {
+    if (_isSavingKaiwaDone) return;
+    _isSavingKaiwaDone = true;
+    try {
+      final updated = await widget.studyRepository.setKaiwaDone(
+        userId: widget.userId,
+        lessonId: widget.lessonId,
+        isDone: nextDone,
+      );
+      if (!mounted) return;
+      setState(() {
+        _sectionStatus = updated;
+        _status = updated.lessonStatus;
+      });
+    } catch (_) {
+      if (!handleError) rethrow;
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Không thể cập nhật trạng thái hội thoại. Vui lòng thử lại.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      _isSavingKaiwaDone = false;
+    }
   }
 
   Future<void> _submitReadingQuiz(int scorePercent) async {
@@ -144,34 +207,51 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   Future<void> _toggleItemFavorite(
     String itemType,
     String itemId,
-    bool isFavorite,
-  ) async {
-    await widget.studyRepository.setItemFavorite(
-      userId: widget.userId,
-      itemType: itemType,
-      itemId: itemId,
-      isFavorite: isFavorite,
-    );
-    if (!mounted || _sectionStatus == null) return;
-    setState(() {
-      if (itemType == 'vocab') {
-        final next = Set<String>.from(_sectionStatus!.favoriteVocabIds);
-        if (isFavorite) {
-          next.add(itemId);
-        } else {
-          next.remove(itemId);
+    bool isFavorite, {
+    bool handleError = true,
+  }) async {
+    final key = '$itemType:$itemId';
+    if (_inFlightFavoriteKeys.contains(key)) return;
+    _inFlightFavoriteKeys.add(key);
+    try {
+      await widget.studyRepository.setItemFavorite(
+        userId: widget.userId,
+        itemType: itemType,
+        itemId: itemId,
+        isFavorite: isFavorite,
+      );
+      if (!mounted || _sectionStatus == null) return;
+      setState(() {
+        if (itemType == 'vocab') {
+          final next = Set<String>.from(_sectionStatus!.favoriteVocabIds);
+          if (isFavorite) {
+            next.add(itemId);
+          } else {
+            next.remove(itemId);
+          }
+          _sectionStatus = _sectionStatus!.copyWith(favoriteVocabIds: next);
+        } else if (itemType == 'kanji') {
+          final next = Set<String>.from(_sectionStatus!.favoriteKanjiIds);
+          if (isFavorite) {
+            next.add(itemId);
+          } else {
+            next.remove(itemId);
+          }
+          _sectionStatus = _sectionStatus!.copyWith(favoriteKanjiIds: next);
         }
-        _sectionStatus = _sectionStatus!.copyWith(favoriteVocabIds: next);
-      } else if (itemType == 'kanji') {
-        final next = Set<String>.from(_sectionStatus!.favoriteKanjiIds);
-        if (isFavorite) {
-          next.add(itemId);
-        } else {
-          next.remove(itemId);
-        }
-        _sectionStatus = _sectionStatus!.copyWith(favoriteKanjiIds: next);
+      });
+    } catch (_) {
+      if (!handleError) rethrow;
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text('Không thể cập nhật yêu thích. Vui lòng thử lại.'),
+          ),
+        );
       }
-    });
+    } finally {
+      _inFlightFavoriteKeys.remove(key);
+    }
   }
 
   void _openVocabDetail(
@@ -194,7 +274,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         isEnglish: isEnglish,
         languageCode: isEnglish ? 'en-US' : 'ja-JP',
         isMastered: isMastered,
-        onSetMastered: (isDone) => _toggleItemMastery('vocab', item.id, isDone),
+        onSetMastered: (isDone) =>
+            _toggleItemMastery('vocab', item.id, isDone, handleError: false),
       ),
     );
   }
@@ -218,8 +299,12 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         lessonKaiwa: detail.kaiwa,
         readings: _vocabReadings,
         isUnderstood: isUnderstood,
-        onSetUnderstood: (isDone) =>
-            _toggleItemMastery('grammar', point.id, isDone),
+        onSetUnderstood: (isDone) => _toggleItemMastery(
+          'grammar',
+          point.id,
+          isDone,
+          handleError: false,
+        ),
         languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
       ),
     );
@@ -241,10 +326,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         readings: _vocabReadings,
         masteredIds: _sectionStatus?.masteredVocabIds ?? const {},
         onToggleMastered: (id, isDone) =>
-            _toggleItemMastery('vocab', id, isDone),
+            _toggleItemMastery('vocab', id, isDone, handleError: false),
         favoriteIds: _sectionStatus?.favoriteVocabIds ?? const {},
         onToggleFavorite: (id, isFavorite) =>
-            _toggleItemFavorite('vocab', id, isFavorite),
+            _toggleItemFavorite('vocab', id, isFavorite, handleError: false),
         languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
       ),
     );
@@ -271,7 +356,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             widget.curriculumRepository.findVocabExamplesForKanji(ch),
         readings: _vocabReadings,
         isMastered: isMastered,
-        onSetMastered: (isDone) => _toggleItemMastery('kanji', kanji.id, isDone),
+        onSetMastered: (isDone) =>
+            _toggleItemMastery('kanji', kanji.id, isDone, handleError: false),
         onPracticeWriting: () => _openKanjiWriting(detail, kanji: [kanji]),
       ),
     );
@@ -312,10 +398,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         studyRepository: widget.studyRepository,
         masteredIds: _sectionStatus?.masteredKanjiIds ?? const {},
         onToggleMastered: (id, isDone) =>
-            _toggleItemMastery('kanji', id, isDone),
+            _toggleItemMastery('kanji', id, isDone, handleError: false),
         favoriteIds: _sectionStatus?.favoriteKanjiIds ?? const {},
         onToggleFavorite: (id, isFavorite) =>
-            _toggleItemFavorite('kanji', id, isFavorite),
+            _toggleItemFavorite('kanji', id, isFavorite, handleError: false),
       ),
     );
   }
@@ -338,7 +424,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         initialMode: initialMode,
         readings: _vocabReadings,
         isKaiwaDone: _sectionStatus?.kaiwaDone ?? false,
-        onToggleKaiwaDone: _toggleKaiwaDone,
+        onToggleKaiwaDone: (next) =>
+            _toggleKaiwaDone(next, handleError: false),
         languageCode: detail.lesson.language == 'en' ? 'en-US' : 'ja-JP',
       ),
     );
@@ -374,14 +461,30 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       if (!mounted || token != _kaiwaPlayToken) return;
       setState(() => _activeKaiwaIndex = i);
       final line = lines[i];
+      bool ok = false;
       try {
-        await JapaneseTtsService.instance.speakWithGender(
+        ok = await JapaneseTtsService.instance.speakWithGender(
           line.textJp,
           gender: line.speakerGender,
           languageCode: languageCode,
         );
       } catch (_) {
-        // Ignore TTS errors and continue sequence.
+        ok = false;
+      }
+      if (!mounted || token != _kaiwaPlayToken) return;
+      if (!ok) {
+        setState(() {
+          _isPlayingKaiwa = false;
+          _activeKaiwaIndex = null;
+        });
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Không thể phát âm thanh. Vui lòng kiểm tra gói giọng đọc TTS trên thiết bị.',
+            ),
+          ),
+        );
+        return;
       }
     }
 
@@ -400,6 +503,39 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (_loadError != null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.error_outline_rounded,
+                  size: 44,
+                  color: colors.error,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  _loadError!,
+                  style: theme.textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _load,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('Thử lại'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
 
     final detail = _detail;
@@ -1663,11 +1799,27 @@ class _KaiwaChatBubble extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => JapaneseTtsService.instance.speakWithGender(
-          line.textJp,
-          gender: line.speakerGender,
-          languageCode: languageCode,
-        ),
+        onTap: () async {
+          bool ok = false;
+          try {
+            ok = await JapaneseTtsService.instance.speakWithGender(
+              line.textJp,
+              gender: line.speakerGender,
+              languageCode: languageCode,
+            );
+          } catch (_) {
+            ok = false;
+          }
+          if (!ok && context.mounted) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Không thể phát âm thanh. Vui lòng kiểm tra gói giọng đọc TTS trên thiết bị.',
+                ),
+              ),
+            );
+          }
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Column(
@@ -1795,6 +1947,7 @@ class _ReadingTabState extends State<_ReadingTab> {
   final Map<String, int> _selectedAnswers = {};
   bool _showTranslation = false;
   bool _submitted = false;
+  bool _isSubmitting = false;
   int? _lastScore;
 
   List<String> _decodeOptions(String optionsJson) {
@@ -1808,9 +1961,11 @@ class _ReadingTabState extends State<_ReadingTab> {
   }
 
   Future<void> _submit() async {
-    if (widget.questions.isEmpty) return;
+    if (_isSubmitting || widget.questions.isEmpty) return;
     if (_selectedAnswers.length < widget.questions.length) return;
 
+    final prevSubmitted = _submitted;
+    final prevScore = _lastScore;
     var correctCount = 0;
     for (final q in widget.questions) {
       if (_selectedAnswers[q.id] == q.correctIndex) {
@@ -1819,10 +1974,49 @@ class _ReadingTabState extends State<_ReadingTab> {
     }
     final scorePercent = ((correctCount / widget.questions.length) * 100).round();
     setState(() {
+      _isSubmitting = true;
       _submitted = true;
       _lastScore = scorePercent;
     });
-    await widget.onSubmitQuiz(scorePercent);
+    try {
+      await widget.onSubmitQuiz(scorePercent);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _submitted = prevSubmitted;
+          _lastScore = prevScore;
+        });
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text('Không thể lưu kết quả bài đọc. Vui lòng thử lại.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  Future<void> _markRead() async {
+    if (_isSubmitting || widget.isReadingDone) return;
+    setState(() => _isSubmitting = true);
+    try {
+      await widget.onSubmitQuiz(100);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text('Không thể lưu kết quả bài đọc. Vui lòng thử lại.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
   }
 
   void _retake() {
@@ -1999,9 +2193,8 @@ class _ReadingTabState extends State<_ReadingTab> {
         ] else ...[
           const SizedBox(height: 16),
           FilledButton.icon(
-            onPressed: widget.isReadingDone
-                ? null
-                : () => widget.onSubmitQuiz(100),
+            onPressed:
+                (widget.isReadingDone || _isSubmitting) ? null : _markRead,
             icon: Icon(
               widget.isReadingDone
                   ? Icons.check_circle_rounded

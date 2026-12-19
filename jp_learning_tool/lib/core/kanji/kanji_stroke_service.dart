@@ -19,6 +19,9 @@ class KanjiStrokeService {
 
   Map<String, List<List<Offset>>>? _cache;
 
+  /// Whether stroke data has already been loaded into memory.
+  bool get isLoaded => _cache != null;
+
   /// Loads stroke data from [assetPath] once and caches it in memory.
   Future<void> ensureLoaded({
     String assetPath = 'assets/data/kanji_strokes.json',

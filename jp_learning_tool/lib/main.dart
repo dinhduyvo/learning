@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/db/app_database.dart';
 import 'core/db/seed_loader.dart';
@@ -11,6 +12,23 @@ import 'features/curriculum/home_screen.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/curriculum_repository.dart';
 import 'repositories/study_repository.dart';
+
+const _themeModePrefsKey = 'theme_mode';
+
+/// Loads the persisted [ThemeMode] from [SharedPreferences], falling back to [ThemeMode.system].
+Future<ThemeMode> loadSavedThemeMode() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_themeModePrefsKey);
+    return switch (saved) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+  } catch (_) {
+    return ThemeMode.system;
+  }
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +45,7 @@ Future<void> main() async {
       await authRepo.needsCourseOnboarding(currentUser.id);
   final displaySettings = DisplaySettingsController();
   await displaySettings.load();
+  final initialThemeMode = await loadSavedThemeMode();
 
   runApp(
     JpLearningApp(
@@ -36,6 +55,7 @@ Future<void> main() async {
       curriculumRepository: curriculumRepo,
       studyRepository: studyRepo,
       displaySettings: displaySettings,
+      initialThemeMode: initialThemeMode,
     ),
   );
 }
@@ -47,6 +67,7 @@ class JpLearningApp extends StatefulWidget {
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
   final DisplaySettingsController displaySettings;
+  final ThemeMode initialThemeMode;
 
   const JpLearningApp({
     super.key,
@@ -56,6 +77,7 @@ class JpLearningApp extends StatefulWidget {
     required this.curriculumRepository,
     required this.studyRepository,
     required this.displaySettings,
+    this.initialThemeMode = ThemeMode.system,
   });
 
   @override
@@ -65,7 +87,7 @@ class JpLearningApp extends StatefulWidget {
 class _JpLearningAppState extends State<JpLearningApp> {
   User? _currentUser;
   bool _needsOnboarding = false;
-  ThemeMode _themeMode = ThemeMode.system;
+  late ThemeMode _themeMode;
 
   @override
   void initState() {
@@ -73,6 +95,7 @@ class _JpLearningAppState extends State<JpLearningApp> {
     _currentUser = widget.initialUser;
     _needsOnboarding =
         widget.initialUser != null && widget.initialNeedsOnboarding;
+    _themeMode = widget.initialThemeMode;
   }
 
   Future<void> _handleAuthenticated(User user) async {
@@ -86,13 +109,27 @@ class _JpLearningAppState extends State<JpLearningApp> {
   }
 
   void _toggleTheme() {
+    final isCurrentlyDark = _themeMode == ThemeMode.dark ||
+        (_themeMode == ThemeMode.system &&
+            WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.dark);
+    final nextMode = isCurrentlyDark ? ThemeMode.light : ThemeMode.dark;
     setState(() {
-      if (_themeMode == ThemeMode.dark) {
-        _themeMode = ThemeMode.light;
-      } else {
-        _themeMode = ThemeMode.dark;
-      }
+      _themeMode = nextMode;
     });
+    _persistThemeMode(nextMode);
+  }
+
+  Future<void> _persistThemeMode(ThemeMode mode) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _themeModePrefsKey,
+        mode == ThemeMode.dark ? 'dark' : 'light',
+      );
+    } catch (_) {
+      // Keep in-memory state if disk write fails.
+    }
   }
 
   @override

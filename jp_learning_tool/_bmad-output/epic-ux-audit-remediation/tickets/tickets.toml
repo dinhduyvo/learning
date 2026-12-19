@@ -1,0 +1,97 @@
+# Ordered story backlog for epic-ux-audit-remediation (build order = table order)
+
+[[entry]]
+id = 1
+type = "story"
+title = "01 — Runtime stability, error recovery, and TTS feedback"
+description = "Learners never hit empty-list crashes, infinite loading spinners, double-logged SRS writes, or silent audio failures, and theme toggles persist across restarts."
+verify = "Open Flashcards/Kaiwa with 0 items (empty state shown), simulate DB/TTS failures (retry UI and SnackBar shown), double-tap SRS (logged once), and toggle theme from system dark mode."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05"]
+okrs = ["OKR-1"]
+invariants = ["INV-4"]
+context = ["_bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md"]
+after = []
+hitl = false
+risk = "high"
+references = ["ux-audit — _bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md, section UX-1"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "02 — Warm Wabi-Sabi palette, contrast fixes, and shared study kit"
+description = "The app adopts warm Washi light neutrals with semantic study accents, passes 4.5:1 button contrast in Light and Dark modes, and unifies all seven sheets on shared UI primitives."
+verify = "Verify >=4.5:1 contrast on all mastery, chip, and stroke buttons in Light and Dark modes and confirm all seven study surfaces use shared header, badge, and 52-56dp SrsActionBar widgets."
+covers = ["REQ-06", "REQ-07", "REQ-08"]
+okrs = ["OKR-2"]
+invariants = ["INV-2"]
+context = ["_bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md"]
+after = [1]
+hitl = false
+risk = "medium"
+references = ["ux-audit — _bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md, section UX-2"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "03 — Full-screen practice sessions and SRS flow ergonomics"
+description = "Flashcards, Kanji Writing, and Kaiwa Roleplay run in full-screen routes with exit confirmation, flip-gated SRS with Undo, a Kanji failure path, and breathable card and canvas proportions."
+verify = "Complete Flashcards, Kanji Writing, and Kaiwa Roleplay on 375x667 without accidental swipe-dismiss, verify pre-flip rating is blocked, Undo works, and Kanji reveal overlays strokes on a full canvas."
+covers = ["REQ-09", "REQ-10", "REQ-11", "REQ-12"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-3"]
+context = ["_bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md"]
+after = [2]
+hitl = false
+risk = "high"
+references = ["ux-audit — _bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md, section UX-3"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "04 — Mobile touch targets, Furigana legibility, and 360px responsive fixes"
+description = "All high-frequency study controls meet 48x48dp touch targets, Furigana stays legible at 11px minimum without double screen-reader speech, and screens render with zero overflow at 360px and 1.3x text scale."
+verify = "Inspect 360x640 viewport at 1.0x and 1.3x system text scale across all screens with zero RenderFlex overflows and >=48x48dp tap targets on audio, brush, toggle, favorite, and tab controls."
+covers = ["REQ-13", "REQ-14", "REQ-15"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = ["_bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md"]
+after = [2, 3]
+hitl = false
+risk = "medium"
+references = ["ux-audit — _bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md, section UX-4"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "05 — Home dashboard declutter and navigation alignment"
+description = "Learners see Lesson 01 above the fold on mobile, launch due-vocab SRS review from the Hero badge, read labeled status filters, switch courses from the active-course header, and see localized greetings."
+verify = "Open HomeScreen on 390x844 in JLPT and CEFR courses; confirm Lesson 01 is above the fold, due SRS badge opens review, filters have text labels, and CEFR shows an English greeting."
+covers = ["REQ-16", "REQ-17"]
+okrs = ["OKR-3"]
+invariants = ["INV-1", "INV-3"]
+context = ["_bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md"]
+after = [2]
+hitl = false
+risk = "low"
+references = ["ux-audit — _bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md, section UX-5"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "06 — Lesson detail and micro-UX polish"
+description = "Lesson cards use explicit mastery checks with zero tap lag, Grammar extra examples match the pattern, Kanji cards show larger glyphs and 2-line readings, and Kaiwa Roleplay auto-scrolls with Replay and Skip."
+verify = "Tap Vocab, Grammar, and Kanji cards (immediate detail open), toggle visible mastery check, verify Grammar examples match pattern, and run Kaiwa Roleplay with auto-scroll and Replay/Skip."
+covers = ["REQ-18"]
+okrs = ["OKR-3"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = ["_bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md"]
+after = [2, 3]
+hitl = false
+risk = "low"
+references = ["ux-audit — _bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md, section UX-6"]
+refine = true

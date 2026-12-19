@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UX Audit — JP Learning Tool</title>
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface-muted: #F3F1EC;
+    --border: #E7E5E4;
+    --text: #1C1917;
+    --text-muted: #57534E;
+    --indigo: #3730A3;
+    --indigo-bg: rgba(55, 48, 163, 0.09);
+    --matcha: #15803D;
+    --matcha-bg: rgba(21, 128, 61, 0.11);
+    --amber: #B45309;
+    --amber-bg: rgba(180, 83, 9, 0.11);
+    --sakura: #BE123C;
+    --sakura-bg: rgba(190, 18, 60, 0.11);
+    --teal: #0F766E;
+    --teal-bg: rgba(15, 118, 110, 0.10);
+    --shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+    --radius: 16px;
+  }
+  [data-theme="dark"] {
+    --bg: #111318;
+    --surface: #1A1D26;
+    --surface-muted: #232734;
+    --border: #2E3445;
+    --text: #F5F5F4;
+    --text-muted: #A8A29E;
+    --indigo: #818CF8;
+    --indigo-bg: rgba(129, 140, 248, 0.16);
+    --matcha: #4ADE80;
+    --matcha-bg: rgba(74, 222, 128, 0.15);
+    --amber: #FBBF24;
+    --amber-bg: rgba(251, 191, 36, 0.15);
+    --sakura: #FB7185;
+    --sakura-bg: rgba(251, 113, 133, 0.16);
+    --teal: #2DD4BF;
+    --teal-bg: rgba(45, 212, 191, 0.15);
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+  header.hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--indigo);
+    background: var(--indigo-bg);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; }
+  .subtitle { margin: 0; color: var(--text-muted); font-size: 14.5px; max-width: 720px; }
+  .hero-controls { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .btn:hover { border-color: var(--indigo); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  [data-theme="dark"] .btn-primary { color: #0F1117; }
+  .verdict-bar {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .meta-box {
+    background: var(--surface-muted);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .meta-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .meta-value { font-size: 15px; font-weight: 700; margin-top: 3px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge-strong { background: var(--matcha-bg); color: var(--matcha); }
+  .badge-adequate { background: var(--teal-bg); color: var(--teal); }
+  .badge-friction { background: var(--amber-bg); color: var(--amber); }
+  .badge-broken, .badge-critical { background: var(--sakura-bg); color: var(--sakura); }
+  .badge-high { background: var(--amber-bg); color: var(--amber); }
+  .badge-medium { background: var(--indigo-bg); color: var(--indigo); }
+
+  h2 { font-size: 19px; margin: 28px 0 12px; letter-spacing: -0.015em; display: flex; align-items: center; gap: 10px; }
+  .section-hint { font-size: 13px; color: var(--text-muted); font-weight: 400; }
+
+  /* Scorecard grid */
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+  }
+  .score-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    box-shadow: var(--shadow);
+  }
+  .score-card:hover { border-color: var(--indigo); transform: translateY(-1px); }
+  .score-card.active { border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-bg); }
+  .score-card .dim-name { font-size: 13.5px; font-weight: 700; margin: 8px 0 6px; color: var(--text); }
+  .score-card .dim-desc { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.45; }
+
+  /* Blockers & Palette preview */
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-top: 16px; }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .panel h3 { margin: 0 0 10px; font-size: 15.5px; }
+  .blocker-list { margin: 0; padding-left: 18px; }
+  .blocker-list li { margin-bottom: 8px; font-size: 13.5px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+  .swatch {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--surface-muted);
+    font-size: 11.5px;
+  }
+  .swatch-bar { height: 36px; }
+  .swatch-meta { padding: 7px 9px; }
+  .swatch-meta strong { display: block; font-size: 12px; }
+  .swatch-meta span { color: var(--text-muted); font-size: 11px; }
+
+  /* Filters & Findings */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .pill {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  [data-theme="dark"] .pill.active { color: #0F1117; }
+  .findings-grid { display: grid; gap: 10px; }
+  .finding {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .finding-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .finding-title { font-weight: 700; font-size: 14.5px; }
+  .finding-body { margin: 0 0 8px; font-size: 13.5px; color: var(--text); }
+  .finding-cite { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--text-muted); background: var(--surface-muted); padding: 4px 8px; border-radius: 8px; display: inline-block; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+  th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-muted); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); }
+  tr:last-child td { border-bottom: none; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: var(--surface-muted); padding: 1px 5px; border-radius: 6px; }
+
+  /* Remediation slices */
+  .slice-grid { display: grid; gap: 14px; }
+  .slice {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .slice-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .slice-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15.5px; }
+  .slice-meta { font-size: 13px; margin: 6px 0; }
+  .slice-meta strong { color: var(--text); }
+  .copy-ok { background: var(--matcha) !important; border-color: var(--matcha) !important; color: #fff !important; }
+  footer { margin-top: 40px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">🎨 UX Audit Scorecard · Mobile-First · Store Launch Bar</div>
+        <h1>UX Audit — JP Learning Tool</h1>
+        <p class="subtitle">Đánh giá toàn diện 11 màn hình/sheet &amp; 2 widget dùng chung (Flutter Material 3) theo chuẩn phát hành App Store / Google Play và Pragmatic Mobile Accessibility.</p>
+      </div>
+      <div class="hero-controls">
+        <button class="btn" id="themeToggle" type="button">🌙 Đổi Light / Dark</button>
+      </div>
+    </div>
+    <div class="verdict-bar">
+      <div class="meta-box">
+        <div class="meta-label">Overall Verdict</div>
+        <div class="meta-value"><span class="badge badge-friction">Friction — Chưa sẵn sàng lên Store</span></div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-label">Lát cắt ưu tiên số 1</div>
+        <div class="meta-value">UX-1: Runtime stability &amp; TTS feedback</div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-label">Phạm vi kiểm tra</div>
+        <div class="meta-value">4 màn hình · 7 study sheets · 2 core widgets</div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-label">Chuẩn Accessibility</div>
+        <div class="meta-value">Pragmatic Mobile (48dp · ≥4.5:1 · Dynamic Type)</div>
+      </div>
+    </div>
+  </header>
+
+  <h2>1. Scorecard theo khía cạnh <span class="section-hint">(Bấm vào từng thẻ để lọc phát hiện bên dưới)</span></h2>
+  <div class="score-grid" id="scoreGrid">
+    <button class="score-card active" data-dim="all" type="button">
+      <span class="badge badge-friction">Overall: Friction</span>
+      <div class="dim-name">Tất cả khía cạnh</div>
+      <p class="dim-desc">Xem toàn bộ 18 phát hiện cốt lõi và 6 lát cắt sửa lỗi cho mục tiêu Store.</p>
+    </button>
+    <button class="score-card" data-dim="usability" type="button">
+      <span class="badge badge-friction">Friction</span>
+      <div class="dim-name">Usability &amp; Task Clarity</div>
+      <p class="dim-desc">Phiên luyện tập trong Bottom Sheet; double-tap ẩn; chấm SRS trước khi lật &amp; thiếu Undo.</p>
+    </button>
+    <button class="score-card" data-dim="visual" type="button">
+      <span class="badge badge-friction">Friction</span>
+      <div class="dim-name">Visual Hierarchy &amp; Craft</div>
+      <p class="dim-desc">Bảng màu Indigo đơn điệu; Flashcard cố định 240px; Kanji chia đôi 154px; tương phản 2.28–3.30:1.</p>
+    </button>
+    <button class="score-card" data-dim="state" type="button">
+      <span class="badge badge-broken">Broken</span>
+      <div class="dim-name">State &amp; Edge Coverage</div>
+      <p class="dim-desc">Crash danh sách rỗng; TTS nuốt lỗi im lặng; DB load thiếu try/catch; double-tap SRS.</p>
+    </button>
+    <button class="score-card" data-dim="a11y" type="button">
+      <span class="badge badge-friction">Friction</span>
+      <div class="dim-name">Accessibility &amp; Touch</div>
+      <p class="dim-desc">Nút loa/cọ/SRS 28–42dp; Furigana 9.5px; cắt chữ ở cỡ chữ hệ thống 1.2–1.5×.</p>
+    </button>
+    <button class="score-card" data-dim="responsive" type="button">
+      <span class="badge badge-friction">Friction</span>
+      <div class="dim-name">Responsive &amp; Consistency</div>
+      <p class="dim-desc">Tràn ngang 360px (Kanji/Kaiwa/Favorites); 7 sheet lệch chiều cao, header &amp; trùng lặp nút.</p>
+    </button>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <h3>Top 3 rào cản người dùng lớn nhất</h3>
+      <ol class="blocker-list">
+        <li><strong>Lỗi TTS im lặng &amp; crash runtime (UX-1):</strong> Thiếu gói giọng TTS không báo lỗi; mở Flashcard rỗng gây <code>RangeError</code>.</li>
+        <li><strong>Phiên luyện tập bị nhốt trong Bottom Sheet &amp; container chật (UX-3):</strong> Nét viết Kanji dễ vuốt đóng sheet làm mất tiến độ; Flashcard <code>240px</code> cắt nội dung; canvas <code>154px</code> và nút SRS <code>40dp</code> gò bó ngón tay.</li>
+        <li><strong>Bảng màu đơn điệu, tương phản yếu &amp; 7 sheet thiếu đồng bộ (UX-2):</strong> Nền xanh-xám lạnh phẳng, nút chữ trắng lỗi tương phản <code>2.28–3.30:1</code>, thiếu bộ component dùng chung.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>Định hướng bảng màu đề xuất (Warm Wabi-Sabi)</h3>
+      <p style="margin:0;font-size:13px;color:var(--text-muted)">Dịu mắt cho phiên học dài, tối đa 1–2 màu nhấn hiển thị cùng lúc trên màn hình:</p>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch-bar" style="background:#FAF9F6;border-bottom:1px solid #E7E5E4"></div><div class="swatch-meta"><strong>Washi Paper</strong><span>#FAF9F6 · Nền chính</span></div></div>
+        <div class="swatch"><div class="swatch-bar" style="background:#3730A3"></div><div class="swatch-meta"><strong>Deep Indigo</strong><span>#3730A3 · CTA chính</span></div></div>
+        <div class="swatch"><div class="swatch-bar" style="background:#15803D"></div><div class="swatch-meta"><strong>Deep Matcha</strong><span>#15803D · Đã thuộc</span></div></div>
+        <div class="swatch"><div class="swatch-bar" style="background:#B45309"></div><div class="swatch-meta"><strong>Warm Amber</strong><span>#B45309 · Đang học</span></div></div>
+        <div class="swatch"><div class="swatch-bar" style="background:#BE123C"></div><div class="swatch-meta"><strong>Soft Sakura</strong><span>#BE123C · SRS / Tim</span></div></div>
+        <div class="swatch"><div class="swatch-bar" style="background:#0F766E"></div><div class="swatch-meta"><strong>Slate-Teal</strong><span>#0F766E · Ngữ pháp</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>2. Chi tiết phát hiện <span class="section-hint" id="findingCount"></span></h2>
+  <div class="filter-bar" id="severityBar">
+    <button class="pill active" data-sev="all" type="button">Tất cả mức độ</button>
+    <button class="pill" data-sev="Critical" type="button">Critical</button>
+    <button class="pill" data-sev="High" type="button">High</button>
+    <button class="pill" data-sev="Medium" type="button">Medium</button>
+  </div>
+  <div class="findings-grid" id="findingsGrid"></div>
+
+  <h2>3. Ma trận kích thước Component &amp; Container</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Thành phần</th>
+          <th>Kích thước hiện tại</th>
+          <th>Vấn đề trên mobile</th>
+          <th>Mục tiêu đề xuất</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Thẻ Flashcard từ vựng</strong></td>
+          <td>Cố định <code>height: 240</code></td>
+          <td>Mặt sau (từ + đọc + nghĩa + câu Furigana) tràn khung 192px</td>
+          <td>Co giãn <strong>50–58% viewport</strong> (<code>minHeight: 320</code>) + cuộn trong</td>
+        </tr>
+        <tr>
+          <td><strong>Nút chấm SRS</strong></td>
+          <td>Custom <code>InkWell</code> ~40–42dp</td>
+          <td>Chật cho ngón cái; thiếu <code>Material</code> splash clipping</td>
+          <td><strong>52–56dp</strong> đặt ở vùng ngón cái dưới màn hình</td>
+        </tr>
+        <tr>
+          <td><strong>Canvas viết Kanji</strong></td>
+          <td><code>0.43 * height</code>; xem đáp án chia đôi ~154px</td>
+          <td>Đẩy nút xuống dưới fold; 154px quá bé để soi chữ 15+ nét</td>
+          <td>Full-screen <strong>260–300px</strong>; đè nét mẫu mờ trực tiếp lên canvas</td>
+        </tr>
+        <tr>
+          <td><strong>Khung Kanji chi tiết &amp; lưới</strong></td>
+          <td><code>78×78</code> detail; <code>72×72</code> trong lưới <code>224px</code></td>
+          <td>Chữ nhiều nét bị chật; On/Kun bị cắt <code>...</code></td>
+          <td><code>96×96</code> detail (glyph 56px); lưới cho On/Kun xuống 2 dòng</td>
+        </tr>
+        <tr>
+          <td><strong>Banner tóm tắt bài học</strong></td>
+          <td>Card đầy ~80px chỉ chứa 2 pill</td>
+          <td>Chiếm chỗ đầu tab Từ vựng với mật độ thông tin thấp</td>
+          <td>Gộp gọn vào subtitle AppBar hoặc dải mỏng ~36px</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>4. Ma trận trạng thái &amp; biên (State Coverage Matrix)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Bề mặt</th>
+          <th>Cold load</th>
+          <th>Empty</th>
+          <th>Validation / DB Error</th>
+          <th>Partial / Hidden</th>
+          <th>Offline / TTS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Auth</strong></td><td>Ổn</td><td>N/A</td><td>Bắt <code>AuthException</code>, sót lỗi DB lạ</td><td>Ổn</td><td>N/A</td></tr>
+        <tr><td><strong>Course Onboarding</strong></td><td>Spinner</td><td>Có UI trống</td><td>Có lỗi tải &amp; lưu</td><td>Ổn</td><td>N/A</td></tr>
+        <tr><td><strong>Home</strong></td><td>Spinner</td><td>Có card trống</td><td><strong>Thiếu try/catch</strong> → treo spinner</td><td>Ổn</td><td>Theme không persist &amp; lỗi toggle lần đầu</td></tr>
+        <tr><td><strong>Lesson Detail</strong></td><td>Spinner</td><td>Có <code>_EmptyTabState</code></td><td><strong>Thiếu try/catch</strong> → treo spinner</td><td>Ổn</td><td><strong>Nuốt lỗi TTS im lặng</strong></td></tr>
+        <tr><td><strong>Detail Sheets</strong></td><td>Kanji chớp empty trước khi load ví dụ</td><td>Ổn</td><td><strong>Thiếu lock &amp; try/catch</strong> khi lưu</td><td>Grammar bỏ qua <code>showMeaningVi</code></td><td>Nút loa không trạng thái</td></tr>
+        <tr><td><strong>Flashcard Sheets</strong></td><td>Tức thì</td><td><strong>Crash RangeError / /0</strong></td><td><strong>Thiếu lock</strong> → bấm đúp ghi đúp SRS</td><td>Mặt sau trống khi tắt đọc+nghĩa</td><td>Kanji thiếu nút loa</td></tr>
+        <tr><td><strong>Kanji Writing</strong></td><td><strong>Thiếu loading</strong> <code>KanjiStrokeService</code></td><td>Ổn</td><td>Lỗi asset nét viết im lặng</td><td>Có dòng nhắc ẩn</td><td>N/A</td></tr>
+        <tr><td><strong>Kaiwa Sheet</strong></td><td>Tức thì</td><td><strong>Thiếu empty state</strong></td><td>Nuốt lỗi TTS</td><td>Ổn</td><td>Tự qua lượt máy dù TTS lỗi</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>5. Remediation Backlog — Copyable <code>bmad-build</code> Prompts</h2>
+  <div class="slice-grid" id="sliceGrid"></div>
+
+  <footer>
+    Canonical Markdown: <code>_bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md</code> · Status: <strong>Final</strong> · Audited 2026-12-19
+  </footer>
+</div>
+
+<script>
+const FINDINGS = [
+  { dim: 'state', sev: 'Critical', title: 'Crash RangeError / chia cho 0 khi danh sách Flashcards rỗng', body: 'VocabFlashcardSheet và KanjiFlashcardSheet truy cập [_currentIndex] và chia tổng số thẻ mà không kiểm tra isEmpty; KaiwaSheet thiếu empty state khiến nút bấm vô tác dụng.', cite: 'vocab_flashcard_sheet.dart:243 · kanji_flashcard_sheet.dart:231 · kaiwa_sheet.dart:356' },
+  { dim: 'state', sev: 'High', title: 'TTS nuốt lỗi im lặng & nút phát âm không có trạng thái đang đọc', body: 'JapaneseAudioButton là stateless và JapaneseTtsService nuốt mọi ngoại lệ. Thiếu gói giọng tiếng Nhật trên Android/iOS không có thông báo hướng dẫn; Kaiwa tự qua lượt máy dù không phát tiếng.', cite: 'japanese_audio_button.dart:34-36 · japanese_tts_service.dart:179 · kaiwa_sheet.dart:224' },
+  { dim: 'state', sev: 'High', title: 'Treo spinner khi tải DB lỗi & không khóa bấm đúp SRS', body: 'HomeScreen._loadData() và LessonDetailScreen._load() thiếu try/catch. Flashcard & Detail sheets thiếu _isSubmitting/_isSaving và không hoàn tác trạng thái tim yêu thích khi lỗi.', cite: 'home_screen.dart:61-86 · lesson_detail_screen.dart:54-71 · vocab_flashcard_sheet.dart:61-113' },
+  { dim: 'state', sev: 'Medium', title: 'Lỗi nút đổi ThemeMode.system lần đầu & không lưu lựa chọn', body: '_themeMode không persist qua SharedPreferences; trên máy đang bật Dark Mode hệ thống, lần bấm đầu vẫn giữ Dark.', cite: 'lib/main.dart:69, 86-94' },
+
+  { dim: 'usability', sev: 'High', title: 'Phiên luyện tập nặng bị nhốt trong Bottom Sheet vuốt đóng được', body: 'Luyện viết Kanji, Flashcards và Kaiwa Roleplay mở bằng showModalBottomSheet mặc định (enableDrag: true, không hỏi xác nhận thoát). Nét viết sổ gần mép có thể kéo đóng sheet và mất toàn bộ tiến độ phiên.', cite: 'kanji_writing_sheet.dart:210-532 · vocab_flashcard_sheet.dart:132 · kaiwa_sheet.dart:257' },
+  { dim: 'usability', sev: 'High', title: 'Thao tác double-tap đánh dấu "Đã thuộc" bị ẩn & làm trễ tap thường', body: 'Thẻ Từ vựng, Ngữ pháp, Kanji gắn onDoubleTap không có checkbox/gợi ý, khiến người dùng khó phát hiện và tạo độ trễ ~300ms mỗi lần chạm mở chi tiết.', cite: 'lesson_detail_screen.dart:1174, 1298, 1435' },
+  { dim: 'usability', sev: 'High', title: 'Chấm SRS trước khi lật thẻ, thiếu Undo & Kanji thiếu "Chưa thuộc"', body: 'Nút "Chưa thuộc"/"Đã thuộc" vẫn bấm được khi chưa lật thẻ; không có nút quay lại/Undo; Kanji Writing không ghi nhận được thất bại SRS (quality: 1) và dán nhãn "Bỏ qua" cho thao tác xem đáp án.', cite: 'vocab_flashcard_sheet.dart:293-315 · kanji_writing_sheet.dart:398-406, 495-513' },
+  { dim: 'usability', sev: 'Medium', title: 'Home: Badge SRS không bấm được, bộ lọc chỉ có icon & lời chào sai ngôn ngữ', body: 'Badge "Cần ôn: X thẻ" trông như nút nhưng không có onTap; 4 nút lọc trạng thái chỉ có icon+số; lời chào cố định "こんにちは" kể cả khi học khóa tiếng Anh CEFR.', cite: 'home_screen.dart:332, 421-469, 683-715' },
+  { dim: 'usability', sev: 'Medium', title: 'Micro-UX gây hiểu lầm ở Grammar, Kaiwa Roleplay & Display Toggles', body: 'GrammarDetailSheet lấy 3 câu đầu bất kỳ không kiểm tra chứa mẫu ngữ pháp; Kaiwa dùng icon micro gây hiểu nhầm có thu âm & thiếu auto-scroll; DisplayToggleButtons dùng icon phụ đề khó đoán.', cite: 'grammar_detail_sheet.dart:32-54 · kaiwa_sheet.dart:611-703 · display_settings.dart:89-109' },
+
+  { dim: 'visual', sev: 'High', title: 'Bảng màu Indigo-trên-xám lạnh đơn điệu & bề mặt phẳng thiếu phân cấp', body: 'Hầu hết thành phần dồn về Indigo trên nền lạnh #F4F6FB; khối từ chính và khối ví dụ phụ dùng cùng kiểu khung phủ primary 6%–10%; toàn bộ Card phẳng elevation: 0.', cite: 'app_theme.dart:8-33, 106-114 · vocab_detail_sheet.dart:99-107, 245-253' },
+  { dim: 'visual', sev: 'High', title: 'Kích thước Flashcard, nút SRS & Canvas Kanji chưa tối ưu cho cầm tay', body: 'Vocab Flashcard cố định height: 240 gây tràn mặt sau; nút SRS chỉ ~40–42dp; Kanji canvas chia đôi còn ~154px lúc xem đáp án và đẩy nút xuống dưới fold trên máy 667px.', cite: 'vocab_flashcard_sheet.dart:357, 563 · kanji_writing_sheet.dart:320-350' },
+  { dim: 'visual', sev: 'High', title: 'Tương phản chữ trắng trên nền màu sáng không đạt 4.5:1', body: 'Colors.white trên matchaSoft (2.28:1), matcha (3.30:1), indigoSoft (2.98:1), sakuraSoft (2.77:1) gây chói và khó đọc.', cite: 'vocab_detail_sheet.dart:351 · kaiwa_sheet.dart:484 · kanji_writing_sheet.dart:1213' },
+  { dim: 'visual', sev: 'Medium', title: 'Home chồng nhiều khối trên fold đẩy danh sách bài học xuống quá sâu', body: 'Hero + Ôn Kanji + Yêu thích + Tìm kiếm + Bộ lọc chiếm ~520–620px, gần như đẩy toàn bộ danh sách bài học xuống dưới màn hình đầu tiên.', cite: 'home_screen.dart:364-475' },
+
+  { dim: 'a11y', sev: 'High', title: 'Vùng chạm dưới 48×48dp trên các nút học tập bấm nhiều nhất', body: 'Nút loa 32×32dp, nút cọ viết Kanji 28×28dp, nút bật/tắt hiển thị & yêu thích ~36–40dp, nút SRS ~40–42dp, Tab bài học 36dp.', cite: 'japanese_audio_button.dart:27-29 · lesson_detail_screen.dart:459, 1449 · display_settings.dart:89' },
+  { dim: 'a11y', sev: 'High', title: 'Furigana 9.5px quá nhỏ & bị cắt chữ khi phóng cỡ chữ hệ thống', body: 'FuriganaText rơi xuống 9.5px trên câu 14–15px; fixed height 240px / 224px / 78×78px bị cắt hoặc tràn ngay ở mức scale 1.2×–1.5×; VoiceOver đọc lặp Furigana + Kanji.', cite: 'furigana_text.dart:207, 213-244 · vocab_flashcard_sheet.dart:357 · kanji_detail_sheet.dart:249' },
+
+  { dim: 'responsive', sev: 'High', title: 'Tràn ngang / tràn dọc trên điện thoại nhỏ 360px–375px', body: '3 nút công cụ viết Kanji không bọc Wrap; badge lượt Kaiwa thiếu Flexible; nút hoàn thành Kaiwa thiếu Expanded; Favorite card trên Home bóp nghẹt cột tiêu đề; Flashcard sheet không cuộn được khi xoay ngang.', cite: 'kanji_writing_sheet.dart:371-395 · kaiwa_sheet.dart:538-606 · home_screen.dart:890-942' },
+  { dim: 'responsive', sev: 'High', title: '7 study sheets lệch chiều cao, header & trùng lặp code nút bấm', body: 'Chiều cao 0.85/0.88/0.92/min khác nhau; header lúc có Divider lúc không; 3 bản code nút SRS và 2 bản nút Favorite khác bán kính và màu sắc.', cite: 'vocab/grammar/kanji_detail_sheet.dart · vocab/kanji_flashcard_sheet.dart · kanji_writing_sheet.dart' },
+  { dim: 'responsive', sev: 'Medium', title: 'Thuật ngữ UI chưa đồng bộ & thiếu thư viện widget dùng chung', body: 'Lẫn lộn "Flash card", "Luyện Flashcard SRS", "Thẻ từ vựng yêu thích"; lib/core/widgets/ mới có 2 widget.', cite: 'lesson_detail_screen.dart:676, 1138 · home_screen.dart:206' }
+];
+
+const SLICES = [
+  {
+    id: 'UX-1', sev: 'Critical', title: 'Runtime stability, error recovery & TTS feedback',
+    files: 'japanese_audio_button.dart, japanese_tts_service.dart, main.dart, home_screen.dart, lesson_detail_screen.dart, vocab/kanji_flashcard_sheet.dart, kaiwa_sheet.dart, kanji_detail_sheet.dart, kanji_writing_sheet.dart',
+    fix: 'Guard empty lists in Flashcards & Kaiwa; add try/catch + retry UI on DB loads; add in-flight locks & optimistic rollback on SRS/favorite/mastery writes; add loading/error state for KanjiDetailSheet & KanjiStrokeService; make JapaneseAudioButton stateful with SnackBar on TTS failure; fix ThemeMode.system first-tap toggle and persist theme choice.',
+    verify: '0-item Flashcards/Kaiwa show empty UI (no crash); simulated DB/TTS error shows retry/SnackBar; rapid double-tap logs SRS once; theme toggle works on tap 1 from system dark mode and persists.'
+  },
+  {
+    id: 'UX-2', sev: 'High', title: 'Warm Wabi-Sabi palette, contrast fixes & shared study kit',
+    files: 'app_theme.dart, new lib/core/widgets/{study_sheet_header, srs_action_bar, status_badge, study_session_scaffold}.dart, all 7 sheets',
+    fix: 'Upgrade Light mode to warm Washi neutrals (#FAF9F6 bg, #FFFFFF cards, #E7E5E4 borders) with restrained semantic accents (Indigo, darkened Matcha ≥4.5:1, warm Amber, soft Sakura, Slate-Teal); fix all Colors.white-on-light-accent contrast failures; unify 7 sheets on shared header, badge, completion card, and 52–56dp SrsActionBar.',
+    verify: 'All primary/status buttons meet ≥4.5:1 contrast in Light & Dark modes; all detail sheets share uniform header/divider/radius; duplicated SRS/Favorite widget classes removed.'
+  },
+  {
+    id: 'UX-3', sev: 'High', title: 'Full-screen practice sessions & SRS flow ergonomics',
+    files: 'lesson_detail_screen.dart, vocab_flashcard_sheet.dart, kanji_flashcard_sheet.dart, kanji_writing_sheet.dart, kaiwa_sheet.dart',
+    fix: 'Promote Flashcards, Kanji Writing, and Kaiwa Roleplay to full-screen routes with explicit close + mid-session confirmation; block SRS rating until flipped + add Undo; add "Chưa thuộc" (quality: 1) to Kanji Writing and rename "Bỏ qua & xem đáp án" to "Xem đáp án"; make Vocab Flashcard 50–58% viewport height with scroll; keep Kanji canvas 260–300px and overlay reference strokes instead of 154px split view; add flip-back cue & Kanji flashcard audio.',
+    verify: 'Downward Kanji strokes never dismiss session; pre-flip rating disabled; Undo restores previous card; long Vocab flashcard back scrolls cleanly on 375×667.'
+  },
+  {
+    id: 'UX-4', sev: 'High', title: 'Mobile touch targets, Furigana legibility & 360px responsive fixes',
+    files: 'japanese_audio_button.dart, furigana_text.dart, display_settings.dart, lesson_detail_screen.dart, home_screen.dart, kanji_detail_sheet.dart, kanji_writing_sheet.dart, kaiwa_sheet.dart',
+    fix: 'Raise touch targets to ≥48×48dp on audio, Kanji brush, display toggles, favorites, and Lesson tabs; raise Furigana floor from 9.5px to 11px + ExcludeSemantics on ruby; fix 360px overflows in Kanji toolbar, Kaiwa status/completion, and Home Favorite card; remove fixed-height clipping at 1.3–1.5× font scale; add Semantics on custom buttons/cards.',
+    verify: 'Zero RenderFlex overflow on 360×640 at 1.0× and 1.3× font scale; all primary study targets ≥48×48dp.'
+  },
+  {
+    id: 'UX-5', sev: 'Medium', title: 'Home dashboard declutter & navigation alignment',
+    files: 'home_screen.dart',
+    fix: 'Compact Hero + Review cards so lessons appear above the fold; wire "Cần ôn: X thẻ" badge to launch due-vocab SRS review; add visible text labels to 4 status filter chips; align AppBar course indicator to open Course Switcher; localize greeting ("Hello," on English CEFR vs "こんにちは," on Japanese JLPT).',
+    verify: 'Lesson 01 visible above fold on 390×844; tapping due SRS badge launches review; CEFR A1 shows English greeting.'
+  },
+  {
+    id: 'UX-6', sev: 'Medium', title: 'Lesson detail & micro-UX polish',
+    files: 'lesson_detail_screen.dart, grammar_detail_sheet.dart, kaiwa_sheet.dart, kanji_detail_sheet.dart, display_settings.dart',
+    fix: 'Replace hidden onDoubleTap mastery with explicit check control (removing 300ms tap lag); compact _LessonSummaryBanner; enlarge Kanji detail hero to 96×96 and allow 2-line On/Kun wrap; filter GrammarDetailSheet extra examples by point.pattern; replace misleading mic icon + add auto-scroll & Replay/Skip in Kaiwa Roleplay; clarify DisplayToggleButtons icons and unify "Flashcard" copy; speak target reading on KanjiDetailSheet.',
+    verify: 'Single-tap opens detail immediately; Grammar extra examples match pattern; Kaiwa Roleplay auto-scrolls each turn.'
+  }
+];
+
+let activeDim = 'all';
+let activeSev = 'all';
+
+function renderFindings() {
+  const list = FINDINGS.filter(f =>
+    (activeDim === 'all' || f.dim === activeDim) &&
+    (activeSev === 'all' || f.sev === activeSev)
+  );
+  document.getElementById('findingCount').textContent = `(${list.length} / ${FINDINGS.length} phát hiện)`;
+  const grid = document.getElementById('findingsGrid');
+  if (!list.length) {
+    grid.innerHTML = '<div class="finding">Không có phát hiện nào khớp bộ lọc hiện tại.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(f => `
+    <article class="finding">
+      <div class="finding-head">
+        <span class="badge badge-${f.sev.toLowerCase()}">${f.sev}</span>
+        <span class="finding-title">${f.title}</span>
+      </div>
+      <p class="finding-body">${f.body}</p>
+      <div class="finding-cite">${f.cite}</div>
+    </article>
+  `).join('');
+}
+
+function renderSlices() {
+  const grid = document.getElementById('sliceGrid');
+  grid.innerHTML = SLICES.map(s => {
+    const prompt = `Implement remediation slice ${s.id} (${s.title}) from _bmad-output/ux-audit-jp-learning-tool/ux-audit-jp-learning-tool.md.\nTarget files: ${s.files}\nFix: ${s.fix}\nVerification: ${s.verify}`;
+    return `
+      <article class="slice">
+        <div class="slice-head">
+          <div class="slice-title">
+            <span class="badge badge-${s.sev.toLowerCase()}">${s.sev}</span>
+            <span>${s.id} — ${s.title}</span>
+          </div>
+          <button class="btn btn-primary copy-btn" type="button" data-prompt="${encodeURIComponent(prompt)}">📋 Copy bmad-build prompt</button>
+        </div>
+        <div class="slice-meta"><strong>Target files:</strong> <code>${s.files}</code></div>
+        <div class="slice-meta"><strong>Fix:</strong> ${s.fix}</div>
+        <div class="slice-meta"><strong>Verification:</strong> ${s.verify}</div>
+      </article>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const text = decodeURIComponent(btn.dataset.prompt);
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.classList.add('copy-ok');
+        btn.textContent = '✓ Đã copy prompt';
+        setTimeout(() => {
+          btn.classList.remove('copy-ok');
+          btn.textContent = '📋 Copy bmad-build prompt';
+        }, 1800);
+      } catch (_) {
+        window.prompt('Copy prompt:', text);
+      }
+    });
+  });
+}
+
+document.getElementById('scoreGrid').addEventListener('click', e => {
+  const card = e.target.closest('.score-card');
+  if (!card) return;
+  activeDim = card.dataset.dim;
+  document.querySelectorAll('.score-card').forEach(c => c.classList.toggle('active', c === card));
+  renderFindings();
+});
+
+document.getElementById('severityBar').addEventListener('click', e => {
+  const pill = e.target.closest('.pill');
+  if (!pill) return;
+  activeSev = pill.dataset.sev;
+  document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p === pill));
+  renderFindings();
+});
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+});
+
+renderFindings();
+renderSlices();
+</script>
+</body>
+</html>

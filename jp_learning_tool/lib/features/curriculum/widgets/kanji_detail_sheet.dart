@@ -39,6 +39,9 @@ class KanjiDetailSheet extends StatefulWidget {
 
 class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
   List<VocabItem> _extraVocab = const [];
+  bool _isLoadingExtra = false;
+  bool _extraLoadFailed = false;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -51,11 +54,43 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
     if (loader == null) return;
     final inLesson = _matchingLessonVocab();
     if (inLesson.length >= 3) return;
-    final loaded = await loader(widget.kanji.character);
-    if (!mounted) return;
     setState(() {
-      _extraVocab = loaded;
+      _isLoadingExtra = true;
+      _extraLoadFailed = false;
     });
+    try {
+      final loaded = await loader(widget.kanji.character);
+      if (!mounted) return;
+      setState(() {
+        _extraVocab = loaded;
+        _isLoadingExtra = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingExtra = false;
+        _extraLoadFailed = true;
+      });
+    }
+  }
+
+  Future<void> _handleSetMastered(bool isDone) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await widget.onSetMastered(isDone);
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text('Không thể cập nhật tiến độ. Vui lòng thử lại.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   List<VocabItem> _matchingLessonVocab() {
@@ -340,7 +375,39 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  if (vocabExamples.isEmpty && kaiwaExamples.isEmpty)
+                  if (_isLoadingExtra &&
+                      vocabExamples.isEmpty &&
+                      kaiwaExamples.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (_extraLoadFailed &&
+                      vocabExamples.isEmpty &&
+                      kaiwaExamples.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: colors.errorContainer.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Không thể tải thêm ví dụ.',
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: _loadExtraIfNeeded,
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: const Text('Thử lại'),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (vocabExamples.isEmpty && kaiwaExamples.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
@@ -394,10 +461,8 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () async {
-                        await widget.onSetMastered(false);
-                        if (context.mounted) Navigator.of(context).pop();
-                      },
+                      onPressed:
+                          _isSaving ? null : () => _handleSetMastered(false),
                       icon: const Icon(Icons.menu_book_rounded, size: 18),
                       label: const Text('Học thêm'),
                     ),
@@ -409,10 +474,8 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
                         backgroundColor: doneColor,
                         foregroundColor: Colors.white,
                       ),
-                      onPressed: () async {
-                        await widget.onSetMastered(true);
-                        if (context.mounted) Navigator.of(context).pop();
-                      },
+                      onPressed:
+                          _isSaving ? null : () => _handleSetMastered(true),
                       icon: const Icon(Icons.check_circle_rounded, size: 18),
                       label: const Text('Đã thuộc'),
                     ),

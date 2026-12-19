@@ -36,6 +36,8 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   bool _isAccurateComplete = false;
   bool _isFinished = false;
   bool _isSubmitting = false;
+  bool _isLoadingStrokes = false;
+  String? _strokeLoadError;
   String? _strokeFeedback;
   String? _errorMessage;
   int _reviewedCount = 0;
@@ -43,9 +45,27 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   @override
   void initState() {
     super.initState();
-    KanjiStrokeService.instance.ensureLoaded().then((_) {
-      if (mounted) setState(() {});
+    if (!KanjiStrokeService.instance.isLoaded) {
+      _loadStrokes();
+    }
+  }
+
+  Future<void> _loadStrokes() async {
+    setState(() {
+      _isLoadingStrokes = true;
+      _strokeLoadError = null;
     });
+    try {
+      await KanjiStrokeService.instance.ensureLoaded();
+      if (!mounted) return;
+      setState(() => _isLoadingStrokes = false);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingStrokes = false;
+        _strokeLoadError = 'Không thể tải dữ liệu nét viết Kanji.';
+      });
+    }
   }
 
   List<List<Offset>>? get _currentReferenceStrokes {
@@ -159,10 +179,14 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
       );
     } catch (e) {
       if (!mounted) return;
+      const msg = 'Không thể lưu kết quả ôn tập. Vui lòng thử lại.';
       setState(() {
         _isSubmitting = false;
-        _errorMessage = 'Không thể lưu kết quả ôn tập. Vui lòng thử lại.';
+        _errorMessage = msg;
       });
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text(msg)),
+      );
       return;
     }
 
@@ -315,6 +339,62 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                 ),
 
               // Drawing Canvas (+ Reference Kanji side-by-side when revealed)
+              if (_isLoadingStrokes)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainerHighest
+                          .withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.downloading_rounded,
+                          size: 18,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Đang tải dữ liệu nét viết...',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else if (_strokeLoadError != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: colors.errorContainer.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          _strokeLoadError!,
+                          style: theme.textTheme.bodyMedium,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 10),
+                        FilledButton.icon(
+                          onPressed: _loadStrokes,
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: const Text('Thử lại'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final screenHeight = MediaQuery.sizeOf(context).height;

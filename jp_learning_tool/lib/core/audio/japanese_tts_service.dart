@@ -9,6 +9,8 @@ class JapaneseTtsService {
 
   FlutterTts? _tts;
   bool _initialized = false;
+  bool _voicesLoaded = false;
+  bool _hasAnyVoice = false;
   Map<String, String>? _maleVoice;
   Map<String, String>? _femaleVoice;
   Map<String, String>? _defaultVoice;
@@ -71,6 +73,8 @@ class JapaneseTtsService {
     try {
       final rawVoices = await _tts?.getVoices;
       if (rawVoices is! List) return;
+      _voicesLoaded = true;
+      _hasAnyVoice = rawVoices.isNotEmpty;
       final voices = <Map<String, String>>[];
       for (final item in rawVoices) {
         if (item is Map) {
@@ -151,18 +155,20 @@ class JapaneseTtsService {
     return gender.toLowerCase() == 'male' ? 0.88 : 1.12;
   }
 
-  /// Speaks [text] in [languageCode] (defaults to `'ja-JP'`). No-ops if [text] is blank.
-  Future<void> speak(String text, {String languageCode = 'ja-JP'}) async {
+  /// Speaks [text] in [languageCode] (defaults to `'ja-JP'`).
+  /// Returns `true` if speech succeeded, or `false` if [text] is blank,
+  /// voice pack is missing, or platform TTS failed.
+  Future<bool> speak(String text, {String languageCode = 'ja-JP'}) async {
     final trimmed = text.trim();
-    if (trimmed.isEmpty) return;
+    if (trimmed.isEmpty) return false;
 
     if (languageSpeakerOverride != null) {
       await languageSpeakerOverride!(trimmed, languageCode);
-      return;
+      return true;
     }
     if (speakerOverride != null) {
       await speakerOverride!(trimmed);
-      return;
+      return true;
     }
 
     try {
@@ -173,35 +179,41 @@ class JapaneseTtsService {
       if (defaultVoice != null) {
         await _tts?.setVoice(defaultVoice);
       } else {
+        if (!await _isLanguageSupported(languageCode)) {
+          return false;
+        }
         await _tts?.setLanguage(languageCode);
       }
       await _tts?.setPitch(1.0);
-      await _tts?.speak(trimmed);
+      final result = await _tts?.speak(trimmed);
+      return result != 0 && result != false;
     } catch (_) {
-      // Ignore platform channel errors in unsupported environments/tests.
+      return false;
     }
   }
 
   /// Speaks [text] with gender-matched voice or pitch fallback for [languageCode].
-  Future<void> speakWithGender(
+  /// Returns `true` if speech succeeded, or `false` if [text] is blank,
+  /// voice pack is missing, or platform TTS failed.
+  Future<bool> speakWithGender(
     String text, {
     required String gender,
     String languageCode = 'ja-JP',
   }) async {
     final trimmed = text.trim();
-    if (trimmed.isEmpty) return;
+    if (trimmed.isEmpty) return false;
 
     if (genderSpeakerOverride != null) {
       await genderSpeakerOverride!(trimmed, gender);
-      return;
+      return true;
     }
     if (languageSpeakerOverride != null) {
       await languageSpeakerOverride!(trimmed, languageCode);
-      return;
+      return true;
     }
     if (speakerOverride != null) {
       await speakerOverride!(trimmed);
-      return;
+      return true;
     }
 
     try {
@@ -222,15 +234,35 @@ class JapaneseTtsService {
         if (defaultVoice != null) {
           await _tts?.setVoice(defaultVoice);
         } else {
+          if (!await _isLanguageSupported(languageCode)) {
+            return false;
+          }
           await _tts?.setLanguage(languageCode);
         }
         await _tts?.setPitch(pitchForGender(gender));
       }
 
-      await _tts?.speak(trimmed);
+      final result = await _tts?.speak(trimmed);
+      return result != 0 && result != false;
     } catch (_) {
-      // Ignore platform channel errors in unsupported environments/tests.
+      return false;
     }
+  }
+
+  Future<bool> _isLanguageSupported(String languageCode) async {
+    try {
+      final available = await _tts?.isLanguageAvailable(languageCode);
+      if (available == false || available == 0) {
+        return false;
+      }
+    } catch (_) {
+      // Ignore if platform does not support isLanguageAvailable.
+    }
+    if (_voicesLoaded && _hasAnyVoice) {
+      // Voices were returned by the platform, yet no voice matched this language.
+      return false;
+    }
+    return true;
   }
 
   /// Stops any active TTS playback immediately.
