@@ -552,6 +552,24 @@ class StudyRepository {
     return rows.length;
   }
 
+  /// Returns all due vocabulary items for [userId] ordered by earliest due date.
+  Future<List<VocabItem>> getDueVocabItems(String userId) async {
+    final now = DateTime.now();
+    final query = _db.select(_db.vocabItems).join([
+      innerJoin(
+        _db.srsCards,
+        _db.srsCards.itemId.equalsExp(_db.vocabItems.id),
+      ),
+    ])
+      ..where(_db.srsCards.userId.equals(userId) &
+          _db.srsCards.itemType.equals('vocab') &
+          _db.srsCards.nextReviewAt.isSmallerOrEqualValue(now))
+      ..orderBy([OrderingTerm.asc(_db.srsCards.nextReviewAt)]);
+
+    final rows = await query.get();
+    return rows.map((row) => row.readTable(_db.vocabItems)).toList();
+  }
+
   /// Returns all due Kanji items for [userId] ordered by earliest due date.
   Future<List<KanjiItem>> getDueKanjiItems(String userId) async {
     final now = DateTime.now();

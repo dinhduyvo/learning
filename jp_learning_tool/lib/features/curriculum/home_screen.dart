@@ -45,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Lesson> _lessons = const [];
   Map<String, LessonProgressData> _progress = const {};
   int _dueSrsCount = 0;
+  List<VocabItem> _dueVocab = const [];
   List<KanjiItem> _dueKanji = const [];
   List<VocabItem> _favoriteVocab = const [];
   List<KanjiItem> _favoriteKanji = const [];
@@ -75,6 +76,8 @@ class _HomeScreenState extends State<HomeScreen> {
           await widget.studyRepository.getProgressMap(widget.user.id);
       final dueCount =
           await widget.studyRepository.getDueSrsCount(widget.user.id);
+      final dueVocab =
+          await widget.studyRepository.getDueVocabItems(widget.user.id);
       final dueKanji =
           await widget.studyRepository.getDueKanjiItems(widget.user.id);
       final favVocab =
@@ -88,6 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _lessons = allLessons.where((l) => l.level == _selectedLevel).toList();
         _progress = progress;
         _dueSrsCount = dueCount;
+        _dueVocab = dueVocab;
         _dueKanji = dueKanji;
         _favoriteVocab = favVocab;
         _favoriteKanji = favKanji;
@@ -145,6 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openProfileSettings() async {
     await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -177,6 +182,74 @@ class _HomeScreenState extends State<HomeScreen> {
     return null;
   }
 
+  List<VocabItem> _filterByActiveLanguage(List<VocabItem> items) {
+    final targetLang = _isEnglishCourse ? 'en' : 'ja';
+    final matchingLessonIds = {
+      for (final l in _allLessons)
+        if (l.language == targetLang) l.id,
+    };
+    return items.where((v) => matchingLessonIds.contains(v.lessonId)).toList();
+  }
+
+  Future<void> _openDueSrsReview() async {
+    if (_dueVocab.isNotEmpty) {
+      final activeDue = _filterByActiveLanguage(_dueVocab);
+      final String languageCode;
+      final List<VocabItem> vocabToReview;
+      if (activeDue.isNotEmpty) {
+        vocabToReview = activeDue;
+        languageCode = _isEnglishCourse ? 'en-US' : 'ja-JP';
+      } else {
+        final firstLesson = _allLessons.where(
+          (l) => l.id == _dueVocab.first.lessonId,
+        );
+        final fallbackLang =
+            firstLesson.isNotEmpty ? firstLesson.first.language : 'ja';
+        final sameLangLessonIds = {
+          for (final l in _allLessons)
+            if (l.language == fallbackLang) l.id,
+        };
+        vocabToReview = sameLangLessonIds.isEmpty
+            ? _dueVocab
+            : _dueVocab
+                .where((v) => sameLangLessonIds.contains(v.lessonId))
+                .toList();
+        languageCode = fallbackLang == 'en' ? 'en-US' : 'ja-JP';
+      }
+      final lessonById = {for (final v in vocabToReview) v.id: v.lessonId};
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => VocabFlashcardSheet(
+            userId: widget.user.id,
+            lessonTitle: 'Ôn tập từ vựng đến hạn',
+            vocab: vocabToReview,
+            studyRepository: widget.studyRepository,
+            languageCode: languageCode,
+            favoriteIds: {for (final v in _favoriteVocab) v.id},
+            onToggleMastered: (id, isDone) async {
+              final lessonId = lessonById[id];
+              if (lessonId != null) {
+                await widget.studyRepository.setItemMastery(
+                  userId: widget.user.id,
+                  lessonId: lessonId,
+                  itemType: 'vocab',
+                  itemId: id,
+                  isDone: isDone,
+                );
+              }
+            },
+          ),
+        ),
+      );
+      if (!mounted) return;
+      await _loadData();
+      return;
+    }
+    if (!_isEnglishCourse && _dueKanji.isNotEmpty) {
+      await _openDueKanjiReview();
+    }
+  }
+
   Future<void> _openDueKanjiReview() async {
     if (_dueKanji.isEmpty) return;
     await Navigator.of(context).push(
@@ -193,16 +266,8 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadData();
   }
 
-  List<VocabItem> get _courseFavoriteVocab {
-    final targetLang = _isEnglishCourse ? 'en' : 'ja';
-    final matchingLessonIds = {
-      for (final l in _allLessons)
-        if (l.language == targetLang) l.id,
-    };
-    return _favoriteVocab
-        .where((v) => matchingLessonIds.contains(v.lessonId))
-        .toList();
-  }
+  List<VocabItem> get _courseFavoriteVocab =>
+      _filterByActiveLanguage(_favoriteVocab);
 
   Future<void> _openFavoriteVocabReview() async {
     final favVocab = _courseFavoriteVocab;
@@ -313,63 +378,92 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 12,
-        title: Semantics(
-          button: true,
-          label: 'Mở cài đặt hồ sơ',
-          child: InkWell(
-            onTap: _openProfileSettings,
-            borderRadius: BorderRadius.circular(14),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 19,
-                    backgroundColor: colors.primary.withValues(alpha: 0.14),
-                    foregroundColor: colors.primary,
-                    child: Text(
-                      initials,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+        title: Row(
+          children: [
+            Semantics(
+              button: true,
+              label: 'Mở cài đặt hồ sơ',
+              child: Tooltip(
+                message: 'Cài đặt hồ sơ',
+                child: InkWell(
+                  onTap: _openProfileSettings,
+                  borderRadius: BorderRadius.circular(24),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    child: Center(
+                      child: CircleAvatar(
+                        radius: 18,
+                        backgroundColor: colors.primary.withValues(alpha: 0.14),
+                        foregroundColor: colors.primary,
+                        child: Text(
+                          initials,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'こんにちは, ${widget.user.displayName}',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                'Đang học: ${_formatCourseLevel(_selectedLevel)}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontSize: 12,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.tune_rounded,
-                              size: 12,
-                              color: theme.textTheme.bodySmall?.color,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: 'Chuyển khóa học: ${_formatCourseLevel(_selectedLevel)}',
+                child: InkWell(
+                  onTap: _openCourseSwitcher,
+                  borderRadius: BorderRadius.circular(12),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 4,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${_isEnglishCourse ? 'Hello' : 'こんにちは'}, ${widget.user.displayName}',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Đang học: ${_formatCourseLevel(_selectedLevel)}',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    fontSize: 12,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 16,
+                                color: theme.textTheme.bodySmall?.color,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         actions: [
           const DisplayToggleButtons(),
@@ -393,6 +487,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   dueSrsCount: _dueSrsCount,
                   completionRatio: completionRatio,
                   onTapCourseSwitcher: _openCourseSwitcher,
+                  onTapDueSrs: _dueSrsCount > 0 ? _openDueSrsReview : null,
                   nextLesson: nextLesson,
                   nextLessonIsResume: nextLessonIsResume,
                   onTapNextLesson:
@@ -400,7 +495,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 // Due Kanji Writing Review CTA (only shown on Japanese courses when due Kanji exist)
                 if (!_isEnglishCourse && _dueKanji.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   _DueKanjiReviewCard(
                     dueCount: _dueKanji.length,
                     onTap: _openDueKanjiReview,
@@ -408,7 +503,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
                 if (courseFavVocab.isNotEmpty ||
                     (!_isEnglishCourse && _favoriteKanji.isNotEmpty)) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   _FavoriteReviewCard(
                     vocabCount: courseFavVocab.length,
                     kanjiCount: _isEnglishCourse ? 0 : _favoriteKanji.length,
@@ -420,7 +515,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         : null,
                   ),
                 ],
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
 
                 // Search Bar
                 TextField(
@@ -441,13 +536,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         : null,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
 
-                // Status Filter Icons (no horizontal scroll needed)
-                Row(
-                  children: [
-                    Expanded(
-                      child: _FilterChipItem(
+                // Status Filter Chips (labeled, horizontal scroll prevents overflow at 360px/1.3x)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _FilterChipItem(
                         icon: Icons.apps_rounded,
                         count: totalCount,
                         tooltip: 'Tất cả',
@@ -455,10 +551,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         selected: _statusFilter == 'all',
                         onTap: () => setState(() => _statusFilter = 'all'),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _FilterChipItem(
+                      const SizedBox(width: 8),
+                      _FilterChipItem(
                         icon: Icons.timelapse_rounded,
                         count: inProgressCount,
                         tooltip: 'Đang học',
@@ -468,10 +562,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         onTap: () =>
                             setState(() => _statusFilter = 'in_progress'),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _FilterChipItem(
+                      const SizedBox(width: 8),
+                      _FilterChipItem(
                         icon: Icons.check_circle_rounded,
                         count: completedCount,
                         tooltip: 'Hoàn thành',
@@ -481,10 +573,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         onTap: () =>
                             setState(() => _statusFilter = 'completed'),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _FilterChipItem(
+                      const SizedBox(width: 8),
+                      _FilterChipItem(
                         icon: Icons.radio_button_unchecked_rounded,
                         count: totalCount - completedCount - inProgressCount,
                         tooltip: 'Chưa học',
@@ -494,10 +584,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         onTap: () =>
                             setState(() => _statusFilter = 'not_started'),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 10),
 
                 // Lesson List
                 if (_loading)
@@ -608,6 +698,7 @@ class _ProgressHeroCard extends StatelessWidget {
   final int dueSrsCount;
   final double completionRatio;
   final VoidCallback onTapCourseSwitcher;
+  final VoidCallback? onTapDueSrs;
   final Lesson? nextLesson;
   final bool nextLessonIsResume;
   final VoidCallback? onTapNextLesson;
@@ -620,6 +711,7 @@ class _ProgressHeroCard extends StatelessWidget {
     required this.dueSrsCount,
     required this.completionRatio,
     required this.onTapCourseSwitcher,
+    this.onTapDueSrs,
     required this.nextLesson,
     required this.nextLessonIsResume,
     required this.onTapNextLesson,
@@ -668,7 +760,7 @@ class _ProgressHeroCard extends StatelessWidget {
     final ctaTitleColor = isDark ? AppPalette.darkText : colors.primary;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -751,46 +843,64 @@ class _ProgressHeroCard extends StatelessWidget {
                   ),
                 ),
                 if (dueSrsCount > 0)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
+                  Semantics(
+                    button: true,
+                    label: 'Ôn tập $dueSrsCount thẻ đến hạn',
+                    child: Material(
                       color: badgeBg,
-                      borderRadius: BorderRadius.circular(20),
-                      border: isDark
-                          ? Border.all(
-                              color:
-                                  AppPalette.sakuraSoft.withValues(alpha: 0.35),
-                            )
-                          : null,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.auto_awesome,
-                          size: 13,
-                          color: badgeFg,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            'Cần ôn: $dueSrsCount thẻ',
-                            style: TextStyle(
-                              color: badgeFg,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        side: isDark
+                            ? BorderSide(
+                                color: AppPalette.sakuraSoft
+                                    .withValues(alpha: 0.35),
+                              )
+                            : BorderSide.none,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: onTapDueSrs,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
                             ),
-                            overflow: TextOverflow.ellipsis,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.auto_awesome,
+                                  size: 13,
+                                  color: badgeFg,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Cần ôn: $dueSrsCount thẻ',
+                                    style: TextStyle(
+                                      color: badgeFg,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -798,20 +908,20 @@ class _ProgressHeroCard extends StatelessWidget {
                 '$percent%',
                 style: TextStyle(
                   color: primaryText,
-                  fontSize: 34,
+                  fontSize: 28,
                   fontWeight: FontWeight.w800,
                   height: 1.0,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Flexible(
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
+                  padding: const EdgeInsets.only(bottom: 3),
                   child: Text(
                     '$completedCount / $totalCount bài hoàn thành',
                     style: TextStyle(
                       color: secondaryText,
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -819,7 +929,7 @@ class _ProgressHeroCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: TweenAnimationBuilder<double>(
@@ -829,7 +939,7 @@ class _ProgressHeroCard extends StatelessWidget {
               builder: (context, value, _) {
                 return LinearProgressIndicator(
                   value: value,
-                  minHeight: 8,
+                  minHeight: 6,
                   backgroundColor: isDark
                       ? Colors.white.withValues(alpha: 0.10)
                       : Colors.white.withValues(alpha: 0.22),
@@ -840,10 +950,10 @@ class _ProgressHeroCard extends StatelessWidget {
               },
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           Wrap(
-            spacing: 16,
-            runSpacing: 6,
+            spacing: 12,
+            runSpacing: 4,
             children: [
               _HeroStat(
                 icon: Icons.check_circle_outline,
@@ -862,7 +972,7 @@ class _ProgressHeroCard extends StatelessWidget {
             ],
           ),
           if (nextLesson != null && onTapNextLesson != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Semantics(
               button: true,
               label:
@@ -880,55 +990,60 @@ class _ProgressHeroCard extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: onTapNextLesson,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 11,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: ctaBadgeBg,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          nextLesson!.lessonNumber.toString().padLeft(2, '0'),
-                          style: TextStyle(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              color: ctaBadgeBg,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              nextLesson!.lessonNumber
+                                  .toString()
+                                  .padLeft(2, '0'),
+                              style: TextStyle(
+                                color: ctaAccent,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '${nextLessonIsResume ? 'Tiếp tục' : 'Bắt đầu'}: ${_stripLessonPrefix(nextLesson!)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: ctaTitleColor,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 18,
                             color: ctaAccent,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          '${nextLessonIsResume ? 'Tiếp tục' : 'Bắt đầu'}: ${_stripLessonPrefix(nextLesson!)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: ctaTitleColor,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 18,
-                        color: ctaAccent,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
           ],
         ],
       ),
@@ -957,10 +1072,10 @@ class _FavoriteReviewCard extends StatelessWidget {
     final favColor = isDark ? AppPalette.sakuraSoft : AppPalette.sakura;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: favColor.withValues(alpha: 0.35)),
       ),
       child: Column(
@@ -968,35 +1083,22 @@ class _FavoriteReviewCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: favColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(Icons.favorite_rounded, color: favColor, size: 20),
-              ),
-              const SizedBox(width: 12),
+              Icon(Icons.favorite_rounded, color: favColor, size: 18),
+              const SizedBox(width: 8),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Thẻ yêu thích',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      'Học lại các thẻ bạn đã đánh dấu',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
+                child: Text(
+                  'Thẻ yêu thích • Học lại các thẻ đã đánh dấu',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colors.onSurface,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -1005,6 +1107,7 @@ class _FavoriteReviewCard extends StatelessWidget {
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                   ),
                   onPressed: onTapVocab,
                   child: Text('Từ vựng ($vocabCount)'),
@@ -1013,6 +1116,7 @@ class _FavoriteReviewCard extends StatelessWidget {
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                   ),
                   onPressed: onTapKanji,
                   child: Text('Kanji ($kanjiCount)'),
@@ -1088,62 +1192,59 @@ class _DueKanjiReviewCard extends StatelessWidget {
         ),
         child: InkWell(
           onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: colors.secondary.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.draw_rounded,
-                  color: colors.secondary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: colors.secondary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.draw_rounded,
+                      color: colors.secondary,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
                       'Ôn viết Kanji ($dueCount chữ đến hạn)',
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.secondary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      'Ôn ngay',
+                      style: TextStyle(
+                        color: colors.onSecondary,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text(
-                      'Tập viết Kanji đến hạn theo lịch SRS',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.secondary,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  'Ôn ngay',
-                  style: TextStyle(
-                    color: colors.onSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
     ),
     );
   }
@@ -1229,15 +1330,18 @@ class _FilterChipItem extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 12,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 18, color: fg),
-                    const SizedBox(width: 4),
+                    Icon(icon, size: 17, color: fg),
+                    const SizedBox(width: 6),
                     Text(
-                      '$count',
+                      '$tooltip ($count)',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
@@ -1636,7 +1740,7 @@ class _ProfileSettingsSheet extends StatelessWidget {
         : 'U';
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
