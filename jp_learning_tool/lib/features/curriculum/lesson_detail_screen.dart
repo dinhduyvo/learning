@@ -354,7 +354,14 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         isMastered: isMastered,
         onSetMastered: (isDone) =>
             _toggleItemMastery('kanji', kanji.id, isDone, handleError: false),
-        onPracticeWriting: () => _openKanjiWriting(detail, kanji: [kanji]),
+        onPracticeWriting: () {
+          final idx = detail.kanji.indexWhere((k) => k.id == kanji.id);
+          if (idx >= 0) {
+            _openKanjiWriting(detail, initialIndex: idx);
+          } else {
+            _openKanjiWriting(detail, kanji: [kanji]);
+          }
+        },
       ),
     );
   }
@@ -362,6 +369,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   void _openKanjiWriting(
     LessonDetailData detail, {
     List<KanjiItem>? kanji,
+    int initialIndex = 0,
   }) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -370,6 +378,9 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
           title: detail.lesson.title,
           kanji: kanji ?? detail.kanji,
           studyRepository: widget.studyRepository,
+          initialIndex: initialIndex,
+          onToggleMastered: (id, isDone) =>
+              _toggleItemMastery('kanji', id, isDone, handleError: false),
         ),
       ),
     );
@@ -827,7 +838,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                               detail, k, isDone),
                                           onPracticeWriting: () =>
                                               _openKanjiWriting(detail,
-                                                  kanji: [k]),
+                                                  initialIndex: index),
                                           onToggleDone: () =>
                                               _toggleItemMastery(
                                                   'kanji', k.id, !isDone),

@@ -18,6 +18,8 @@ class KanjiWritingSheet extends StatefulWidget {
   final String title;
   final List<KanjiItem> kanji;
   final StudyRepository studyRepository;
+  final int initialIndex;
+  final Future<void> Function(String itemId, bool isDone)? onToggleMastered;
 
   const KanjiWritingSheet({
     super.key,
@@ -25,6 +27,8 @@ class KanjiWritingSheet extends StatefulWidget {
     required this.title,
     required this.kanji,
     required this.studyRepository,
+    this.initialIndex = 0,
+    this.onToggleMastered,
   });
 
   @override
@@ -59,6 +63,9 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   @override
   void initState() {
     super.initState();
+    if (widget.kanji.isNotEmpty) {
+      _currentIndex = widget.initialIndex.clamp(0, widget.kanji.length - 1);
+    }
     if (!KanjiStrokeService.instance.isLoaded) {
       _loadStrokes();
     }
@@ -165,15 +172,25 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     });
   }
 
+  void _resetCanvasState() {
+    _strokes.clear();
+    _isRevealed = false;
+    _showAnswerOverlay = true;
+    _isAccurateComplete = false;
+    _strokeFeedback = null;
+    _errorMessage = null;
+  }
+
   void _retryCurrentKanji() {
     if (_isSubmitting) return;
+    setState(_resetCanvasState);
+  }
+
+  void _goToKanji(int index) {
+    if (_isSubmitting || index < 0 || index >= widget.kanji.length) return;
     setState(() {
-      _strokes.clear();
-      _isRevealed = false;
-      _showAnswerOverlay = true;
-      _isAccurateComplete = false;
-      _strokeFeedback = null;
-      _errorMessage = null;
+      _currentIndex = index;
+      _resetCanvasState();
     });
   }
 
@@ -193,6 +210,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
         itemId: item.id,
         quality: quality,
       );
+      await widget.onToggleMastered?.call(item.id, quality >= 3);
     } catch (e) {
       if (!mounted) return;
       const msg = 'Không thể lưu kết quả ôn tập. Vui lòng thử lại.';
@@ -290,7 +308,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                 onDone: () => Navigator.of(context).pop(),
               )
             else ...[
-              // Progress indicator
+              // Progress indicator + quick navigation
               Row(
                 children: [
                   Expanded(
@@ -302,13 +320,38 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
+                  if (widget.kanji.length > 1)
+                    IconButton(
+                      onPressed: _currentIndex > 0 && !_isSubmitting
+                          ? () => _goToKanji(_currentIndex - 1)
+                          : null,
+                      tooltip: 'Chữ trước',
+                      icon: const Icon(Icons.chevron_left_rounded),
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                    ),
                   Text(
                     '${_currentIndex + 1} / ${widget.kanji.length}',
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                  if (widget.kanji.length > 1)
+                    IconButton(
+                      onPressed: _currentIndex + 1 < widget.kanji.length &&
+                              !_isSubmitting
+                          ? () => _goToKanji(_currentIndex + 1)
+                          : null,
+                      tooltip: 'Chữ tiếp theo',
+                      icon: const Icon(Icons.chevron_right_rounded),
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 14),
