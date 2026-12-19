@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/audio/japanese_tts_service.dart';
+import '../../../core/audio/kaiwa_recorder_service.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/furigana_text.dart';
-import '../../../core/widgets/study_completion_card.dart';
 import '../../../core/widgets/study_sheet_header.dart';
 
 enum KaiwaMode { study, roleplay }
@@ -61,13 +61,24 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
   int _roleplayIndex = 0;
   bool _isMachineSpeaking = false;
   bool _showRoleplayHint = true;
+  bool _isRecordingTurn = false;
+  bool _isRecordingBusy = false;
+  int _recordingToken = 0;
+  Future<void>? _stopRecordingFuture;
+  bool _isReplayingDialogue = false;
+  int? _activeReplayIndex;
+  final Map<int, String> _recordedPaths = <int, String>{};
+  late final List<GlobalKey> _roleplayLineKeys;
 
   bool get _hasRecordedProgress => _roleplayStarted && !_roleplayFinished;
 
   Future<void> _confirmExit() async {
     final confirmed = await showStudyExitDialog(context);
     if (confirmed && mounted) {
-      Navigator.of(context).pop();
+      await _cleanupSessionAudio();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
     }
   }
 
@@ -87,23 +98,55 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
     }
     _characters = chars;
     _selectedCharacter = chars.isNotEmpty ? chars.first.name : '';
+    _roleplayLineKeys = List.generate(widget.lines.length, (_) => GlobalKey());
+  }
+
+  void _scrollToRoleplayLine(int index) {
+    if (index < 0 || index >= _roleplayLineKeys.length) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = _roleplayLineKeys[index].currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+          alignment: 0.3,
+        );
+      }
+    });
   }
 
   @override
   void dispose() {
     _playbackToken++;
+    _recordingToken++;
     JapaneseTtsService.instance.stop();
+    KaiwaRecorderService.instance.cleanupSession(_recordedPaths.values.toList());
+    _recordedPaths.clear();
     super.dispose();
+  }
+
+  Future<void> _cleanupSessionAudio() async {
+    _playbackToken++;
+    _recordingToken++;
+    final paths = _recordedPaths.values.toList();
+    _recordedPaths.clear();
+    await JapaneseTtsService.instance.stop();
+    await KaiwaRecorderService.instance.cleanupSession(paths);
   }
 
   Future<void> _stopPlayback() async {
     _playbackToken++;
     await JapaneseTtsService.instance.stop();
+    await KaiwaRecorderService.instance.stopPlayback();
     if (!mounted) return;
     setState(() {
       _isPlayingAll = false;
       _activeStudyIndex = null;
       _isMachineSpeaking = false;
+      _isReplayingDialogue = false;
+      _activeReplayIndex = null;
     });
   }
 
@@ -114,6 +157,12 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
           'Không thể phát âm thanh. Vui lòng kiểm tra gói giọng đọc TTS trên thiết bị.',
         ),
       ),
+    );
+  }
+
+  void _showRecordingNotice(String message) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(message)),
     );
   }
 
@@ -147,6 +196,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
 
   Future<void> _playSingleLine(int index) async {
     final token = ++_playbackToken;
+    await KaiwaRecorderService.instance.stopPlayback();
     final line = widget.lines[index];
     setState(() {
       _isPlayingAll = false;
@@ -178,6 +228,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
   Future<void> _playAllLines() async {
     if (widget.lines.isEmpty) return;
     final token = ++_playbackToken;
+    await KaiwaRecorderService.instance.stopPlayback();
     setState(() {
       _isPlayingAll = true;
       _activeStudyIndex = 0;
@@ -218,13 +269,15 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
 
   void _switchMode(KaiwaMode nextMode) {
     if (_mode == nextMode) return;
-    _playbackToken++;
-    JapaneseTtsService.instance.stop();
+    _cleanupSessionAudio();
     setState(() {
       _mode = nextMode;
       _isPlayingAll = false;
       _activeStudyIndex = null;
       _isMachineSpeaking = false;
+      _isRecordingTurn = false;
+      _isReplayingDialogue = false;
+      _activeReplayIndex = null;
       if (nextMode == KaiwaMode.study) {
         _roleplayStarted = false;
         _roleplayFinished = false;
@@ -233,26 +286,35 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
     });
   }
 
-  void _startRoleplay() {
+  Future<void> _startRoleplay() async {
     if (widget.lines.isEmpty) return;
-    _playbackToken++;
+    final cleanupFuture = _cleanupSessionAudio();
+    final token = _playbackToken;
+    await cleanupFuture;
+    if (!mounted || token != _playbackToken) return;
     setState(() {
       _roleplayStarted = true;
       _roleplayFinished = false;
       _roleplayIndex = 0;
       _isMachineSpeaking = false;
+      _isRecordingTurn = false;
+      _isReplayingDialogue = false;
+      _activeReplayIndex = null;
     });
-    _processCurrentRoleplayTurn();
+    if (!mounted || !_roleplayStarted || token != _playbackToken) return;
+    await _processCurrentRoleplayTurn();
   }
 
   void _resetRoleplay() {
-    _playbackToken++;
-    JapaneseTtsService.instance.stop();
+    _cleanupSessionAudio();
     setState(() {
       _roleplayStarted = false;
       _roleplayFinished = false;
       _roleplayIndex = 0;
       _isMachineSpeaking = false;
+      _isRecordingTurn = false;
+      _isReplayingDialogue = false;
+      _activeReplayIndex = null;
     });
   }
 
@@ -267,6 +329,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
     }
 
     final currentLine = widget.lines[_roleplayIndex];
+    _scrollToRoleplayLine(_roleplayIndex);
     if (currentLine.speakerName == _selectedCharacter) {
       // User's turn: pause and wait for manual tap-to-advance.
       setState(() => _isMachineSpeaking = false);
@@ -275,7 +338,12 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
 
     // Machine turn: speak with character's gender, then auto-advance.
     final token = ++_playbackToken;
-    setState(() => _isMachineSpeaking = true);
+    await KaiwaRecorderService.instance.stopPlayback();
+    if (!mounted || token != _playbackToken || !_roleplayStarted) return;
+    setState(() {
+      _isMachineSpeaking = true;
+      _activeReplayIndex = null;
+    });
 
     bool ok = false;
     try {
@@ -297,8 +365,202 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
     _advanceRoleplayTurn();
   }
 
-  void _advanceRoleplayTurn() {
+  Future<void> _startTurnRecording() async {
+    if (_isRecordingBusy || _isRecordingTurn || _stopRecordingFuture != null) {
+      return;
+    }
+    if (_mode != KaiwaMode.roleplay ||
+        !_roleplayStarted ||
+        _roleplayFinished) {
+      return;
+    }
+    final turnIndex = _roleplayIndex;
+    final currentLine = widget.lines[turnIndex];
+    final token = ++_recordingToken;
+    _isRecordingBusy = true;
+    try {
+      final hasPerm = await KaiwaRecorderService.instance.hasPermission();
+      if (!mounted ||
+          token != _recordingToken ||
+          _mode != KaiwaMode.roleplay ||
+          !_roleplayStarted ||
+          _roleplayFinished ||
+          _roleplayIndex != turnIndex) {
+        return;
+      }
+      if (!hasPerm) {
+        _showRecordingNotice(
+          'Không có quyền micro. Bạn vẫn có thể tiếp tục hội thoại.',
+        );
+        return;
+      }
+
+      _playbackToken++;
+      setState(() {
+        _isReplayingDialogue = false;
+        _activeReplayIndex = null;
+      });
+      final started = await KaiwaRecorderService.instance.startRecording(
+        currentLine.lineOrder,
+      );
+      if (!mounted ||
+          token != _recordingToken ||
+          _mode != KaiwaMode.roleplay ||
+          !_roleplayStarted ||
+          _roleplayFinished ||
+          _roleplayIndex != turnIndex) {
+        if (started) {
+          final strayPath =
+              await KaiwaRecorderService.instance.stopRecording();
+          if (strayPath != null) {
+            await KaiwaRecorderService.instance.deleteFile(strayPath);
+          }
+        }
+        return;
+      }
+      if (!started) {
+        _showRecordingNotice(
+          'Không thể bắt đầu ghi âm. Bạn vẫn có thể tiếp tục hội thoại.',
+        );
+        return;
+      }
+      setState(() => _isRecordingTurn = true);
+    } finally {
+      _isRecordingBusy = false;
+    }
+  }
+
+  Future<void> _stopTurnRecording() async {
+    final inFlightStop = _stopRecordingFuture;
+    if (inFlightStop != null) {
+      await inFlightStop;
+      return;
+    }
+    if (!_isRecordingTurn) return;
+
+    final currentLine = widget.lines[_roleplayIndex];
+    final future = () async {
+      _isRecordingBusy = true;
+      try {
+        final path = await KaiwaRecorderService.instance.stopRecording();
+        if (!mounted) return;
+        setState(() {
+          _isRecordingTurn = false;
+          if (path != null) {
+            final previous = _recordedPaths[currentLine.lineOrder];
+            if (previous != null && previous != path) {
+              KaiwaRecorderService.instance.deleteFile(previous);
+            }
+            _recordedPaths[currentLine.lineOrder] = path;
+          }
+        });
+      } finally {
+        _isRecordingBusy = false;
+        _stopRecordingFuture = null;
+      }
+    }();
+    _stopRecordingFuture = future;
+    await future;
+  }
+
+  Future<void> _toggleRecordedLinePlayback(int index) async {
+    if (_isRecordingTurn) return;
+    if (_activeReplayIndex == index && !_isReplayingDialogue) {
+      await _stopPlayback();
+      return;
+    }
+    final line = widget.lines[index];
+    final path = _recordedPaths[line.lineOrder];
+    if (path == null) return;
+
+    final token = ++_playbackToken;
+    setState(() {
+      _isReplayingDialogue = false;
+      _activeReplayIndex = index;
+    });
+    _scrollToRoleplayLine(index);
+
+    final ok = await KaiwaRecorderService.instance.play(path);
+    if (!mounted || token != _playbackToken) return;
+    setState(() {
+      if (_activeReplayIndex == index) {
+        _activeReplayIndex = null;
+      }
+    });
+    if (!ok) {
+      _showRecordingNotice('Không thể phát lại bản ghi âm.');
+    }
+  }
+
+  Future<void> _replayFullDialogue() async {
+    if (widget.lines.isEmpty) return;
+    final token = ++_playbackToken;
+    setState(() {
+      _isReplayingDialogue = true;
+      _activeReplayIndex = 0;
+    });
+
+    for (var i = 0; i < widget.lines.length; i++) {
+      if (!mounted || token != _playbackToken) return;
+      setState(() => _activeReplayIndex = i);
+      _scrollToRoleplayLine(i);
+
+      final line = widget.lines[i];
+      final isUserLine = line.speakerName == _selectedCharacter;
+      if (isUserLine) {
+        final path = _recordedPaths[line.lineOrder];
+        if (path == null) continue;
+        final ok = await KaiwaRecorderService.instance.play(path);
+        if (!mounted || token != _playbackToken) return;
+        if (!ok) {
+          setState(() {
+            _isReplayingDialogue = false;
+            _activeReplayIndex = null;
+          });
+          _showRecordingNotice('Không thể phát lại bản ghi âm.');
+          return;
+        }
+      } else {
+        bool ok = false;
+        try {
+          ok = await JapaneseTtsService.instance.speakWithGender(
+            line.textJp,
+            gender: line.speakerGender,
+            languageCode: widget.languageCode,
+          );
+        } catch (_) {
+          ok = false;
+        }
+        if (!mounted || token != _playbackToken) return;
+        if (!ok) {
+          setState(() {
+            _isReplayingDialogue = false;
+            _activeReplayIndex = null;
+          });
+          _showTtsError();
+          return;
+        }
+      }
+    }
+
+    if (!mounted || token != _playbackToken) return;
+    setState(() {
+      _isReplayingDialogue = false;
+      _activeReplayIndex = null;
+    });
+  }
+
+  Future<void> _advanceRoleplayTurn() async {
     if (!mounted || !_roleplayStarted) return;
+    _recordingToken++;
+    if (_isRecordingTurn || _stopRecordingFuture != null) {
+      await _stopTurnRecording();
+      if (!mounted || !_roleplayStarted) return;
+    }
+    if (_activeReplayIndex != null) {
+      await _stopPlayback();
+      if (!mounted || !_roleplayStarted) return;
+    }
     final nextIndex = _roleplayIndex + 1;
     if (nextIndex >= widget.lines.length) {
       setState(() {
@@ -579,25 +841,17 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
       );
     }
 
-    if (_roleplayFinished) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: StudyCompletionCard(
-            title: 'Hoàn thành hội thoại!',
-            subtitle:
-                'Bạn đã hoàn tất ${widget.lines.length} lượt hội thoại trong vai $_selectedCharacter.',
-            restartLabel: 'Đổi vai',
-            doneLabel: 'Nhập vai lại',
-            onRestart: _resetRoleplay,
-            onDone: _startRoleplay,
-          ),
-        ),
-      );
-    }
-
     final currentLine = widget.lines[_roleplayIndex];
-    final isUserTurn = currentLine.speakerName == _selectedCharacter;
+    final isUserTurn = !_roleplayFinished &&
+        currentLine.speakerName == _selectedCharacter;
+    final visibleCount =
+        _roleplayFinished ? widget.lines.length : _roleplayIndex + 1;
+    final activeReplayLine = (_activeReplayIndex != null &&
+            _activeReplayIndex! >= 0 &&
+            _activeReplayIndex! < widget.lines.length)
+        ? widget.lines[_activeReplayIndex!]
+        : null;
+    final completionAccent = AppPalette.matchaFor(theme.brightness);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -616,7 +870,9 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Lượt ${_roleplayIndex + 1} / ${widget.lines.length} • Vai: $_selectedCharacter',
+                  _roleplayFinished
+                      ? 'Hoàn thành • ${widget.lines.length} / ${widget.lines.length} • Vai: $_selectedCharacter'
+                      : 'Lượt ${_roleplayIndex + 1} / ${widget.lines.length} • Vai: $_selectedCharacter',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -640,32 +896,167 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
         ),
         const SizedBox(height: 8),
 
-        // Dialogue history up to current turn
+        // Dialogue list (kept visible on completion so user can review & replay)
         Expanded(
-          child: ListView.separated(
-            itemCount: _roleplayIndex + 1,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (_, index) {
-              final line = widget.lines[index];
-              final isCurrent = index == _roleplayIndex;
-              final isUserLine = line.speakerName == _selectedCharacter;
-              final hideText = isCurrent && isUserLine && !_showRoleplayHint;
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var index = 0; index < visibleCount; index++) ...[
+                  if (index > 0) const SizedBox(height: 10),
+                  Builder(
+                    builder: (_) {
+                      final line = widget.lines[index];
+                      final isCurrent = !_roleplayFinished && index == _roleplayIndex;
+                      final isUserLine = line.speakerName == _selectedCharacter;
+                      final hideText = !_roleplayFinished &&
+                          isCurrent &&
+                          isUserLine &&
+                          !_showRoleplayHint;
+                      final hasRecording =
+                          isUserLine && _recordedPaths.containsKey(line.lineOrder);
+                      final isPlayingRecorded =
+                          _activeReplayIndex == index && !_isReplayingDialogue;
+                      final isReplayActive =
+                          _isReplayingDialogue && _activeReplayIndex == index;
 
-              return _KaiwaLineTile(
-                line: line,
-                readings: widget.readings,
-                isEnglish: widget.languageCode.toLowerCase().startsWith('en'),
-                isActive: isCurrent,
-                hideContent: hideText,
-                badgeSuffix: isUserLine ? ' (Bạn)' : '',
-              );
-            },
+                      return KeyedSubtree(
+                        key: _roleplayLineKeys[index],
+                        child: _KaiwaLineTile(
+                          line: line,
+                          readings: widget.readings,
+                          isEnglish:
+                              widget.languageCode.toLowerCase().startsWith('en'),
+                          isActive:
+                              isCurrent || isPlayingRecorded || isReplayActive,
+                          hideContent: hideText,
+                          badgeSuffix: isUserLine ? ' (Bạn)' : '',
+                          trailing: hasRecording
+                              ? IconButton(
+                                  tooltip: isPlayingRecorded
+                                      ? 'Dừng phát'
+                                      : 'Nghe lại lượt của bạn',
+                                  style: IconButton.styleFrom(
+                                    minimumSize: const Size(48, 48),
+                                  ),
+                                  icon: Icon(
+                                    isPlayingRecorded
+                                        ? Icons.stop_rounded
+                                        : Icons.play_arrow_rounded,
+                                    color: colors.primary,
+                                  ),
+                                  onPressed: () =>
+                                      _toggleRecordedLinePlayback(index),
+                                )
+                              : null,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 12),
 
-        // Bottom turn action area
-        if (isUserTurn)
+        // Bottom turn / completion action area
+        if (_roleplayFinished)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: completionAccent.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: completionAccent.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.celebration_rounded,
+                      size: 20,
+                      color: completionAccent,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Hoàn thành hội thoại!',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: completionAccent,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (_isReplayingDialogue && activeReplayLine != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Đang phát lượt ${_activeReplayIndex! + 1}/${widget.lines.length}: ${activeReplayLine.speakerName}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ] else if (_recordedPaths.isEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Chưa có bản ghi âm nào (nghe lại sẽ phát giọng máy).',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                  ),
+                  onPressed: _isReplayingDialogue
+                      ? _stopPlayback
+                      : _replayFullDialogue,
+                  icon: Icon(
+                    _isReplayingDialogue
+                        ? Icons.stop_rounded
+                        : Icons.play_circle_outline_rounded,
+                  ),
+                  label: Text(
+                    _isReplayingDialogue ? 'Dừng phát' : 'Nghe lại hội thoại',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: _resetRoleplay,
+                        child: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('Đổi vai', maxLines: 1),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: _startRoleplay,
+                        child: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('Nhập vai lại', maxLines: 1),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          )
+        else if (isUserTurn)
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -707,10 +1098,83 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                FilledButton.icon(
-                  onPressed: _advanceRoleplayTurn,
-                  icon: const Icon(Icons.check_rounded),
-                  label: const Text('Đã đọc / Tiếp tục'),
+                if (_isRecordingTurn) ...[
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.fiber_manual_record_rounded,
+                        size: 14,
+                        color: colors.error,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Đang ghi âm...',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.error,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Row(
+                  children: [
+                    Flexible(
+                      flex: 2,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          foregroundColor:
+                              _isRecordingTurn ? colors.error : colors.primary,
+                          side: BorderSide(
+                            color: _isRecordingTurn
+                                ? colors.error
+                                : colors.primary,
+                          ),
+                        ),
+                        onPressed: _isRecordingTurn
+                            ? _stopTurnRecording
+                            : _startTurnRecording,
+                        icon: Icon(
+                          _isRecordingTurn
+                              ? Icons.stop_rounded
+                              : Icons.mic_rounded,
+                        ),
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _isRecordingTurn
+                                ? 'Dừng'
+                                : (_recordedPaths
+                                        .containsKey(currentLine.lineOrder)
+                                    ? 'Ghi lại'
+                                    : 'Ghi âm'),
+                            maxLines: 1,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 3,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                        ),
+                        onPressed: _advanceRoleplayTurn,
+                        icon: const Icon(Icons.check_rounded),
+                        label: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('Đã đọc / Tiếp tục', maxLines: 1),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
