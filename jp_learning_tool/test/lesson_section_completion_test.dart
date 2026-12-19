@@ -690,4 +690,92 @@ void main() {
     expect(find.text('わたし'), findsNothing);
     expect(find.text('がくせい'), findsNothing);
   });
+
+  testWidgets('LessonDetailScreen vocab filter switches between Tất cả, Chưa thuộc, and Đã thuộc',
+      (tester) async {
+    final user = await authRepo.register(
+      email: 'vocab_filter_tester@example.com',
+      password: 'password',
+      displayName: 'Vocab Filter Tester',
+    );
+
+    await db.into(db.lessons).insert(
+          LessonsCompanion.insert(
+            id: 'filter_lesson',
+            level: 'N5',
+            lessonNumber: 98,
+            title: 'Filter Lesson',
+          ),
+        );
+    await db.into(db.vocabItems).insert(
+          VocabItemsCompanion.insert(
+            id: 'fv_1',
+            lessonId: 'filter_lesson',
+            word: '火',
+            reading: 'ひ',
+            meaning: 'lửa',
+          ),
+        );
+    await db.into(db.vocabItems).insert(
+          VocabItemsCompanion.insert(
+            id: 'fv_2',
+            lessonId: 'filter_lesson',
+            word: '木',
+            reading: 'き',
+            meaning: 'cây',
+          ),
+        );
+    await studyRepo.setItemMastery(
+      userId: user.id,
+      lessonId: 'filter_lesson',
+      itemType: 'vocab',
+      itemId: 'fv_1',
+      isDone: true,
+    );
+
+    await tester.pumpWidget(
+      DisplaySettingsScope(
+        controller: DisplaySettingsController(),
+        child: MaterialApp(
+          home: LessonDetailScreen(
+            lessonId: 'filter_lesson',
+            userId: user.id,
+            initialStatus: 'in_progress',
+            curriculumRepository: CurriculumRepository(db),
+            studyRepository: studyRepo,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Default: Tất cả shows both words
+    expect(find.text('Tất cả'), findsOneWidget);
+    expect(find.text('火'), findsOneWidget);
+    expect(find.text('木'), findsOneWidget);
+
+    // Filter to Chưa thuộc (only 木)
+    await tester.tap(find.text('Tất cả'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chưa thuộc (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('木'), findsOneWidget);
+    expect(find.text('火'), findsNothing);
+
+    // Filter to Đã thuộc (only 火)
+    await tester.tap(find.text('Chưa thuộc'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đã thuộc (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('火'), findsOneWidget);
+    expect(find.text('木'), findsNothing);
+
+    // Filter back to Tất cả (both)
+    await tester.tap(find.text('Đã thuộc'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tất cả (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('火'), findsOneWidget);
+    expect(find.text('木'), findsOneWidget);
+  });
 }

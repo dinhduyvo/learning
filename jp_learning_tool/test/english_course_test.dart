@@ -298,11 +298,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('JLPT N5'), findsOneWidget);
+    expect(find.text('Đang học: JLPT N5'), findsOneWidget);
+    expect(find.text('JLPT N5'), findsNothing);
     expect(find.textContaining('Ôn viết Kanji'), findsOneWidget);
     expect(find.text('Kanji (1)'), findsOneWidget);
 
-    await tester.tap(find.text('JLPT N5'));
+    await tester.tap(find.text('Đang học: JLPT N5'));
     await tester.pumpAndSettle();
 
     expect(find.text('Tiếng Nhật'), findsOneWidget);
@@ -313,7 +314,7 @@ void main() {
     await tester.tap(find.text('CEFR B1'));
     await tester.pumpAndSettle();
 
-    expect(find.text('CEFR B1'), findsOneWidget);
+    expect(find.text('CEFR B1'), findsNothing);
     expect(find.text('Unit 1: Fun and Games'), findsOneWidget);
     expect(find.textContaining('Ôn viết Kanji'), findsNothing);
     expect(find.text('Kanji (1)'), findsNothing);
@@ -341,7 +342,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('CEFR B1'), findsOneWidget);
+    expect(find.text('CEFR B1'), findsNothing);
     expect(find.text('Đang học: CEFR B1'), findsOneWidget);
     expect(find.text('Unit 1: Fun and Games'), findsOneWidget);
   });

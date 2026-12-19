@@ -632,15 +632,13 @@ class _HomeScreenState extends State<HomeScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
               children: [
-                // Hero Progress Dashboard + Course Switcher Pill + Continue CTA
+                // Hero Progress Dashboard + Continue CTA
                 _ProgressHeroCard(
-                  level: _selectedLevel,
                   completedCount: completedCount,
                   inProgressCount: inProgressCount,
                   totalCount: totalCount,
                   dueSrsCount: _dueSrsCount,
                   completionRatio: completionRatio,
-                  onTapCourseSwitcher: _openCourseSwitcher,
                   onTapDueSrs: _dueSrsCount > 0 ? _openDueSrsReview : null,
                   nextLesson: nextLesson,
                   nextLessonIsResume: nextLessonIsResume,
@@ -848,26 +846,22 @@ String _stripLessonPrefix(Lesson lesson) {
 }
 
 class _ProgressHeroCard extends StatelessWidget {
-  final String level;
   final int completedCount;
   final int inProgressCount;
   final int totalCount;
   final int dueSrsCount;
   final double completionRatio;
-  final VoidCallback onTapCourseSwitcher;
   final VoidCallback? onTapDueSrs;
   final Lesson? nextLesson;
   final bool nextLessonIsResume;
   final VoidCallback? onTapNextLesson;
 
   const _ProgressHeroCard({
-    required this.level,
     required this.completedCount,
     required this.inProgressCount,
     required this.totalCount,
     required this.dueSrsCount,
     required this.completionRatio,
-    required this.onTapCourseSwitcher,
     this.onTapDueSrs,
     required this.nextLesson,
     required this.nextLessonIsResume,
@@ -890,14 +884,6 @@ class _ProgressHeroCard extends StatelessWidget {
             Color(0xFF3730A3),
             AppPalette.indigo,
           ];
-
-    final pillBg = isDark
-        ? AppPalette.indigoSoft.withValues(alpha: 0.14)
-        : Colors.white.withValues(alpha: 0.20);
-    final pillBorder = isDark
-        ? AppPalette.indigoSoft.withValues(alpha: 0.30)
-        : Colors.white.withValues(alpha: 0.28);
-    final pillFg = isDark ? AppPalette.darkText : Colors.white;
 
     final badgeBg = isDark
         ? AppPalette.sakura.withValues(alpha: 0.18)
@@ -941,123 +927,66 @@ class _ProgressHeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                Semantics(
-                  button: true,
-                  label: 'Chuyển khóa học',
-                  child: Material(
-                    color: pillBg,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      side: BorderSide(color: pillBorder),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: onTapCourseSwitcher,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
+          if (dueSrsCount > 0) ...[
+            Align(
+              alignment: Alignment.centerRight,
+              child: Semantics(
+                button: true,
+                label: 'Ôn tập $dueSrsCount thẻ đến hạn',
+                child: Material(
+                  color: badgeBg,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    side: isDark
+                        ? BorderSide(
+                            color: AppPalette.sakuraSoft
+                                .withValues(alpha: 0.35),
+                          )
+                        : BorderSide.none,
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onTapDueSrs,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _CourseSwitcherSheet._cefrOrder
-                                        .containsKey(level)
-                                    ? 'CEFR $level'
-                                    : 'JLPT $level',
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.auto_awesome,
+                              size: 13,
+                              color: badgeFg,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                'Cần ôn: $dueSrsCount thẻ',
                                 style: TextStyle(
-                                  color: pillFg,
+                                  color: badgeFg,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.6,
+                                  fontWeight: FontWeight.w700,
                                 ),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                size: 16,
-                                color: pillFg,
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-                if (dueSrsCount > 0)
-                  Semantics(
-                    button: true,
-                    label: 'Ôn tập $dueSrsCount thẻ đến hạn',
-                    child: Material(
-                      color: badgeBg,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        side: isDark
-                            ? BorderSide(
-                                color: AppPalette.sakuraSoft
-                                    .withValues(alpha: 0.35),
-                              )
-                            : BorderSide.none,
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: onTapDueSrs,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.auto_awesome,
-                                  size: 13,
-                                  color: badgeFg,
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    'Cần ôn: $dueSrsCount thẻ',
-                                    style: TextStyle(
-                                      color: badgeFg,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
