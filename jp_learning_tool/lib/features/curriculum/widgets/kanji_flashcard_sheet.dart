@@ -164,7 +164,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
   }
 
   Future<void> _rateAndNext(int quality, bool isMastered) async {
-    if (_isSubmitting || !_isFlipped || _activeKanji.isEmpty) return;
+    if (_isSubmitting || _activeKanji.isEmpty) return;
     final item = _activeKanji[_currentIndex];
     setState(() {
       _isSubmitting = true;
@@ -535,21 +535,19 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
         ),
         const SizedBox(height: 16),
         SrsActionBar(
-          prompt: _isFlipped
-              ? 'Mức độ ghi nhớ của bạn?'
-              : 'Lật thẻ trước khi đánh giá',
+          prompt: 'Mức độ ghi nhớ của bạn?',
           actions: [
             SrsActionOption(
               label: 'Chưa thuộc',
               color: AppPalette.sakuraFor(theme.brightness),
-              onTap: (_isFlipped && !_isSubmitting)
+              onTap: !_isSubmitting
                   ? () => _rateAndNext(1, false)
                   : null,
             ),
             SrsActionOption(
               label: 'Đã thuộc',
               color: AppPalette.matchaFor(theme.brightness),
-              onTap: (_isFlipped && !_isSubmitting)
+              onTap: !_isSubmitting
                   ? () => _rateAndNext(5, true)
                   : null,
             ),

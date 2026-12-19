@@ -100,7 +100,7 @@ void main() {
     expect(find.text('Ví dụ'), findsOneWidget);
     expect(find.text(firstVocab.exampleVi), findsOneWidget);
 
-    // Tapping "Đã thuộc" persists mastery, closes the drawer, and moves the item below unmastered words.
+    // Tapping "Đã thuộc" persists mastery, closes the drawer, and keeps the item in place in "Tất cả".
     await tester.tap(find.text('Đã thuộc'));
     await tester.pumpAndSettle();
 
@@ -110,17 +110,12 @@ void main() {
       lessonId: 'n5_01',
     );
     expect(status.masteredVocabIds, contains(firstVocab.id));
-    // secondVocab stays at the top while mastered firstVocab moves off-screen to the bottom.
-    expect(find.text(secondVocab.word), findsOneWidget);
-    expect(find.text(firstVocab.word), findsNothing);
-    await tester.scrollUntilVisible(
-      find.text(firstVocab.word),
-      500,
-      scrollable: find.descendant(
-        of: find.byType(ListView),
-        matching: find.byType(Scrollable),
-      ),
-    );
+    // firstVocab stays at the top in its original position rather than jumping off-screen.
     expect(find.text(firstVocab.word), findsOneWidget);
+    expect(find.text(secondVocab.word), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text(firstVocab.word)).dy,
+      lessThan(tester.getTopLeft(find.text(secondVocab.word)).dy),
+    );
   });
 }

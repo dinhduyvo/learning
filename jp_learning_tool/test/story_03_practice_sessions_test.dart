@@ -371,19 +371,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Đã thuộc'));
-        await tester.pumpAndSettle();
-        expect(find.text('1 / 2'), findsOneWidget);
-        expect(
-          await studyRepo.getSrsCard(userId: 'u1', itemType: 'vocab', itemId: 'v1'),
-          isNull,
-        );
-        expect(masteryCalls, isEmpty);
-
-        await tester.tap(find.text('Chạm để lật thẻ'));
-        await tester.pumpAndSettle();
-        expect(find.text('Chạm để lật lại'), findsOneWidget);
-
+        // Can rate directly on the front side without flipping first.
         await tester.tap(find.text('Đã thuộc'));
         await tester.pumpAndSettle();
         expect(find.text('2 / 2'), findsOneWidget);
@@ -401,6 +389,19 @@ void main() {
           isNull,
         );
         expect(masteryCalls.last, ('v1', false));
+
+        await tester.tap(find.text('Chạm để lật thẻ'));
+        await tester.pumpAndSettle();
+        expect(find.text('Chạm để lật lại'), findsOneWidget);
+
+        await tester.tap(find.text('Đã thuộc'));
+        await tester.pumpAndSettle();
+        expect(find.text('2 / 2'), findsOneWidget);
+        expect(
+          await studyRepo.getSrsCard(userId: 'u1', itemType: 'vocab', itemId: 'v1'),
+          isNotNull,
+        );
+        expect(masteryCalls.last, ('v1', true));
 
         final dueDate = DateTime.now().subtract(const Duration(days: 1));
         await db.into(db.srsCards).insert(

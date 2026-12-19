@@ -168,7 +168,7 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
   }
 
   Future<void> _rateCard(int quality, bool isMastered) async {
-    if (_isSubmitting || !_isFlipped || _activeVocab.isEmpty) return;
+    if (_isSubmitting || _activeVocab.isEmpty) return;
     final item = _activeVocab[_currentIndex];
     setState(() {
       _isSubmitting = true;
@@ -526,21 +526,19 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
 
                         // Action Controls
                         SrsActionBar(
-                          prompt: _isFlipped
-                              ? 'Mức độ ghi nhớ của bạn?'
-                              : 'Lật thẻ trước khi đánh giá',
+                          prompt: 'Mức độ ghi nhớ của bạn?',
                           actions: [
                             SrsActionOption(
                               label: 'Chưa thuộc',
                               color: colors.error,
-                              onTap: (_isFlipped && !_isSubmitting)
+                              onTap: !_isSubmitting
                                   ? () => _rateCard(1, false)
                                   : null,
                             ),
                             SrsActionOption(
                               label: 'Đã thuộc',
                               color: AppPalette.matchaFor(theme.brightness),
-                              onTap: (_isFlipped && !_isSubmitting)
+                              onTap: !_isSubmitting
                                   ? () => _rateCard(5, true)
                                   : null,
                             ),

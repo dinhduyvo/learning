@@ -696,10 +696,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                         .where((v) => masteredVocabIds.contains(v.id))
                         .toList();
                     final filteredVocab = switch (_vocabFilter) {
-                      _VocabFilter.all => [
-                          ...unmasteredVocab,
-                          ...masteredVocab,
-                        ],
+                      _VocabFilter.all => detail.vocab,
                       _VocabFilter.unmastered => unmasteredVocab,
                       _VocabFilter.mastered => masteredVocab,
                     };
