@@ -70,17 +70,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
   final Map<int, String> _recordedPaths = <int, String>{};
   late final List<GlobalKey> _roleplayLineKeys;
 
-  bool get _hasRecordedProgress => _roleplayStarted && !_roleplayFinished;
-
-  Future<void> _confirmExit() async {
-    final confirmed = await showStudyExitDialog(context);
-    if (confirmed && mounted) {
-      await _cleanupSessionAudio();
-      if (mounted) {
-        Navigator.of(context).pop();
-      }
-    }
-  }
+  // (No exit confirmation dialog; audio cleanup runs on pop/dispose.)
 
   @override
   void initState() {
@@ -582,10 +572,10 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
     final isDark = theme.brightness == Brightness.dark;
 
     return PopScope(
-      canPop: !_hasRecordedProgress,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (!didPop) {
-          await _confirmExit();
+      canPop: true,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) {
+          unawaited(_cleanupSessionAudio());
         }
       },
       child: Scaffold(

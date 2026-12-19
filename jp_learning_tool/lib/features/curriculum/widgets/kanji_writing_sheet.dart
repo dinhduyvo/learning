@@ -19,6 +19,8 @@ class KanjiWritingSheet extends StatefulWidget {
   final List<KanjiItem> kanji;
   final StudyRepository studyRepository;
   final int initialIndex;
+  final Set<String> masteredIds;
+  final bool includeMasteredByDefault;
   final Future<void> Function(String itemId, bool isDone)? onToggleMastered;
 
   const KanjiWritingSheet({
@@ -28,6 +30,8 @@ class KanjiWritingSheet extends StatefulWidget {
     required this.kanji,
     required this.studyRepository,
     this.initialIndex = 0,
+    this.masteredIds = const {},
+    this.includeMasteredByDefault = false,
     this.onToggleMastered,
   });
 
@@ -38,6 +42,10 @@ class KanjiWritingSheet extends StatefulWidget {
 class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   int _currentIndex = 0;
   final List<List<Offset>> _strokes = [];
+  final List<double> _strokeAccuracies = [];
+  int _mistakeCount = 0;
+  bool _usedHint = false;
+  int? _lastScore;
   bool _showHint = false;
   bool _isRevealed = false;
   bool _showAnswerOverlay = true;
@@ -49,25 +57,41 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   String? _strokeFeedback;
   String? _errorMessage;
   int _reviewedCount = 0;
+  late Set<String> _masteredIds;
+  late List<KanjiItem> _activeKanji;
+  bool _includeMastered = false;
 
-  bool get _hasRecordedProgress =>
-      !_isFinished && (_reviewedCount > 0 || _strokes.isNotEmpty);
-
-  Future<void> _confirmExit() async {
-    final confirmed = await showStudyExitDialog(context);
-    if (confirmed && mounted) {
-      Navigator.of(context).pop();
-    }
-  }
+  int get _masteredInSourceCount => widget.masteredIds.isEmpty
+      ? 0
+      : widget.kanji.where((k) => _masteredIds.contains(k.id)).length;
 
   @override
   void initState() {
     super.initState();
-    if (widget.kanji.isNotEmpty) {
-      _currentIndex = widget.initialIndex.clamp(0, widget.kanji.length - 1);
+    _masteredIds = Set<String>.from(widget.masteredIds);
+    _includeMastered = widget.includeMasteredByDefault;
+    final targetId = widget.kanji.isNotEmpty
+        ? widget.kanji[widget.initialIndex.clamp(0, widget.kanji.length - 1)].id
+        : null;
+    _rebuildActiveList(resetProgress: false);
+    if (targetId != null && _activeKanji.isNotEmpty) {
+      final activeIdx = _activeKanji.indexWhere((k) => k.id == targetId);
+      _currentIndex = activeIdx >= 0 ? activeIdx : 0;
     }
     if (!KanjiStrokeService.instance.isLoaded) {
       _loadStrokes();
+    }
+  }
+
+  void _rebuildActiveList({bool resetProgress = true}) {
+    _activeKanji = _includeMastered || widget.masteredIds.isEmpty
+        ? List<KanjiItem>.from(widget.kanji)
+        : widget.kanji.where((k) => !_masteredIds.contains(k.id)).toList();
+    if (resetProgress) {
+      _currentIndex = 0;
+      _isFinished = false;
+      _reviewedCount = 0;
+      _resetCanvasState();
     }
   }
 
@@ -90,9 +114,9 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   }
 
   List<List<Offset>>? get _currentReferenceStrokes {
-    if (widget.kanji.isEmpty) return null;
+    if (_activeKanji.isEmpty) return null;
     return KanjiStrokeService.instance
-        .getStrokes(widget.kanji[_currentIndex].character);
+        .getStrokes(_activeKanji[_currentIndex].character);
   }
 
   void _startStroke(Offset normalizedPoint) {
@@ -126,13 +150,27 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     setState(() {
       if (!result.isMatch) {
         _strokes.removeLast();
+        _mistakeCount++;
         _strokeFeedback =
             'Nét ${strokeIdx + 1}: ${result.feedback ?? 'Chưa chính xác, hãy thử lại.'}';
       } else {
+        _strokeAccuracies.add(result.accuracy ?? 1.0);
         _strokeFeedback = null;
         if (_strokes.length >= refStrokes.length) {
           _isRevealed = true;
           _isAccurateComplete = true;
+          if (_strokeAccuracies.isNotEmpty) {
+            final avgAccuracy =
+                _strokeAccuracies.reduce((a, b) => a + b) /
+                _strokeAccuracies.length;
+            final effectiveHint = _usedHint || _showHint;
+            final raw = avgAccuracy * 10.0 -
+                _mistakeCount * 0.5 -
+                (effectiveHint ? 1.5 : 0.0);
+            _lastScore = raw.round().clamp(1, 10);
+          } else {
+            _lastScore = null;
+          }
         }
       }
     });
@@ -150,6 +188,9 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     if (_strokes.isEmpty) return;
     setState(() {
       _strokes.removeLast();
+      if (_strokeAccuracies.length > _strokes.length) {
+        _strokeAccuracies.removeLast();
+      }
       _strokeFeedback = null;
     });
   }
@@ -158,6 +199,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     if (_strokes.isEmpty && _strokeFeedback == null) return;
     setState(() {
       _strokes.clear();
+      _strokeAccuracies.clear();
       _strokeFeedback = null;
     });
   }
@@ -167,6 +209,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
       _isRevealed = true;
       _showAnswerOverlay = true;
       _isAccurateComplete = false;
+      _lastScore = null;
       _strokeFeedback = null;
       _errorMessage = null;
     });
@@ -174,6 +217,10 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
 
   void _resetCanvasState() {
     _strokes.clear();
+    _strokeAccuracies.clear();
+    _mistakeCount = 0;
+    _usedHint = _showHint;
+    _lastScore = null;
     _isRevealed = false;
     _showAnswerOverlay = true;
     _isAccurateComplete = false;
@@ -187,7 +234,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   }
 
   void _goToKanji(int index) {
-    if (_isSubmitting || index < 0 || index >= widget.kanji.length) return;
+    if (_isSubmitting || index < 0 || index >= _activeKanji.length) return;
     setState(() {
       _currentIndex = index;
       _resetCanvasState();
@@ -195,14 +242,15 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
   }
 
   Future<void> _rateCard(int quality) async {
-    if (_isSubmitting) return;
-    final item = widget.kanji[_currentIndex];
+    if (_isSubmitting || _activeKanji.isEmpty) return;
+    final item = _activeKanji[_currentIndex];
 
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
     });
 
+    final isMastered = quality >= 3;
     try {
       await widget.studyRepository.recordSrsReview(
         userId: widget.userId,
@@ -210,7 +258,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
         itemId: item.id,
         quality: quality,
       );
-      await widget.onToggleMastered?.call(item.id, quality >= 3);
+      await widget.onToggleMastered?.call(item.id, isMastered);
     } catch (e) {
       if (!mounted) return;
       const msg = 'Không thể lưu kết quả ôn tập. Vui lòng thử lại.';
@@ -225,8 +273,13 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     }
 
     if (!mounted) return;
+    if (isMastered) {
+      _masteredIds.add(item.id);
+    } else {
+      _masteredIds.remove(item.id);
+    }
     _reviewedCount++;
-    if (_currentIndex + 1 >= widget.kanji.length) {
+    if (_currentIndex + 1 >= _activeKanji.length) {
       setState(() {
         _isSubmitting = false;
         _isFinished = true;
@@ -234,11 +287,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     } else {
       setState(() {
         _currentIndex++;
-        _strokes.clear();
-        _isRevealed = false;
-        _showAnswerOverlay = true;
-        _isAccurateComplete = false;
-        _strokeFeedback = null;
+        _resetCanvasState();
         _isSubmitting = false;
       });
     }
@@ -246,16 +295,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
 
   void _restart() {
     setState(() {
-      _currentIndex = 0;
-      _strokes.clear();
-      _isRevealed = false;
-      _showAnswerOverlay = true;
-      _isAccurateComplete = false;
-      _strokeFeedback = null;
-      _isFinished = false;
-      _isSubmitting = false;
-      _errorMessage = null;
-      _reviewedCount = 0;
+      _rebuildActiveList();
     });
   }
 
@@ -264,32 +304,50 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
+    final masteredInSource = _masteredInSourceCount;
 
-    return PopScope(
-      canPop: !_hasRecordedProgress,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (!didPop) {
-          await _confirmExit();
-        }
-      },
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              StudySheetHeader(
-                title: 'Luyện viết Kanji (SRS)',
-                subtitle: widget.title,
-                showDivider: false,
-                isFullScreen: true,
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            StudySheetHeader(
+              title: 'Luyện viết Kanji (SRS)',
+              subtitle: widget.title,
+              showDivider: false,
+              isFullScreen: true,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+            if (widget.kanji.isNotEmpty && masteredInSource > 0) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilterChip(
+                  selected: _includeMastered,
+                  onSelected: _isSubmitting
+                      ? null
+                      : (selected) {
+                          setState(() {
+                            _includeMastered = selected;
+                            _rebuildActiveList();
+                          });
+                        },
+                  label: Text('Bao gồm từ đã thuộc ($masteredInSource)'),
+                  avatar: Icon(
+                    _includeMastered
+                        ? Icons.visibility_rounded
+                        : Icons.filter_list_rounded,
+                    size: 18,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-
+              const SizedBox(height: 8),
+            ],
             if (widget.kanji.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 32),
@@ -297,6 +355,49 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                   'Không có chữ Kanji nào để luyện tập.',
                   style: theme.textTheme.bodyMedium,
                   textAlign: TextAlign.center,
+                ),
+              )
+            else if (_activeKanji.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: colors.outline),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 44,
+                      color: AppPalette.matchaFor(theme.brightness),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Bạn đã thuộc tất cả chữ Kanji trong bài này!',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Bật tùy chọn bên dưới nếu bạn muốn luyện viết lại cả các chữ đã thuộc.',
+                      style: theme.textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _includeMastered = true;
+                          _rebuildActiveList();
+                        });
+                      },
+                      icon: const Icon(Icons.visibility_rounded, size: 18),
+                      label: const Text('Bao gồm từ đã thuộc'),
+                    ),
+                  ],
                 ),
               )
             else if (_isFinished)
@@ -315,13 +416,13 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(999),
                       child: LinearProgressIndicator(
-                        value: (_currentIndex + 1) / widget.kanji.length,
+                        value: (_currentIndex + 1) / _activeKanji.length,
                         minHeight: 6,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  if (widget.kanji.length > 1)
+                  if (_activeKanji.length > 1)
                     IconButton(
                       onPressed: _currentIndex > 0 && !_isSubmitting
                           ? () => _goToKanji(_currentIndex - 1)
@@ -334,14 +435,14 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                       ),
                     ),
                   Text(
-                    '${_currentIndex + 1} / ${widget.kanji.length}',
+                    '${_currentIndex + 1} / ${_activeKanji.length}',
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (widget.kanji.length > 1)
+                  if (_activeKanji.length > 1)
                     IconButton(
-                      onPressed: _currentIndex + 1 < widget.kanji.length &&
+                      onPressed: _currentIndex + 1 < _activeKanji.length &&
                               !_isSubmitting
                           ? () => _goToKanji(_currentIndex + 1)
                           : null,
@@ -357,7 +458,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
               const SizedBox(height: 14),
 
               // Prompt Card
-              _KanjiPromptCard(kanji: widget.kanji[_currentIndex]),
+              _KanjiPromptCard(kanji: _activeKanji[_currentIndex]),
               const SizedBox(height: 12),
 
               if (_currentReferenceStrokes != null && !_isRevealed)
@@ -442,7 +543,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                   return Center(
                     child: _GenkouyoushiCanvas(
                       size: canvasSize,
-                      character: widget.kanji[_currentIndex].character,
+                      character: _activeKanji[_currentIndex].character,
                       strokes: _strokes,
                       referenceStrokes: _currentReferenceStrokes,
                       showHint: _showHint,
@@ -523,7 +624,12 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(48, 48),
                       ),
-                      onPressed: () => setState(() => _showHint = !_showHint),
+                      onPressed: () => setState(() {
+                        _showHint = !_showHint;
+                        if (_showHint) {
+                          _usedHint = true;
+                        }
+                      }),
                       icon: Icon(
                         _showHint
                             ? Icons.visibility_off_outlined
@@ -602,6 +708,31 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                             ),
                           ),
                         ),
+                        if (_lastScore != null) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: (isDark
+                                      ? AppPalette.matchaSoft
+                                      : AppPalette.matcha)
+                                  .withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              'Điểm: $_lastScore/10',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: isDark
+                                    ? AppPalette.matchaSoft
+                                    : AppPalette.matcha,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -656,7 +787,6 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
             ],
           ),
         ),
-      ),
     );
   }
 }
