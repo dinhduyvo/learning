@@ -871,7 +871,6 @@ class _ProgressHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final percent = (completionRatio * 100).round();
 
@@ -881,26 +880,27 @@ class _ProgressHeroCard extends StatelessWidget {
             AppPalette.darkSurface,
           ]
         : const [
-            Color(0xFF3730A3),
-            AppPalette.indigo,
+            AppPalette.lightSurface,
+            Color(0xFFF6F5FA),
           ];
 
     final badgeBg = isDark
         ? AppPalette.sakura.withValues(alpha: 0.18)
-        : AppPalette.sakura;
-    final badgeFg = isDark ? AppPalette.sakuraSoft : Colors.white;
+        : AppPalette.sakura.withValues(alpha: 0.10);
+    final badgeFg = isDark ? AppPalette.sakuraSoft : AppPalette.sakura;
 
-    final primaryText = isDark ? AppPalette.darkText : Colors.white;
-    final secondaryText = isDark
-        ? AppPalette.darkTextMuted
-        : Colors.white.withValues(alpha: 0.88);
+    final primaryText = isDark ? AppPalette.darkText : AppPalette.lightText;
+    final secondaryText =
+        isDark ? AppPalette.darkTextMuted : AppPalette.lightTextMuted;
 
-    final ctaBg = isDark ? AppPalette.darkSurfaceMuted : Colors.white;
+    final ctaBg = isDark
+        ? AppPalette.darkSurfaceMuted
+        : AppPalette.indigo.withValues(alpha: 0.06);
     final ctaBadgeBg = isDark
         ? AppPalette.indigoSoft.withValues(alpha: 0.18)
-        : colors.primary.withValues(alpha: 0.12);
-    final ctaAccent = isDark ? AppPalette.indigoSoft : colors.primary;
-    final ctaTitleColor = isDark ? AppPalette.darkText : colors.primary;
+        : AppPalette.indigo.withValues(alpha: 0.12);
+    final ctaAccent = isDark ? AppPalette.indigoSoft : AppPalette.indigo;
+    final ctaTitleColor = isDark ? AppPalette.darkText : AppPalette.lightText;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -911,16 +911,18 @@ class _ProgressHeroCard extends StatelessWidget {
           colors: cardGradient,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: isDark
-            ? Border.all(color: AppPalette.indigoSoft.withValues(alpha: 0.22))
-            : null,
+        border: Border.all(
+          color: isDark
+              ? AppPalette.indigoSoft.withValues(alpha: 0.22)
+              : AppPalette.lightBorder,
+        ),
         boxShadow: [
           BoxShadow(
             color: isDark
                 ? Colors.black.withValues(alpha: 0.32)
-                : colors.primary.withValues(alpha: 0.16),
-            blurRadius: isDark ? 16 : 18,
-            offset: Offset(0, isDark ? 8 : 8),
+                : Colors.black.withValues(alpha: 0.04),
+            blurRadius: isDark ? 16 : 12,
+            offset: Offset(0, isDark ? 8 : 4),
           ),
         ],
       ),
@@ -937,12 +939,11 @@ class _ProgressHeroCard extends StatelessWidget {
                   color: badgeBg,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
-                    side: isDark
-                        ? BorderSide(
-                            color: AppPalette.sakuraSoft
-                                .withValues(alpha: 0.35),
-                          )
-                        : BorderSide.none,
+                    side: BorderSide(
+                    color: isDark
+                        ? AppPalette.sakuraSoft.withValues(alpha: 0.35)
+                        : AppPalette.sakura.withValues(alpha: 0.25),
+                  ),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
@@ -1028,9 +1029,9 @@ class _ProgressHeroCard extends StatelessWidget {
                   minHeight: 6,
                   backgroundColor: isDark
                       ? Colors.white.withValues(alpha: 0.10)
-                      : Colors.white.withValues(alpha: 0.22),
+                      : AppPalette.indigo.withValues(alpha: 0.10),
                   valueColor: AlwaysStoppedAnimation<Color>(
-                    isDark ? AppPalette.indigoSoft : Colors.white,
+                    isDark ? AppPalette.indigoSoft : AppPalette.indigo,
                   ),
                 );
               },
@@ -1067,11 +1068,11 @@ class _ProgressHeroCard extends StatelessWidget {
                 color: ctaBg,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
-                  side: isDark
-                      ? BorderSide(
-                          color: AppPalette.indigoSoft.withValues(alpha: 0.25),
-                        )
-                      : BorderSide.none,
+                  side: BorderSide(
+                    color: isDark
+                        ? AppPalette.indigoSoft.withValues(alpha: 0.25)
+                        : AppPalette.indigo.withValues(alpha: 0.14),
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -1353,7 +1354,7 @@ class _HeroStat extends StatelessWidget {
           size: 15,
           color: isDark
               ? AppPalette.indigoSoft.withValues(alpha: 0.90)
-              : Colors.white.withValues(alpha: 0.85),
+              : AppPalette.indigo.withValues(alpha: 0.72),
         ),
         const SizedBox(width: 5),
         Text(
@@ -1361,7 +1362,7 @@ class _HeroStat extends StatelessWidget {
           style: TextStyle(
             color: isDark
                 ? AppPalette.darkText.withValues(alpha: 0.88)
-                : Colors.white.withValues(alpha: 0.92),
+                : AppPalette.lightTextMuted,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
