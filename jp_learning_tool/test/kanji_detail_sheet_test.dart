@@ -15,6 +15,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 void main() {
   late AppDatabase db;
   late AuthRepository authRepo;
@@ -28,7 +30,11 @@ void main() {
         await File('assets/data/curriculum_ja_n5.json').readAsString();
     await SeedLoader(db).seedFromJsonString(seedJson);
 
-    authRepo = AuthRepository(db, SessionService());
+    authRepo = AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    );
     curriculumRepo = CurriculumRepository(db);
     studyRepo = StudyRepository(db);
   });
@@ -41,7 +47,7 @@ void main() {
       'Kanji tab opens KanjiDetailSheet with examples and mastery toggle on card tap',
       (tester) async {
     final user = await authRepo.register(
-      username: 'kanji_tester',
+      email: 'kanji_tester@example.com',
       password: 'password123',
       displayName: 'Kanji Tester',
     );

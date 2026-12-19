@@ -17,37 +17,15 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _usernameMeta = const VerificationMeta(
-    'username',
-  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
   @override
-  late final GeneratedColumn<String> username = GeneratedColumn<String>(
-    'username',
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
-  );
-  static const VerificationMeta _passwordHashMeta = const VerificationMeta(
-    'passwordHash',
-  );
-  @override
-  late final GeneratedColumn<String> passwordHash = GeneratedColumn<String>(
-    'password_hash',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _saltMeta = const VerificationMeta('salt');
-  @override
-  late final GeneratedColumn<String> salt = GeneratedColumn<String>(
-    'salt',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
   );
   static const VerificationMeta _displayNameMeta = const VerificationMeta(
     'displayName',
@@ -72,6 +50,90 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     requiredDuringInsert: false,
     defaultValue: const Constant('N5'),
   );
+  static const VerificationMeta _needsOnboardingMeta = const VerificationMeta(
+    'needsOnboarding',
+  );
+  @override
+  late final GeneratedColumn<bool> needsOnboarding = GeneratedColumn<bool>(
+    'needs_onboarding',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_onboarding" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _themeModeMeta = const VerificationMeta(
+    'themeMode',
+  );
+  @override
+  late final GeneratedColumn<String> themeMode = GeneratedColumn<String>(
+    'theme_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('system'),
+  );
+  static const VerificationMeta _showReadingMeta = const VerificationMeta(
+    'showReading',
+  );
+  @override
+  late final GeneratedColumn<bool> showReading = GeneratedColumn<bool>(
+    'show_reading',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("show_reading" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _showMeaningViMeta = const VerificationMeta(
+    'showMeaningVi',
+  );
+  @override
+  late final GeneratedColumn<bool> showMeaningVi = GeneratedColumn<bool>(
+    'show_meaning_vi',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("show_meaning_vi" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _isDirtyMeta = const VerificationMeta(
+    'isDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> isDirty = GeneratedColumn<bool>(
+    'is_dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -87,11 +149,15 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    username,
-    passwordHash,
-    salt,
+    email,
     displayName,
     targetLevel,
+    needsOnboarding,
+    themeMode,
+    showReading,
+    showMeaningVi,
+    updatedAt,
+    isDirty,
     createdAt,
   ];
   @override
@@ -111,32 +177,13 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('username')) {
+    if (data.containsKey('email')) {
       context.handle(
-        _usernameMeta,
-        username.isAcceptableOrUnknown(data['username']!, _usernameMeta),
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
       );
     } else if (isInserting) {
-      context.missing(_usernameMeta);
-    }
-    if (data.containsKey('password_hash')) {
-      context.handle(
-        _passwordHashMeta,
-        passwordHash.isAcceptableOrUnknown(
-          data['password_hash']!,
-          _passwordHashMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_passwordHashMeta);
-    }
-    if (data.containsKey('salt')) {
-      context.handle(
-        _saltMeta,
-        salt.isAcceptableOrUnknown(data['salt']!, _saltMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_saltMeta);
+      context.missing(_emailMeta);
     }
     if (data.containsKey('display_name')) {
       context.handle(
@@ -158,6 +205,51 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         ),
       );
     }
+    if (data.containsKey('needs_onboarding')) {
+      context.handle(
+        _needsOnboardingMeta,
+        needsOnboarding.isAcceptableOrUnknown(
+          data['needs_onboarding']!,
+          _needsOnboardingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('theme_mode')) {
+      context.handle(
+        _themeModeMeta,
+        themeMode.isAcceptableOrUnknown(data['theme_mode']!, _themeModeMeta),
+      );
+    }
+    if (data.containsKey('show_reading')) {
+      context.handle(
+        _showReadingMeta,
+        showReading.isAcceptableOrUnknown(
+          data['show_reading']!,
+          _showReadingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('show_meaning_vi')) {
+      context.handle(
+        _showMeaningViMeta,
+        showMeaningVi.isAcceptableOrUnknown(
+          data['show_meaning_vi']!,
+          _showMeaningViMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('is_dirty')) {
+      context.handle(
+        _isDirtyMeta,
+        isDirty.isAcceptableOrUnknown(data['is_dirty']!, _isDirtyMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -177,17 +269,9 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      username: attachedDatabase.typeMapping.read(
+      email: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}username'],
-      )!,
-      passwordHash: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}password_hash'],
-      )!,
-      salt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}salt'],
+        data['${effectivePrefix}email'],
       )!,
       displayName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -196,6 +280,30 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
       targetLevel: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}target_level'],
+      )!,
+      needsOnboarding: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_onboarding'],
+      )!,
+      themeMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme_mode'],
+      )!,
+      showReading: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_reading'],
+      )!,
+      showMeaningVi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_meaning_vi'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_dirty'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -212,30 +320,42 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
 
 class User extends DataClass implements Insertable<User> {
   final String id;
-  final String username;
-  final String passwordHash;
-  final String salt;
+  final String email;
   final String displayName;
   final String targetLevel;
+  final bool needsOnboarding;
+  final String themeMode;
+  final bool showReading;
+  final bool showMeaningVi;
+  final DateTime updatedAt;
+  final bool isDirty;
   final DateTime createdAt;
   const User({
     required this.id,
-    required this.username,
-    required this.passwordHash,
-    required this.salt,
+    required this.email,
     required this.displayName,
     required this.targetLevel,
+    required this.needsOnboarding,
+    required this.themeMode,
+    required this.showReading,
+    required this.showMeaningVi,
+    required this.updatedAt,
+    required this.isDirty,
     required this.createdAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['username'] = Variable<String>(username);
-    map['password_hash'] = Variable<String>(passwordHash);
-    map['salt'] = Variable<String>(salt);
+    map['email'] = Variable<String>(email);
     map['display_name'] = Variable<String>(displayName);
     map['target_level'] = Variable<String>(targetLevel);
+    map['needs_onboarding'] = Variable<bool>(needsOnboarding);
+    map['theme_mode'] = Variable<String>(themeMode);
+    map['show_reading'] = Variable<bool>(showReading);
+    map['show_meaning_vi'] = Variable<bool>(showMeaningVi);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['is_dirty'] = Variable<bool>(isDirty);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -243,11 +363,15 @@ class User extends DataClass implements Insertable<User> {
   UsersCompanion toCompanion(bool nullToAbsent) {
     return UsersCompanion(
       id: Value(id),
-      username: Value(username),
-      passwordHash: Value(passwordHash),
-      salt: Value(salt),
+      email: Value(email),
       displayName: Value(displayName),
       targetLevel: Value(targetLevel),
+      needsOnboarding: Value(needsOnboarding),
+      themeMode: Value(themeMode),
+      showReading: Value(showReading),
+      showMeaningVi: Value(showMeaningVi),
+      updatedAt: Value(updatedAt),
+      isDirty: Value(isDirty),
       createdAt: Value(createdAt),
     );
   }
@@ -259,11 +383,15 @@ class User extends DataClass implements Insertable<User> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return User(
       id: serializer.fromJson<String>(json['id']),
-      username: serializer.fromJson<String>(json['username']),
-      passwordHash: serializer.fromJson<String>(json['passwordHash']),
-      salt: serializer.fromJson<String>(json['salt']),
+      email: serializer.fromJson<String>(json['email']),
       displayName: serializer.fromJson<String>(json['displayName']),
       targetLevel: serializer.fromJson<String>(json['targetLevel']),
+      needsOnboarding: serializer.fromJson<bool>(json['needsOnboarding']),
+      themeMode: serializer.fromJson<String>(json['themeMode']),
+      showReading: serializer.fromJson<bool>(json['showReading']),
+      showMeaningVi: serializer.fromJson<bool>(json['showMeaningVi']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      isDirty: serializer.fromJson<bool>(json['isDirty']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -272,46 +400,66 @@ class User extends DataClass implements Insertable<User> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'username': serializer.toJson<String>(username),
-      'passwordHash': serializer.toJson<String>(passwordHash),
-      'salt': serializer.toJson<String>(salt),
+      'email': serializer.toJson<String>(email),
       'displayName': serializer.toJson<String>(displayName),
       'targetLevel': serializer.toJson<String>(targetLevel),
+      'needsOnboarding': serializer.toJson<bool>(needsOnboarding),
+      'themeMode': serializer.toJson<String>(themeMode),
+      'showReading': serializer.toJson<bool>(showReading),
+      'showMeaningVi': serializer.toJson<bool>(showMeaningVi),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'isDirty': serializer.toJson<bool>(isDirty),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
   User copyWith({
     String? id,
-    String? username,
-    String? passwordHash,
-    String? salt,
+    String? email,
     String? displayName,
     String? targetLevel,
+    bool? needsOnboarding,
+    String? themeMode,
+    bool? showReading,
+    bool? showMeaningVi,
+    DateTime? updatedAt,
+    bool? isDirty,
     DateTime? createdAt,
   }) => User(
     id: id ?? this.id,
-    username: username ?? this.username,
-    passwordHash: passwordHash ?? this.passwordHash,
-    salt: salt ?? this.salt,
+    email: email ?? this.email,
     displayName: displayName ?? this.displayName,
     targetLevel: targetLevel ?? this.targetLevel,
+    needsOnboarding: needsOnboarding ?? this.needsOnboarding,
+    themeMode: themeMode ?? this.themeMode,
+    showReading: showReading ?? this.showReading,
+    showMeaningVi: showMeaningVi ?? this.showMeaningVi,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDirty: isDirty ?? this.isDirty,
     createdAt: createdAt ?? this.createdAt,
   );
   User copyWithCompanion(UsersCompanion data) {
     return User(
       id: data.id.present ? data.id.value : this.id,
-      username: data.username.present ? data.username.value : this.username,
-      passwordHash: data.passwordHash.present
-          ? data.passwordHash.value
-          : this.passwordHash,
-      salt: data.salt.present ? data.salt.value : this.salt,
+      email: data.email.present ? data.email.value : this.email,
       displayName: data.displayName.present
           ? data.displayName.value
           : this.displayName,
       targetLevel: data.targetLevel.present
           ? data.targetLevel.value
           : this.targetLevel,
+      needsOnboarding: data.needsOnboarding.present
+          ? data.needsOnboarding.value
+          : this.needsOnboarding,
+      themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
+      showReading: data.showReading.present
+          ? data.showReading.value
+          : this.showReading,
+      showMeaningVi: data.showMeaningVi.present
+          ? data.showMeaningVi.value
+          : this.showMeaningVi,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDirty: data.isDirty.present ? data.isDirty.value : this.isDirty,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -320,11 +468,15 @@ class User extends DataClass implements Insertable<User> {
   String toString() {
     return (StringBuffer('User(')
           ..write('id: $id, ')
-          ..write('username: $username, ')
-          ..write('passwordHash: $passwordHash, ')
-          ..write('salt: $salt, ')
+          ..write('email: $email, ')
           ..write('displayName: $displayName, ')
           ..write('targetLevel: $targetLevel, ')
+          ..write('needsOnboarding: $needsOnboarding, ')
+          ..write('themeMode: $themeMode, ')
+          ..write('showReading: $showReading, ')
+          ..write('showMeaningVi: $showMeaningVi, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDirty: $isDirty, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -333,11 +485,15 @@ class User extends DataClass implements Insertable<User> {
   @override
   int get hashCode => Object.hash(
     id,
-    username,
-    passwordHash,
-    salt,
+    email,
     displayName,
     targetLevel,
+    needsOnboarding,
+    themeMode,
+    showReading,
+    showMeaningVi,
+    updatedAt,
+    isDirty,
     createdAt,
   );
   @override
@@ -345,64 +501,86 @@ class User extends DataClass implements Insertable<User> {
       identical(this, other) ||
       (other is User &&
           other.id == this.id &&
-          other.username == this.username &&
-          other.passwordHash == this.passwordHash &&
-          other.salt == this.salt &&
+          other.email == this.email &&
           other.displayName == this.displayName &&
           other.targetLevel == this.targetLevel &&
+          other.needsOnboarding == this.needsOnboarding &&
+          other.themeMode == this.themeMode &&
+          other.showReading == this.showReading &&
+          other.showMeaningVi == this.showMeaningVi &&
+          other.updatedAt == this.updatedAt &&
+          other.isDirty == this.isDirty &&
           other.createdAt == this.createdAt);
 }
 
 class UsersCompanion extends UpdateCompanion<User> {
   final Value<String> id;
-  final Value<String> username;
-  final Value<String> passwordHash;
-  final Value<String> salt;
+  final Value<String> email;
   final Value<String> displayName;
   final Value<String> targetLevel;
+  final Value<bool> needsOnboarding;
+  final Value<String> themeMode;
+  final Value<bool> showReading;
+  final Value<bool> showMeaningVi;
+  final Value<DateTime> updatedAt;
+  final Value<bool> isDirty;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const UsersCompanion({
     this.id = const Value.absent(),
-    this.username = const Value.absent(),
-    this.passwordHash = const Value.absent(),
-    this.salt = const Value.absent(),
+    this.email = const Value.absent(),
     this.displayName = const Value.absent(),
     this.targetLevel = const Value.absent(),
+    this.needsOnboarding = const Value.absent(),
+    this.themeMode = const Value.absent(),
+    this.showReading = const Value.absent(),
+    this.showMeaningVi = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDirty = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UsersCompanion.insert({
     required String id,
-    required String username,
-    required String passwordHash,
-    required String salt,
+    required String email,
     required String displayName,
     this.targetLevel = const Value.absent(),
+    this.needsOnboarding = const Value.absent(),
+    this.themeMode = const Value.absent(),
+    this.showReading = const Value.absent(),
+    this.showMeaningVi = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDirty = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       username = Value(username),
-       passwordHash = Value(passwordHash),
-       salt = Value(salt),
+       email = Value(email),
        displayName = Value(displayName);
   static Insertable<User> custom({
     Expression<String>? id,
-    Expression<String>? username,
-    Expression<String>? passwordHash,
-    Expression<String>? salt,
+    Expression<String>? email,
     Expression<String>? displayName,
     Expression<String>? targetLevel,
+    Expression<bool>? needsOnboarding,
+    Expression<String>? themeMode,
+    Expression<bool>? showReading,
+    Expression<bool>? showMeaningVi,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? isDirty,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (username != null) 'username': username,
-      if (passwordHash != null) 'password_hash': passwordHash,
-      if (salt != null) 'salt': salt,
+      if (email != null) 'email': email,
       if (displayName != null) 'display_name': displayName,
       if (targetLevel != null) 'target_level': targetLevel,
+      if (needsOnboarding != null) 'needs_onboarding': needsOnboarding,
+      if (themeMode != null) 'theme_mode': themeMode,
+      if (showReading != null) 'show_reading': showReading,
+      if (showMeaningVi != null) 'show_meaning_vi': showMeaningVi,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDirty != null) 'is_dirty': isDirty,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -410,21 +588,29 @@ class UsersCompanion extends UpdateCompanion<User> {
 
   UsersCompanion copyWith({
     Value<String>? id,
-    Value<String>? username,
-    Value<String>? passwordHash,
-    Value<String>? salt,
+    Value<String>? email,
     Value<String>? displayName,
     Value<String>? targetLevel,
+    Value<bool>? needsOnboarding,
+    Value<String>? themeMode,
+    Value<bool>? showReading,
+    Value<bool>? showMeaningVi,
+    Value<DateTime>? updatedAt,
+    Value<bool>? isDirty,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
     return UsersCompanion(
       id: id ?? this.id,
-      username: username ?? this.username,
-      passwordHash: passwordHash ?? this.passwordHash,
-      salt: salt ?? this.salt,
+      email: email ?? this.email,
       displayName: displayName ?? this.displayName,
       targetLevel: targetLevel ?? this.targetLevel,
+      needsOnboarding: needsOnboarding ?? this.needsOnboarding,
+      themeMode: themeMode ?? this.themeMode,
+      showReading: showReading ?? this.showReading,
+      showMeaningVi: showMeaningVi ?? this.showMeaningVi,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDirty: isDirty ?? this.isDirty,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -436,20 +622,32 @@ class UsersCompanion extends UpdateCompanion<User> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (username.present) {
-      map['username'] = Variable<String>(username.value);
-    }
-    if (passwordHash.present) {
-      map['password_hash'] = Variable<String>(passwordHash.value);
-    }
-    if (salt.present) {
-      map['salt'] = Variable<String>(salt.value);
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
     }
     if (displayName.present) {
       map['display_name'] = Variable<String>(displayName.value);
     }
     if (targetLevel.present) {
       map['target_level'] = Variable<String>(targetLevel.value);
+    }
+    if (needsOnboarding.present) {
+      map['needs_onboarding'] = Variable<bool>(needsOnboarding.value);
+    }
+    if (themeMode.present) {
+      map['theme_mode'] = Variable<String>(themeMode.value);
+    }
+    if (showReading.present) {
+      map['show_reading'] = Variable<bool>(showReading.value);
+    }
+    if (showMeaningVi.present) {
+      map['show_meaning_vi'] = Variable<bool>(showMeaningVi.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (isDirty.present) {
+      map['is_dirty'] = Variable<bool>(isDirty.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -464,11 +662,15 @@ class UsersCompanion extends UpdateCompanion<User> {
   String toString() {
     return (StringBuffer('UsersCompanion(')
           ..write('id: $id, ')
-          ..write('username: $username, ')
-          ..write('passwordHash: $passwordHash, ')
-          ..write('salt: $salt, ')
+          ..write('email: $email, ')
           ..write('displayName: $displayName, ')
           ..write('targetLevel: $targetLevel, ')
+          ..write('needsOnboarding: $needsOnboarding, ')
+          ..write('themeMode: $themeMode, ')
+          ..write('showReading: $showReading, ')
+          ..write('showMeaningVi: $showMeaningVi, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDirty: $isDirty, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3741,6 +3943,32 @@ class $LessonProgressTable extends LessonProgress
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _isDirtyMeta = const VerificationMeta(
+    'isDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> isDirty = GeneratedColumn<bool>(
+    'is_dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3751,6 +3979,8 @@ class $LessonProgressTable extends LessonProgress
     kaiwaDone,
     readingDone,
     updatedAt,
+    isDirty,
+    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3818,6 +4048,18 @@ class $LessonProgressTable extends LessonProgress
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('is_dirty')) {
+      context.handle(
+        _isDirtyMeta,
+        isDirty.isAcceptableOrUnknown(data['is_dirty']!, _isDirtyMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -3863,6 +4105,14 @@ class $LessonProgressTable extends LessonProgress
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      isDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_dirty'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
@@ -3882,6 +4132,8 @@ class LessonProgressData extends DataClass
   final bool kaiwaDone;
   final bool readingDone;
   final DateTime updatedAt;
+  final bool isDirty;
+  final DateTime? deletedAt;
   const LessonProgressData({
     required this.id,
     required this.userId,
@@ -3891,6 +4143,8 @@ class LessonProgressData extends DataClass
     required this.kaiwaDone,
     required this.readingDone,
     required this.updatedAt,
+    required this.isDirty,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3905,6 +4159,10 @@ class LessonProgressData extends DataClass
     map['kaiwa_done'] = Variable<bool>(kaiwaDone);
     map['reading_done'] = Variable<bool>(readingDone);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['is_dirty'] = Variable<bool>(isDirty);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     return map;
   }
 
@@ -3920,6 +4178,10 @@ class LessonProgressData extends DataClass
       kaiwaDone: Value(kaiwaDone),
       readingDone: Value(readingDone),
       updatedAt: Value(updatedAt),
+      isDirty: Value(isDirty),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
@@ -3937,6 +4199,8 @@ class LessonProgressData extends DataClass
       kaiwaDone: serializer.fromJson<bool>(json['kaiwaDone']),
       readingDone: serializer.fromJson<bool>(json['readingDone']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      isDirty: serializer.fromJson<bool>(json['isDirty']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
   }
   @override
@@ -3951,6 +4215,8 @@ class LessonProgressData extends DataClass
       'kaiwaDone': serializer.toJson<bool>(kaiwaDone),
       'readingDone': serializer.toJson<bool>(readingDone),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'isDirty': serializer.toJson<bool>(isDirty),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
   }
 
@@ -3963,6 +4229,8 @@ class LessonProgressData extends DataClass
     bool? kaiwaDone,
     bool? readingDone,
     DateTime? updatedAt,
+    bool? isDirty,
+    Value<DateTime?> deletedAt = const Value.absent(),
   }) => LessonProgressData(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -3972,6 +4240,8 @@ class LessonProgressData extends DataClass
     kaiwaDone: kaiwaDone ?? this.kaiwaDone,
     readingDone: readingDone ?? this.readingDone,
     updatedAt: updatedAt ?? this.updatedAt,
+    isDirty: isDirty ?? this.isDirty,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   LessonProgressData copyWithCompanion(LessonProgressCompanion data) {
     return LessonProgressData(
@@ -3985,6 +4255,8 @@ class LessonProgressData extends DataClass
           ? data.readingDone.value
           : this.readingDone,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDirty: data.isDirty.present ? data.isDirty.value : this.isDirty,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -3998,7 +4270,9 @@ class LessonProgressData extends DataClass
           ..write('quizScore: $quizScore, ')
           ..write('kaiwaDone: $kaiwaDone, ')
           ..write('readingDone: $readingDone, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDirty: $isDirty, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -4013,6 +4287,8 @@ class LessonProgressData extends DataClass
     kaiwaDone,
     readingDone,
     updatedAt,
+    isDirty,
+    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -4025,7 +4301,9 @@ class LessonProgressData extends DataClass
           other.quizScore == this.quizScore &&
           other.kaiwaDone == this.kaiwaDone &&
           other.readingDone == this.readingDone &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.isDirty == this.isDirty &&
+          other.deletedAt == this.deletedAt);
 }
 
 class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
@@ -4037,6 +4315,8 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
   final Value<bool> kaiwaDone;
   final Value<bool> readingDone;
   final Value<DateTime> updatedAt;
+  final Value<bool> isDirty;
+  final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const LessonProgressCompanion({
     this.id = const Value.absent(),
@@ -4047,6 +4327,8 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     this.kaiwaDone = const Value.absent(),
     this.readingDone = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LessonProgressCompanion.insert({
@@ -4058,6 +4340,8 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     this.kaiwaDone = const Value.absent(),
     this.readingDone = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        userId = Value(userId),
@@ -4071,6 +4355,8 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     Expression<bool>? kaiwaDone,
     Expression<bool>? readingDone,
     Expression<DateTime>? updatedAt,
+    Expression<bool>? isDirty,
+    Expression<DateTime>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4082,6 +4368,8 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
       if (kaiwaDone != null) 'kaiwa_done': kaiwaDone,
       if (readingDone != null) 'reading_done': readingDone,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDirty != null) 'is_dirty': isDirty,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4095,6 +4383,8 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     Value<bool>? kaiwaDone,
     Value<bool>? readingDone,
     Value<DateTime>? updatedAt,
+    Value<bool>? isDirty,
+    Value<DateTime?>? deletedAt,
     Value<int>? rowid,
   }) {
     return LessonProgressCompanion(
@@ -4106,6 +4396,8 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
       kaiwaDone: kaiwaDone ?? this.kaiwaDone,
       readingDone: readingDone ?? this.readingDone,
       updatedAt: updatedAt ?? this.updatedAt,
+      isDirty: isDirty ?? this.isDirty,
+      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4137,6 +4429,12 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (isDirty.present) {
+      map['is_dirty'] = Variable<bool>(isDirty.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4154,6 +4452,8 @@ class LessonProgressCompanion extends UpdateCompanion<LessonProgressData> {
           ..write('kaiwaDone: $kaiwaDone, ')
           ..write('readingDone: $readingDone, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('isDirty: $isDirty, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4265,6 +4565,32 @@ class $SrsCardsTable extends SrsCards with TableInfo<$SrsCardsTable, SrsCard> {
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _isDirtyMeta = const VerificationMeta(
+    'isDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> isDirty = GeneratedColumn<bool>(
+    'is_dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4276,6 +4602,8 @@ class $SrsCardsTable extends SrsCards with TableInfo<$SrsCardsTable, SrsCard> {
     repetitions,
     nextReviewAt,
     updatedAt,
+    isDirty,
+    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4359,6 +4687,18 @@ class $SrsCardsTable extends SrsCards with TableInfo<$SrsCardsTable, SrsCard> {
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('is_dirty')) {
+      context.handle(
+        _isDirtyMeta,
+        isDirty.isAcceptableOrUnknown(data['is_dirty']!, _isDirtyMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -4408,6 +4748,14 @@ class $SrsCardsTable extends SrsCards with TableInfo<$SrsCardsTable, SrsCard> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      isDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_dirty'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
@@ -4427,6 +4775,8 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
   final int repetitions;
   final DateTime nextReviewAt;
   final DateTime updatedAt;
+  final bool isDirty;
+  final DateTime? deletedAt;
   const SrsCard({
     required this.id,
     required this.userId,
@@ -4437,6 +4787,8 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
     required this.repetitions,
     required this.nextReviewAt,
     required this.updatedAt,
+    required this.isDirty,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4450,6 +4802,10 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
     map['repetitions'] = Variable<int>(repetitions);
     map['next_review_at'] = Variable<DateTime>(nextReviewAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['is_dirty'] = Variable<bool>(isDirty);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     return map;
   }
 
@@ -4464,6 +4820,10 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
       repetitions: Value(repetitions),
       nextReviewAt: Value(nextReviewAt),
       updatedAt: Value(updatedAt),
+      isDirty: Value(isDirty),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
@@ -4482,6 +4842,8 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
       repetitions: serializer.fromJson<int>(json['repetitions']),
       nextReviewAt: serializer.fromJson<DateTime>(json['nextReviewAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      isDirty: serializer.fromJson<bool>(json['isDirty']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
   }
   @override
@@ -4497,6 +4859,8 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
       'repetitions': serializer.toJson<int>(repetitions),
       'nextReviewAt': serializer.toJson<DateTime>(nextReviewAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'isDirty': serializer.toJson<bool>(isDirty),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
   }
 
@@ -4510,6 +4874,8 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
     int? repetitions,
     DateTime? nextReviewAt,
     DateTime? updatedAt,
+    bool? isDirty,
+    Value<DateTime?> deletedAt = const Value.absent(),
   }) => SrsCard(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -4520,6 +4886,8 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
     repetitions: repetitions ?? this.repetitions,
     nextReviewAt: nextReviewAt ?? this.nextReviewAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    isDirty: isDirty ?? this.isDirty,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   SrsCard copyWithCompanion(SrsCardsCompanion data) {
     return SrsCard(
@@ -4540,6 +4908,8 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
           ? data.nextReviewAt.value
           : this.nextReviewAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDirty: data.isDirty.present ? data.isDirty.value : this.isDirty,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -4554,7 +4924,9 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
           ..write('intervalDays: $intervalDays, ')
           ..write('repetitions: $repetitions, ')
           ..write('nextReviewAt: $nextReviewAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDirty: $isDirty, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -4570,6 +4942,8 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
     repetitions,
     nextReviewAt,
     updatedAt,
+    isDirty,
+    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -4583,7 +4957,9 @@ class SrsCard extends DataClass implements Insertable<SrsCard> {
           other.intervalDays == this.intervalDays &&
           other.repetitions == this.repetitions &&
           other.nextReviewAt == this.nextReviewAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.isDirty == this.isDirty &&
+          other.deletedAt == this.deletedAt);
 }
 
 class SrsCardsCompanion extends UpdateCompanion<SrsCard> {
@@ -4596,6 +4972,8 @@ class SrsCardsCompanion extends UpdateCompanion<SrsCard> {
   final Value<int> repetitions;
   final Value<DateTime> nextReviewAt;
   final Value<DateTime> updatedAt;
+  final Value<bool> isDirty;
+  final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const SrsCardsCompanion({
     this.id = const Value.absent(),
@@ -4607,6 +4985,8 @@ class SrsCardsCompanion extends UpdateCompanion<SrsCard> {
     this.repetitions = const Value.absent(),
     this.nextReviewAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SrsCardsCompanion.insert({
@@ -4619,6 +4999,8 @@ class SrsCardsCompanion extends UpdateCompanion<SrsCard> {
     this.repetitions = const Value.absent(),
     required DateTime nextReviewAt,
     this.updatedAt = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        userId = Value(userId),
@@ -4635,6 +5017,8 @@ class SrsCardsCompanion extends UpdateCompanion<SrsCard> {
     Expression<int>? repetitions,
     Expression<DateTime>? nextReviewAt,
     Expression<DateTime>? updatedAt,
+    Expression<bool>? isDirty,
+    Expression<DateTime>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4647,6 +5031,8 @@ class SrsCardsCompanion extends UpdateCompanion<SrsCard> {
       if (repetitions != null) 'repetitions': repetitions,
       if (nextReviewAt != null) 'next_review_at': nextReviewAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDirty != null) 'is_dirty': isDirty,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4661,6 +5047,8 @@ class SrsCardsCompanion extends UpdateCompanion<SrsCard> {
     Value<int>? repetitions,
     Value<DateTime>? nextReviewAt,
     Value<DateTime>? updatedAt,
+    Value<bool>? isDirty,
+    Value<DateTime?>? deletedAt,
     Value<int>? rowid,
   }) {
     return SrsCardsCompanion(
@@ -4673,6 +5061,8 @@ class SrsCardsCompanion extends UpdateCompanion<SrsCard> {
       repetitions: repetitions ?? this.repetitions,
       nextReviewAt: nextReviewAt ?? this.nextReviewAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      isDirty: isDirty ?? this.isDirty,
+      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4707,6 +5097,12 @@ class SrsCardsCompanion extends UpdateCompanion<SrsCard> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (isDirty.present) {
+      map['is_dirty'] = Variable<bool>(isDirty.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4725,6 +5121,8 @@ class SrsCardsCompanion extends UpdateCompanion<SrsCard> {
           ..write('repetitions: $repetitions, ')
           ..write('nextReviewAt: $nextReviewAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('isDirty: $isDirty, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5026,6 +5424,32 @@ class $ItemMasteryTable extends ItemMastery
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _isDirtyMeta = const VerificationMeta(
+    'isDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> isDirty = GeneratedColumn<bool>(
+    'is_dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5035,6 +5459,8 @@ class $ItemMasteryTable extends ItemMastery
     isDone,
     isFavorite,
     updatedAt,
+    isDirty,
+    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5095,6 +5521,18 @@ class $ItemMasteryTable extends ItemMastery
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('is_dirty')) {
+      context.handle(
+        _isDirtyMeta,
+        isDirty.isAcceptableOrUnknown(data['is_dirty']!, _isDirtyMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -5136,6 +5574,14 @@ class $ItemMasteryTable extends ItemMastery
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      isDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_dirty'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
@@ -5153,6 +5599,8 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
   final bool isDone;
   final bool isFavorite;
   final DateTime updatedAt;
+  final bool isDirty;
+  final DateTime? deletedAt;
   const ItemMasteryData({
     required this.id,
     required this.userId,
@@ -5161,6 +5609,8 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
     required this.isDone,
     required this.isFavorite,
     required this.updatedAt,
+    required this.isDirty,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5172,6 +5622,10 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
     map['is_done'] = Variable<bool>(isDone);
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['is_dirty'] = Variable<bool>(isDirty);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     return map;
   }
 
@@ -5184,6 +5638,10 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
       isDone: Value(isDone),
       isFavorite: Value(isFavorite),
       updatedAt: Value(updatedAt),
+      isDirty: Value(isDirty),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
@@ -5200,6 +5658,8 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
       isDone: serializer.fromJson<bool>(json['isDone']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      isDirty: serializer.fromJson<bool>(json['isDirty']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
   }
   @override
@@ -5213,6 +5673,8 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
       'isDone': serializer.toJson<bool>(isDone),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'isDirty': serializer.toJson<bool>(isDirty),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
   }
 
@@ -5224,6 +5686,8 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
     bool? isDone,
     bool? isFavorite,
     DateTime? updatedAt,
+    bool? isDirty,
+    Value<DateTime?> deletedAt = const Value.absent(),
   }) => ItemMasteryData(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -5232,6 +5696,8 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
     isDone: isDone ?? this.isDone,
     isFavorite: isFavorite ?? this.isFavorite,
     updatedAt: updatedAt ?? this.updatedAt,
+    isDirty: isDirty ?? this.isDirty,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   ItemMasteryData copyWithCompanion(ItemMasteryCompanion data) {
     return ItemMasteryData(
@@ -5244,6 +5710,8 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
           ? data.isFavorite.value
           : this.isFavorite,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDirty: data.isDirty.present ? data.isDirty.value : this.isDirty,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -5256,14 +5724,25 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
           ..write('itemId: $itemId, ')
           ..write('isDone: $isDone, ')
           ..write('isFavorite: $isFavorite, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDirty: $isDirty, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, userId, itemType, itemId, isDone, isFavorite, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    itemType,
+    itemId,
+    isDone,
+    isFavorite,
+    updatedAt,
+    isDirty,
+    deletedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5274,7 +5753,9 @@ class ItemMasteryData extends DataClass implements Insertable<ItemMasteryData> {
           other.itemId == this.itemId &&
           other.isDone == this.isDone &&
           other.isFavorite == this.isFavorite &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.isDirty == this.isDirty &&
+          other.deletedAt == this.deletedAt);
 }
 
 class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
@@ -5285,6 +5766,8 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
   final Value<bool> isDone;
   final Value<bool> isFavorite;
   final Value<DateTime> updatedAt;
+  final Value<bool> isDirty;
+  final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const ItemMasteryCompanion({
     this.id = const Value.absent(),
@@ -5294,6 +5777,8 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
     this.isDone = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ItemMasteryCompanion.insert({
@@ -5304,6 +5789,8 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
     this.isDone = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        userId = Value(userId),
@@ -5317,6 +5804,8 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
     Expression<bool>? isDone,
     Expression<bool>? isFavorite,
     Expression<DateTime>? updatedAt,
+    Expression<bool>? isDirty,
+    Expression<DateTime>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5327,6 +5816,8 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
       if (isDone != null) 'is_done': isDone,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDirty != null) 'is_dirty': isDirty,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5339,6 +5830,8 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
     Value<bool>? isDone,
     Value<bool>? isFavorite,
     Value<DateTime>? updatedAt,
+    Value<bool>? isDirty,
+    Value<DateTime?>? deletedAt,
     Value<int>? rowid,
   }) {
     return ItemMasteryCompanion(
@@ -5349,6 +5842,8 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
       isDone: isDone ?? this.isDone,
       isFavorite: isFavorite ?? this.isFavorite,
       updatedAt: updatedAt ?? this.updatedAt,
+      isDirty: isDirty ?? this.isDirty,
+      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5377,6 +5872,12 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (isDirty.present) {
+      map['is_dirty'] = Variable<bool>(isDirty.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5393,6 +5894,8 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
           ..write('isDone: $isDone, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('isDirty: $isDirty, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5440,21 +5943,29 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 
 typedef $$UsersTableCreateCompanionBuilder = UsersCompanion Function({
   required String id,
-  required String username,
-  required String passwordHash,
-  required String salt,
+  required String email,
   required String displayName,
   Value<String> targetLevel,
+  Value<bool> needsOnboarding,
+  Value<String> themeMode,
+  Value<bool> showReading,
+  Value<bool> showMeaningVi,
+  Value<DateTime> updatedAt,
+  Value<bool> isDirty,
   Value<DateTime> createdAt,
   Value<int> rowid,
 });
 typedef $$UsersTableUpdateCompanionBuilder = UsersCompanion Function({
   Value<String> id,
-  Value<String> username,
-  Value<String> passwordHash,
-  Value<String> salt,
+  Value<String> email,
   Value<String> displayName,
   Value<String> targetLevel,
+  Value<bool> needsOnboarding,
+  Value<String> themeMode,
+  Value<bool> showReading,
+  Value<bool> showMeaningVi,
+  Value<DateTime> updatedAt,
+  Value<bool> isDirty,
   Value<DateTime> createdAt,
   Value<int> rowid,
 });
@@ -5532,18 +6043,8 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get username => $composableBuilder(
-    column: $table.username,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get passwordHash => $composableBuilder(
-    column: $table.passwordHash,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get salt => $composableBuilder(
-    column: $table.salt,
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5554,6 +6055,36 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
 
   ColumnFilters<String> get targetLevel => $composableBuilder(
     column: $table.targetLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsOnboarding => $composableBuilder(
+    column: $table.needsOnboarding,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get showReading => $composableBuilder(
+    column: $table.showReading,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get showMeaningVi => $composableBuilder(
+    column: $table.showMeaningVi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5652,18 +6183,8 @@ class $$UsersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get username => $composableBuilder(
-    column: $table.username,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get passwordHash => $composableBuilder(
-    column: $table.passwordHash,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get salt => $composableBuilder(
-    column: $table.salt,
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5674,6 +6195,36 @@ class $$UsersTableOrderingComposer
 
   ColumnOrderings<String> get targetLevel => $composableBuilder(
     column: $table.targetLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsOnboarding => $composableBuilder(
+    column: $table.needsOnboarding,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get showReading => $composableBuilder(
+    column: $table.showReading,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get showMeaningVi => $composableBuilder(
+    column: $table.showMeaningVi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5695,16 +6246,8 @@ class $$UsersTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get username =>
-      $composableBuilder(column: $table.username, builder: (column) => column);
-
-  GeneratedColumn<String> get passwordHash => $composableBuilder(
-    column: $table.passwordHash,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get salt =>
-      $composableBuilder(column: $table.salt, builder: (column) => column);
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
 
   GeneratedColumn<String> get displayName => $composableBuilder(
     column: $table.displayName,
@@ -5715,6 +6258,30 @@ class $$UsersTableAnnotationComposer
     column: $table.targetLevel,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get needsOnboarding => $composableBuilder(
+    column: $table.needsOnboarding,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get themeMode =>
+      $composableBuilder(column: $table.themeMode, builder: (column) => column);
+
+  GeneratedColumn<bool> get showReading => $composableBuilder(
+    column: $table.showReading,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get showMeaningVi => $composableBuilder(
+    column: $table.showMeaningVi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDirty =>
+      $composableBuilder(column: $table.isDirty, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -5828,40 +6395,56 @@ class $$UsersTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> username = const Value.absent(),
-                Value<String> passwordHash = const Value.absent(),
-                Value<String> salt = const Value.absent(),
+                Value<String> email = const Value.absent(),
                 Value<String> displayName = const Value.absent(),
                 Value<String> targetLevel = const Value.absent(),
+                Value<bool> needsOnboarding = const Value.absent(),
+                Value<String> themeMode = const Value.absent(),
+                Value<bool> showReading = const Value.absent(),
+                Value<bool> showMeaningVi = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UsersCompanion(
                 id: id,
-                username: username,
-                passwordHash: passwordHash,
-                salt: salt,
+                email: email,
                 displayName: displayName,
                 targetLevel: targetLevel,
+                needsOnboarding: needsOnboarding,
+                themeMode: themeMode,
+                showReading: showReading,
+                showMeaningVi: showMeaningVi,
+                updatedAt: updatedAt,
+                isDirty: isDirty,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                required String username,
-                required String passwordHash,
-                required String salt,
+                required String email,
                 required String displayName,
                 Value<String> targetLevel = const Value.absent(),
+                Value<bool> needsOnboarding = const Value.absent(),
+                Value<String> themeMode = const Value.absent(),
+                Value<bool> showReading = const Value.absent(),
+                Value<bool> showMeaningVi = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UsersCompanion.insert(
                 id: id,
-                username: username,
-                passwordHash: passwordHash,
-                salt: salt,
+                email: email,
                 displayName: displayName,
                 targetLevel: targetLevel,
+                needsOnboarding: needsOnboarding,
+                themeMode: themeMode,
+                showReading: showReading,
+                showMeaningVi: showMeaningVi,
+                updatedAt: updatedAt,
+                isDirty: isDirty,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -9003,6 +9586,8 @@ typedef $$LessonProgressTableCreateCompanionBuilder =
       Value<bool> kaiwaDone,
       Value<bool> readingDone,
       Value<DateTime> updatedAt,
+      Value<bool> isDirty,
+      Value<DateTime?> deletedAt,
       Value<int> rowid,
     });
 typedef $$LessonProgressTableUpdateCompanionBuilder =
@@ -9015,6 +9600,8 @@ typedef $$LessonProgressTableUpdateCompanionBuilder =
       Value<bool> kaiwaDone,
       Value<bool> readingDone,
       Value<DateTime> updatedAt,
+      Value<bool> isDirty,
+      Value<DateTime?> deletedAt,
       Value<int> rowid,
     });
 
@@ -9105,6 +9692,16 @@ class $$LessonProgressTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$UsersTableFilterComposer get userId {
     final $$UsersTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -9191,6 +9788,16 @@ class $$LessonProgressTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$UsersTableOrderingComposer get userId {
     final $$UsersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9266,6 +9873,12 @@ class $$LessonProgressTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDirty =>
+      $composableBuilder(column: $table.isDirty, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   $$UsersTableAnnotationComposer get userId {
     final $$UsersTableAnnotationComposer composer = $composerBuilder(
@@ -9352,6 +9965,8 @@ class $$LessonProgressTableTableManager
                 Value<bool> kaiwaDone = const Value.absent(),
                 Value<bool> readingDone = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LessonProgressCompanion(
                 id: id,
@@ -9362,6 +9977,8 @@ class $$LessonProgressTableTableManager
                 kaiwaDone: kaiwaDone,
                 readingDone: readingDone,
                 updatedAt: updatedAt,
+                isDirty: isDirty,
+                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9374,6 +9991,8 @@ class $$LessonProgressTableTableManager
                 Value<bool> kaiwaDone = const Value.absent(),
                 Value<bool> readingDone = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LessonProgressCompanion.insert(
                 id: id,
@@ -9384,6 +10003,8 @@ class $$LessonProgressTableTableManager
                 kaiwaDone: kaiwaDone,
                 readingDone: readingDone,
                 updatedAt: updatedAt,
+                isDirty: isDirty,
+                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9472,6 +10093,8 @@ typedef $$SrsCardsTableCreateCompanionBuilder = SrsCardsCompanion Function({
   Value<int> repetitions,
   required DateTime nextReviewAt,
   Value<DateTime> updatedAt,
+  Value<bool> isDirty,
+  Value<DateTime?> deletedAt,
   Value<int> rowid,
 });
 typedef $$SrsCardsTableUpdateCompanionBuilder = SrsCardsCompanion Function({
@@ -9484,6 +10107,8 @@ typedef $$SrsCardsTableUpdateCompanionBuilder = SrsCardsCompanion Function({
   Value<int> repetitions,
   Value<DateTime> nextReviewAt,
   Value<DateTime> updatedAt,
+  Value<bool> isDirty,
+  Value<DateTime?> deletedAt,
   Value<int> rowid,
 });
 
@@ -9555,6 +10180,16 @@ class $$SrsCardsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9631,6 +10266,16 @@ class $$SrsCardsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$UsersTableOrderingComposer get userId {
     final $$UsersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9696,6 +10341,12 @@ class $$SrsCardsTableAnnotationComposer
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
+  GeneratedColumn<bool> get isDirty =>
+      $composableBuilder(column: $table.isDirty, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   $$UsersTableAnnotationComposer get userId {
     final $$UsersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -9757,6 +10408,8 @@ class $$SrsCardsTableTableManager
                 Value<int> repetitions = const Value.absent(),
                 Value<DateTime> nextReviewAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SrsCardsCompanion(
                 id: id,
@@ -9768,6 +10421,8 @@ class $$SrsCardsTableTableManager
                 repetitions: repetitions,
                 nextReviewAt: nextReviewAt,
                 updatedAt: updatedAt,
+                isDirty: isDirty,
+                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9781,6 +10436,8 @@ class $$SrsCardsTableTableManager
                 Value<int> repetitions = const Value.absent(),
                 required DateTime nextReviewAt,
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SrsCardsCompanion.insert(
                 id: id,
@@ -9792,6 +10449,8 @@ class $$SrsCardsTableTableManager
                 repetitions: repetitions,
                 nextReviewAt: nextReviewAt,
                 updatedAt: updatedAt,
+                isDirty: isDirty,
+                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10016,6 +10675,8 @@ typedef $$ItemMasteryTableCreateCompanionBuilder =
       Value<bool> isDone,
       Value<bool> isFavorite,
       Value<DateTime> updatedAt,
+      Value<bool> isDirty,
+      Value<DateTime?> deletedAt,
       Value<int> rowid,
     });
 typedef $$ItemMasteryTableUpdateCompanionBuilder =
@@ -10027,6 +10688,8 @@ typedef $$ItemMasteryTableUpdateCompanionBuilder =
       Value<bool> isDone,
       Value<bool> isFavorite,
       Value<DateTime> updatedAt,
+      Value<bool> isDirty,
+      Value<DateTime?> deletedAt,
       Value<int> rowid,
     });
 
@@ -10088,6 +10751,16 @@ class $$ItemMasteryTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10154,6 +10827,16 @@ class $$ItemMasteryTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$UsersTableOrderingComposer get userId {
     final $$UsersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10206,6 +10889,12 @@ class $$ItemMasteryTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDirty =>
+      $composableBuilder(column: $table.isDirty, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   $$UsersTableAnnotationComposer get userId {
     final $$UsersTableAnnotationComposer composer = $composerBuilder(
@@ -10266,6 +10955,8 @@ class $$ItemMasteryTableTableManager
                 Value<bool> isDone = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemMasteryCompanion(
                 id: id,
@@ -10275,6 +10966,8 @@ class $$ItemMasteryTableTableManager
                 isDone: isDone,
                 isFavorite: isFavorite,
                 updatedAt: updatedAt,
+                isDirty: isDirty,
+                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10286,6 +10979,8 @@ class $$ItemMasteryTableTableManager
                 Value<bool> isDone = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemMasteryCompanion.insert(
                 id: id,
@@ -10295,6 +10990,8 @@ class $$ItemMasteryTableTableManager
                 isDone: isDone,
                 isFavorite: isFavorite,
                 updatedAt: updatedAt,
+                isDirty: isDirty,
+                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

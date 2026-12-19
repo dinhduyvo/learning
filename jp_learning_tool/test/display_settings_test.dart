@@ -20,6 +20,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 void main() {
   late AppDatabase db;
   late AuthRepository authRepo;
@@ -33,7 +35,11 @@ void main() {
         await File('assets/data/curriculum_ja_n5.json').readAsString();
     await SeedLoader(db).seedFromJsonString(seedJson);
 
-    authRepo = AuthRepository(db, SessionService());
+    authRepo = AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    );
     curriculumRepo = CurriculumRepository(db);
     studyRepo = StudyRepository(db);
   });
@@ -83,7 +89,7 @@ void main() {
         'LessonDetailScreen toggles readings & Vietnamese meanings across all 4 tabs',
         (tester) async {
       final user = await authRepo.register(
-        username: 'display_tester',
+        email: 'display_tester@example.com',
         password: 'password',
         displayName: 'Display Tester',
       );
@@ -186,7 +192,7 @@ void main() {
         'REQ-04: Toggling in HomeScreen and LessonDetailScreen stays in sync',
         (tester) async {
       final user = await authRepo.register(
-        username: 'sync_tester',
+        email: 'sync_tester@example.com',
         password: 'password',
         displayName: 'Sync Tester',
       );
@@ -223,7 +229,7 @@ void main() {
     testWidgets('VocabFlashcardSheet uses global toggles on front and back',
         (tester) async {
       final user = await authRepo.register(
-        username: 'vocab_sheet_tester',
+        email: 'vocab_sheet_tester@example.com',
         password: 'password',
         displayName: 'Vocab Tester',
       );
@@ -279,7 +285,7 @@ void main() {
     testWidgets('KanjiFlashcardSheet toggles back meaning and readings',
         (tester) async {
       final user = await authRepo.register(
-        username: 'kanji_fc_tester',
+        email: 'kanji_fc_tester@example.com',
         password: 'password',
         displayName: 'Kanji FC Tester',
       );
@@ -330,7 +336,7 @@ void main() {
         'REQ-05: KanjiWritingSheet hides meaning/readings and shows fallback when both off',
         (tester) async {
       final user = await authRepo.register(
-        username: 'kanji_write_tester',
+        email: 'kanji_write_tester@example.com',
         password: 'password',
         displayName: 'Kanji Write Tester',
       );

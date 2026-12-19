@@ -19,6 +19,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 void main() {
   late AppDatabase db;
   late AuthRepository authRepo;
@@ -32,7 +34,11 @@ void main() {
         await File('assets/data/curriculum_ja_n5.json').readAsString();
     await SeedLoader(db).seedFromJsonString(seedJson);
 
-    authRepo = AuthRepository(db, SessionService());
+    authRepo = AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    );
     curriculumRepo = CurriculumRepository(db);
     studyRepo = StudyRepository(db);
   });
@@ -167,19 +173,21 @@ void main() {
       rawDb.close();
     }
 
-    // Open with AppDatabase (schemaVersion 3) to trigger v2 -> v3 migration.
+    // Open with AppDatabase (schemaVersion 6) to trigger v2 -> v6 migration.
     final migratedDb = AppDatabase(NativeDatabase(dbFile));
     try {
       final repo = StudyRepository(migratedDb);
-      final progressMap = await repo.getProgressMap('u1');
-      expect(progressMap['l1']?.status, 'in_progress');
-      expect(progressMap['l1']?.quizScore, 85);
-      expect(progressMap['l1']?.kaiwaDone, false);
+      // v6 clean cutover clears legacy user-owned tables.
+      expect(await migratedDb.select(migratedDb.lessonProgress).get(), isEmpty);
+      expect(await migratedDb.select(migratedDb.srsCards).get(), isEmpty);
 
-      final srsRows = await migratedDb.select(migratedDb.srsCards).get();
-      expect(srsRows.length, 1);
-      expect(srsRows.first.id, 'srs1');
-      expect(srsRows.first.repetitions, 2);
+      await migratedDb.into(migratedDb.users).insert(
+            UsersCompanion.insert(
+              id: 'u1',
+              email: 'mig_user@example.com',
+              displayName: 'Migration User',
+            ),
+          );
 
       // Verify item_mastery table works after migration.
       await migratedDb.into(migratedDb.vocabItems).insert(
@@ -210,7 +218,7 @@ void main() {
   test('StudyRepository auto-completes lesson when all 4 sections are done and reverts on unmark',
       () async {
     final user = await authRepo.register(
-      username: 'section_tester',
+      email: 'section_tester@example.com',
       password: 'password',
       displayName: 'Section Tester',
     );
@@ -307,7 +315,7 @@ void main() {
 
   test('INV-1: Empty sections default to done without user action', () async {
     final user = await authRepo.register(
-      username: 'empty_section_tester',
+      email: 'empty_section_tester@example.com',
       password: 'password',
       displayName: 'Empty Section Tester',
     );
@@ -354,7 +362,7 @@ void main() {
   testWidgets('LessonDetailScreen toggles all 4 sections, auto-completes, and has no manual complete button',
       (tester) async {
     final user = await authRepo.register(
-      username: 'widget_section_tester',
+      email: 'widget_section_tester@example.com',
       password: 'password',
       displayName: 'Widget Section Tester',
     );
@@ -515,7 +523,7 @@ void main() {
   testWidgets('VocabFlashcardSheet and KanjiFlashcardSheet toggle mastery and sync lesson section status',
       (tester) async {
     final user = await authRepo.register(
-      username: 'flashcard_mastery_tester',
+      email: 'flashcard_mastery_tester@example.com',
       password: 'password',
       displayName: 'Flashcard Mastery Tester',
     );

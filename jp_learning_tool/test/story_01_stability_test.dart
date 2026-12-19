@@ -25,6 +25,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 class _ToggleableFailCurriculumRepo extends CurriculumRepository {
   bool shouldFail = true;
   _ToggleableFailCurriculumRepo(super.db);
@@ -86,7 +88,11 @@ void main() {
         await File('assets/data/curriculum_ja_n5.json').readAsString();
     await SeedLoader(db).seedFromJsonString(seedJson);
 
-    authRepo = AuthRepository(db, SessionService());
+    authRepo = AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    );
     curriculumRepo = CurriculumRepository(db);
     studyRepo = StudyRepository(db);
     displaySettings = DisplaySettingsController();
@@ -173,7 +179,7 @@ void main() {
     testWidgets('HomeScreen shows error + Retry and recovers when retried',
         (tester) async {
       final user = await authRepo.register(
-        username: 'home_err_user',
+        email: 'home_err_user@example.com',
         password: 'password123',
         displayName: 'Tester',
       );
@@ -220,7 +226,7 @@ void main() {
         'LessonDetailScreen shows error + Retry and recovers when retried',
         (tester) async {
       final user = await authRepo.register(
-        username: 'lesson_err_user',
+        email: 'lesson_err_user@example.com',
         password: 'password123',
         displayName: 'Tester',
       );
@@ -263,7 +269,7 @@ void main() {
         'VocabFlashcardSheet ignores double-tap SRS while in flight and rolls back favorite on error',
         (tester) async {
       final user = await authRepo.register(
-        username: 'srs_lock_user',
+        email: 'srs_lock_user@example.com',
         password: 'password123',
         displayName: 'Tester',
       );

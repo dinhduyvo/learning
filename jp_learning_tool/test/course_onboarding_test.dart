@@ -16,6 +16,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 class _FailingCurriculumRepository extends CurriculumRepository {
   _FailingCurriculumRepository(super.db);
 
@@ -26,7 +28,8 @@ class _FailingCurriculumRepository extends CurriculumRepository {
 }
 
 class _FailingSaveAuthRepository extends AuthRepository {
-  _FailingSaveAuthRepository(super.db, super.session);
+  _FailingSaveAuthRepository(super.db, super.session)
+      : super(gateway: FakeAuthGateway());
 
   @override
   Future<User> completeCourseOnboarding(String userId, String level) async {
@@ -61,7 +64,7 @@ void main() {
     await SeedLoader(db).seedFromJsonStrings(await loadAllSeedJsons());
 
     session = SessionService();
-    authRepo = AuthRepository(db, session);
+    authRepo = AuthRepository(db, session, gateway: FakeAuthGateway());
     curriculumRepo = CurriculumRepository(db);
     studyRepo = StudyRepository(db);
     displaySettings = DisplaySettingsController();
@@ -94,8 +97,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'Tên đăng nhập'),
-      'newlearner',
+      find.widgetWithText(TextField, 'Email'),
+      'newlearner@example.com',
     );
     await tester.enterText(
       find.widgetWithText(TextField, 'Mật khẩu'),
@@ -151,7 +154,7 @@ void main() {
       'REQ-03: App restart while needsCourseOnboarding is true resumes at CourseOnboardingScreen',
       (tester) async {
     final user = await authRepo.register(
-      username: 'pendinguser',
+      email: 'pendinguser@example.com',
       password: 'password123',
       displayName: 'Pending User',
     );
@@ -177,7 +180,7 @@ void main() {
       'REQ-04: Existing user logging in bypasses CourseOnboardingScreen and opens HomeScreen',
       (tester) async {
     final user = await authRepo.register(
-      username: 'existinguser',
+      email: 'existinguser@example.com',
       password: 'password123',
       displayName: 'Existing User',
     );
@@ -188,8 +191,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'Tên đăng nhập'),
-      'existinguser',
+      find.widgetWithText(TextField, 'Email'),
+      'existinguser@example.com',
     );
     await tester.enterText(
       find.widgetWithText(TextField, 'Mật khẩu'),
@@ -208,7 +211,7 @@ void main() {
       'Error handling: shows load error with retry and surfaces save error',
       (tester) async {
     final user = await authRepo.register(
-      username: 'erruser',
+      email: 'erruser@example.com',
       password: 'password123',
       displayName: 'Error User',
     );

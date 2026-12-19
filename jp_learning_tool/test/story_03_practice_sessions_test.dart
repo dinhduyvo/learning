@@ -19,6 +19,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 class _FailingRestoreStudyRepository extends StudyRepository {
   _FailingRestoreStudyRepository(super.db);
 
@@ -38,10 +40,8 @@ Future<AppDatabase> _createSeededTestDb() async {
   await db.into(db.users).insert(
         UsersCompanion.insert(
           id: 'u1',
-          username: 'tester',
+          email: 'tester@example.com',
           displayName: 'Tester',
-          passwordHash: 'hash',
-          salt: 'salt',
           targetLevel: const Value('N5'),
         ),
       );
@@ -358,7 +358,11 @@ void main() {
         addTearDown(db.close);
         final studyRepo = StudyRepository(db);
         final curriculumRepo = CurriculumRepository(db);
-        final authRepo = AuthRepository(db, SessionService());
+        final authRepo = AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    );
         final detail = await curriculumRepo.getLessonDetail('l1');
         final masteryCalls = <(String, bool)>[];
 

@@ -25,6 +25,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 void main() {
   late AppDatabase db;
   late AuthRepository authRepo;
@@ -41,7 +43,11 @@ void main() {
           await File('assets/data/curriculum_ja_n4.json').readAsString(),
     });
 
-    authRepo = AuthRepository(db, SessionService());
+    authRepo = AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    );
     curriculumRepo = CurriculumRepository(db);
     studyRepo = StudyRepository(db);
   });
@@ -68,17 +74,17 @@ void main() {
   test('AuthRepository registers, rejects duplicates, logs in, and logs out',
       () async {
     final user = await authRepo.register(
-      username: 'Minh',
+      email: 'Minh@example.com',
       password: 'secret',
       displayName: 'Minh Nguyen',
       targetLevel: 'N5',
     );
-    expect(user.username, 'minh');
+    expect(user.email, 'minh@example.com');
     expect((await authRepo.getCurrentUser())?.id, user.id);
 
     await expectLater(
       () => authRepo.register(
-        username: 'minh',
+        email: 'minh@example.com',
         password: 'secret',
         displayName: 'Dup',
       ),
@@ -88,14 +94,15 @@ void main() {
     await authRepo.logout();
     expect(await authRepo.getCurrentUser(), isNull);
 
-    final loggedIn = await authRepo.login(username: 'MINH', password: 'secret');
+    final loggedIn =
+        await authRepo.login(email: 'MINH@example.com', password: 'secret');
     expect(loggedIn.id, user.id);
   });
 
   test('StudyRepository tracks lesson progress and SRS reviews per user',
       () async {
     final user = await authRepo.register(
-      username: 'learner',
+      email: 'learner@example.com',
       password: 'password',
       displayName: 'Learner',
     );
@@ -123,7 +130,7 @@ void main() {
   test('StudyRepository tracks kanji SRS reviews and due kanji items',
       () async {
     final user = await authRepo.register(
-      username: 'kanji_learner',
+      email: 'kanji_learner@example.com',
       password: 'password',
       displayName: 'Kanji Learner',
     );
@@ -170,7 +177,7 @@ void main() {
   testWidgets('KanjiWritingSheet supports hint, reveal, and SRS rating',
       (tester) async {
     final user = await authRepo.register(
-      username: 'writer',
+      email: 'writer@example.com',
       password: 'password',
       displayName: 'Writer',
     );
@@ -231,7 +238,7 @@ void main() {
   testWidgets('LessonDetailScreen Tab 3 launches KanjiWritingSheet',
       (tester) async {
     final user = await authRepo.register(
-      username: 'tab_tester',
+      email: 'tab_tester@example.com',
       password: 'password',
       displayName: 'Tab Tester',
     );
@@ -277,7 +284,7 @@ void main() {
   testWidgets('KanjiWritingSheet canvas supports draw, undo, and clear',
       (tester) async {
     final user = await authRepo.register(
-      username: 'drawer',
+      email: 'drawer@example.com',
       password: 'password',
       displayName: 'Drawer',
     );
@@ -373,7 +380,7 @@ void main() {
       'HomeScreen shows caught-up state and launches due Kanji review with refresh',
       (tester) async {
     final user = await authRepo.register(
-      username: 'home_tester',
+      email: 'home_tester@example.com',
       password: 'password',
       displayName: 'Home Tester',
       targetLevel: 'N5',
@@ -496,7 +503,7 @@ void main() {
     KanjiStrokeService.instance.loadFromJsonString(raw!);
 
     final user = await authRepo.register(
-      username: 'grader_tester',
+      email: 'grader_tester@example.com',
       password: 'password',
       displayName: 'Grader Tester',
     );
@@ -568,7 +575,7 @@ void main() {
     addTearDown(() => JapaneseTtsService.instance.speakerOverride = null);
 
     final user = await authRepo.register(
-      username: 'audio_tester',
+      email: 'audio_tester@example.com',
       password: 'password',
       displayName: 'Audio Tester',
     );
@@ -638,7 +645,7 @@ void main() {
     KanjiStrokeService.instance.loadFromJsonString(raw!);
 
     final user = await authRepo.register(
-      username: 'stylus_tester',
+      email: 'stylus_tester@example.com',
       password: 'password',
       displayName: 'Stylus Tester',
     );
@@ -822,16 +829,9 @@ void main() {
         await File('assets/data/curriculum_ja_n5.json').readAsString();
     await SeedLoader(migratedDb).seedFromJsonString(seedJson);
 
-    final progress = await (migratedDb.select(migratedDb.lessonProgress)
-          ..where((p) => p.userId.equals('u1')))
-        .getSingle();
-    expect(progress.status, 'completed');
-    expect(progress.quizScore, 95);
-
-    final srs = await (migratedDb.select(migratedDb.srsCards)
-          ..where((c) => c.userId.equals('u1')))
-        .getSingle();
-    expect(srs.itemId, 'n5_01_v01');
+    // v6 clean cutover wipes legacy user-owned tables while preserving curriculum.
+    expect(await migratedDb.select(migratedDb.lessonProgress).get(), isEmpty);
+    expect(await migratedDb.select(migratedDb.srsCards).get(), isEmpty);
 
     final migratedRepo = CurriculumRepository(migratedDb);
     final detail = await migratedRepo.getLessonDetail('n5_01');
@@ -902,7 +902,7 @@ void main() {
   testWidgets('AC-01: LessonDetailScreen displays 4th Kaiwa tab and opens KaiwaSheet',
       (tester) async {
     final user = await authRepo.register(
-      username: 'kaiwa_tab_tester',
+      email: 'kaiwa_tab_tester@example.com',
       password: 'password',
       displayName: 'Kaiwa Tab Tester',
     );

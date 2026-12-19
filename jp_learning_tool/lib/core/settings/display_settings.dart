@@ -8,9 +8,29 @@ class DisplaySettingsController extends ChangeNotifier {
 
   bool _showReading = true;
   bool _showMeaningVi = true;
+  void Function(bool showReading, bool showMeaningVi)? onSettingsChanged;
+
+  DisplaySettingsController({this.onSettingsChanged});
 
   bool get showReading => _showReading;
   bool get showMeaningVi => _showMeaningVi;
+
+  /// Applies remote profile preferences locally without re-triggering cloud sync.
+  Future<void> applyRemoteSettings({
+    required bool showReading,
+    required bool showMeaningVi,
+  }) async {
+    _showReading = showReading;
+    _showMeaningVi = showMeaningVi;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_showReadingKey, _showReading);
+      await prefs.setBool(_showMeaningViKey, _showMeaningVi);
+    } catch (_) {
+      // Keep in-memory state if disk write fails.
+    }
+  }
 
   /// Loads persisted preferences, falling back to `true` on any read error.
   Future<void> load() async {
@@ -29,6 +49,7 @@ class DisplaySettingsController extends ChangeNotifier {
   Future<void> toggleReading() async {
     _showReading = !_showReading;
     notifyListeners();
+    onSettingsChanged?.call(_showReading, _showMeaningVi);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_showReadingKey, _showReading);
@@ -41,6 +62,7 @@ class DisplaySettingsController extends ChangeNotifier {
   Future<void> toggleMeaningVi() async {
     _showMeaningVi = !_showMeaningVi;
     notifyListeners();
+    onSettingsChanged?.call(_showReading, _showMeaningVi);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_showMeaningViKey, _showMeaningVi);
