@@ -5,6 +5,8 @@ import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/furigana_text.dart';
 import '../../../core/widgets/japanese_audio_button.dart';
+import '../../../core/widgets/status_badge.dart';
+import '../../../core/widgets/study_sheet_header.dart';
 
 /// Full-height bottom drawer displaying Kanji details, On/Kun readings,
 /// related vocabulary/sentence examples, and "Học thêm" / "Đã thuộc" actions.
@@ -134,7 +136,9 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final settings = DisplaySettingsScope.of(context);
-    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+    final doneColor = AppPalette.matchaFor(theme.brightness);
+    final vocabAccent = AppPalette.amberFor(theme.brightness);
+    final sentenceAccent = AppPalette.slateTealFor(theme.brightness);
     final kanji = widget.kanji;
 
     final vocabExamples = _collectVocabExamples();
@@ -146,55 +150,10 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Drag handle + Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
-              child: Column(
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: colors.outline,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Chi tiết Kanji',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              widget.lessonTitle,
-                              style: theme.textTheme.bodySmall,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const DisplayToggleButtons(),
-                      IconButton(
-                        tooltip: 'Đóng',
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            StudySheetHeader(
+              title: 'Chi tiết Kanji',
+              subtitle: widget.lessonTitle,
             ),
-            const Divider(height: 1),
 
             // Scrollable detail body
             Expanded(
@@ -204,7 +163,7 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: 0.10),
+                      color: colors.primary.withValues(alpha: isDark ? 0.10 : 0.07),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: colors.primary.withValues(alpha: 0.25),
@@ -215,50 +174,7 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
                       children: [
                         Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: widget.isMastered
-                                    ? doneColor.withValues(alpha: 0.16)
-                                    : colors.surface,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: widget.isMastered
-                                      ? doneColor
-                                      : colors.outline,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    widget.isMastered
-                                        ? Icons.check_circle_rounded
-                                        : Icons.school_outlined,
-                                    size: 14,
-                                    color: widget.isMastered
-                                        ? doneColor
-                                        : colors.onSurface,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    widget.isMastered
-                                        ? 'Đã thuộc'
-                                        : 'Cần học thêm',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: widget.isMastered
-                                          ? doneColor
-                                          : colors.onSurface,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            StatusBadge(isMastered: widget.isMastered),
                             const Spacer(),
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -411,8 +327,7 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: colors.surfaceContainerHighest
-                            .withValues(alpha: 0.45),
+                        color: colors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -427,7 +342,7 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
                         readings: widget.readings,
                         showReading: settings.showReading,
                         showVi: settings.showMeaningVi,
-                        accentColor: colors.primary,
+                        accentColor: vocabAccent,
                       ),
                       if (i + 1 < vocabExamples.length ||
                           kaiwaExamples.isNotEmpty)
@@ -440,7 +355,7 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
                         readings: widget.readings,
                         showReading: settings.showReading,
                         showVi: settings.showMeaningVi,
-                        accentColor: colors.secondary,
+                        accentColor: sentenceAccent,
                       ),
                       if (i + 1 < kaiwaExamples.length)
                         const SizedBox(height: 10),
@@ -472,7 +387,7 @@ class _KanjiDetailSheetState extends State<KanjiDetailSheet> {
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: doneColor,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppPalette.onAccent(doneColor),
                       ),
                       onPressed:
                           _isSaving ? null : () => _handleSetMastered(true),

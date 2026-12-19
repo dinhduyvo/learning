@@ -7,6 +7,9 @@ import '../../../core/db/app_database.dart';
 import '../../../core/kanji/kanji_stroke_service.dart';
 import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/srs_action_bar.dart';
+import '../../../core/widgets/study_completion_card.dart';
+import '../../../core/widgets/study_sheet_header.dart';
 import '../../../repositories/study_repository.dart';
 
 /// Modal bottom sheet for offline freehand Kanji writing practice with SM-2 SRS.
@@ -231,55 +234,21 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Drag handle
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: colors.outline,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
+            StudySheetHeader(
+              title: 'Luyện viết Kanji (SRS)',
+              subtitle: widget.title,
+              showDivider: false,
             ),
-            const SizedBox(height: 14),
-
-            // Header
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Luyện viết Kanji (SRS)',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        widget.title,
-                        style: theme.textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                const DisplayToggleButtons(),
-                IconButton(
-                  tooltip: 'Đóng',
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
 
             if (widget.kanji.isEmpty)
               Padding(
@@ -291,11 +260,12 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                 ),
               )
             else if (_isFinished)
-              _CompletionSummary(
-                reviewedCount: _reviewedCount,
-                isDark: isDark,
+              StudyCompletionCard(
+                title: 'Hoàn thành phiên ôn viết!',
+                subtitle:
+                    'Bạn đã ghi nhận $_reviewedCount chữ Kanji vào lịch ôn tập SRS.',
                 onRestart: _restart,
-                onClose: () => Navigator.of(context).pop(),
+                onDone: () => Navigator.of(context).pop(),
               )
             else ...[
               // Progress indicator
@@ -456,7 +426,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: (isDark ? AppPalette.amberSoft : AppPalette.amber)
-                        .withValues(alpha: 0.14),
+                        .withValues(alpha: isDark ? 0.14 : 0.08),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: (isDark ? AppPalette.amberSoft : AppPalette.amber)
@@ -537,7 +507,7 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                     decoration: BoxDecoration(
                       color:
                           (isDark ? AppPalette.matchaSoft : AppPalette.matcha)
-                              .withValues(alpha: 0.14),
+                              .withValues(alpha: isDark ? 0.14 : 0.08),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color:
@@ -593,34 +563,25 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
                   ),
                   const SizedBox(height: 8),
                 ],
-                Text(
-                  'Mức độ ghi nhớ của bạn?',
-                  style: theme.textTheme.bodySmall,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _KanjiSrsRatingButton(
-                        label: 'Viết lại',
-                        color: colors.primary,
-                        onTap: _isSubmitting ? null : _retryCurrentKanji,
-                      ),
+                SrsActionBar(
+                  actions: [
+                    SrsActionOption(
+                      label: 'Viết lại',
+                      color: colors.primary,
+                      onTap: _isSubmitting ? null : _retryCurrentKanji,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _KanjiSrsRatingButton(
-                        label: 'Đã thuộc',
-                        color:
-                            isDark ? AppPalette.matchaSoft : AppPalette.matcha,
-                        onTap: _isSubmitting ? null : () => _rateCard(5),
-                      ),
+                    SrsActionOption(
+                      label: 'Đã thuộc',
+                      color: AppPalette.matchaFor(theme.brightness),
+                      onTap: _isSubmitting ? null : () => _rateCard(5),
                     ),
                   ],
                 ),
               ],
             ],
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -900,6 +861,7 @@ class _GenkouyoushiCanvasState extends State<_GenkouyoushiCanvas> {
                                 referenceStrokes: widget.referenceStrokes!,
                                 completedCount: widget.strokes.length,
                                 activeColor: colors.primary,
+                                surfaceColor: colors.surface,
                               ),
                             ),
                           )
@@ -1092,120 +1054,17 @@ class _StrokePainter extends CustomPainter {
   bool shouldRepaint(covariant _StrokePainter oldDelegate) => true;
 }
 
-class _CompletionSummary extends StatelessWidget {
-  final int reviewedCount;
-  final bool isDark;
-  final VoidCallback onRestart;
-  final VoidCallback onClose;
-
-  const _CompletionSummary({
-    required this.reviewedCount,
-    required this.isDark,
-    required this.onRestart,
-    required this.onClose,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final accent = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
-
-    return Container(
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accent.withValues(alpha: 0.35)),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.celebration_rounded,
-            size: 48,
-            color: accent,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Hoàn thành phiên ôn viết!',
-            style: theme.textTheme.titleLarge,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Bạn đã ghi nhận $reviewedCount chữ Kanji vào lịch ôn tập SRS.',
-            style: theme.textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onRestart,
-                  child: const Text('Ôn lại'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton(
-                  onPressed: onClose,
-                  child: const Text('Xong'),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _KanjiSrsRatingButton extends StatelessWidget {
-  final String label;
-  final Color color;
-  final VoidCallback? onTap;
-
-  const _KanjiSrsRatingButton({
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.45)),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.w700,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-
 class _StrokeOrderHintPainter extends CustomPainter {
   final List<List<Offset>> referenceStrokes;
   final int completedCount;
   final Color activeColor;
+  final Color surfaceColor;
 
   const _StrokeOrderHintPainter({
     required this.referenceStrokes,
     required this.completedCount,
     required this.activeColor,
+    required this.surfaceColor,
   });
 
   @override
@@ -1280,20 +1139,23 @@ class _StrokeOrderHintPainter extends CustomPainter {
           start.dy.clamp(10.0, size.height - 10.0),
         );
         final radius = isActive ? 8.5 : 7.0;
+        final badgeBg = isActive
+            ? activeColor
+            : Color.alphaBlend(
+                activeColor.withValues(alpha: 0.45),
+                surfaceColor,
+              );
         canvas.drawCircle(
           clampedCenter,
           radius,
-          Paint()
-            ..color = isActive
-                ? activeColor
-                : activeColor.withValues(alpha: 0.45),
+          Paint()..color = badgeBg,
         );
 
         final tp = TextPainter(
           text: TextSpan(
             text: '${i + 1}',
             style: TextStyle(
-              color: Colors.white,
+              color: AppPalette.onAccent(badgeBg),
               fontSize: isActive ? 10 : 8.5,
               fontWeight: FontWeight.w800,
               height: 1.0,
@@ -1316,6 +1178,7 @@ class _StrokeOrderHintPainter extends CustomPainter {
   bool shouldRepaint(covariant _StrokeOrderHintPainter oldDelegate) {
     return oldDelegate.referenceStrokes != referenceStrokes ||
         oldDelegate.completedCount != completedCount ||
-        oldDelegate.activeColor != activeColor;
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.surfaceColor != surfaceColor;
   }
 }

@@ -5,6 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/favorite_icon_button.dart';
+import '../../../core/widgets/srs_action_bar.dart';
+import '../../../core/widgets/study_completion_card.dart';
+import '../../../core/widgets/study_sheet_header.dart';
 import '../../../repositories/study_repository.dart';
 
 /// Modal bottom sheet for reviewing a lesson's Kanji items as flip flashcards.
@@ -175,61 +179,37 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
     final total = widget.kanji.length;
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 14),
-                decoration: BoxDecoration(
-                  color: colors.outline,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
-            Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StudySheetHeader(
+            title: 'Flashcard Kanji',
+            subtitle: widget.lessonTitle,
+            showDivider: false,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Flashcard Kanji',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        widget.lessonTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                const DisplayToggleButtons(),
-                IconButton(
-                  tooltip: 'Đóng',
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
-                ),
+                if (widget.kanji.isEmpty)
+                  _buildEmptyCard(theme, colors)
+                else if (_isFinished)
+                  StudyCompletionCard(
+                    title: 'Hoàn thành phiên ôn Kanji!',
+                    subtitle:
+                        'Bạn đã ôn $_reviewedCount chữ Kanji và cập nhật lịch nhắc SRS.',
+                    onRestart: _restart,
+                    onDone: () => Navigator.of(context).pop(),
+                  )
+                else
+                  _buildFlashcardArea(theme, colors, isDark, total),
               ],
             ),
-            const SizedBox(height: 12),
-            if (widget.kanji.isEmpty)
-              _buildEmptyCard(theme, colors)
-            else if (_isFinished)
-              _buildFinishedCard(theme, isDark)
-            else
-              _buildFlashcardArea(theme, colors, isDark, total),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -238,7 +218,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+        color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: colors.outline),
       ),
@@ -261,53 +241,6 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
           FilledButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('Đóng'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFinishedCard(ThemeData theme, bool isDark) {
-    final matcha = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: matcha.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: matcha.withValues(alpha: 0.35)),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.celebration_rounded, size: 48, color: matcha),
-          const SizedBox(height: 12),
-          Text(
-            'Hoàn thành phiên ôn Kanji!',
-            style: theme.textTheme.titleLarge,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Bạn đã ôn $_reviewedCount chữ Kanji và cập nhật lịch nhắc SRS.',
-            style: theme.textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _restart,
-                  child: const Text('Ôn lại'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Xong'),
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -346,7 +279,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
               ),
             ),
             const SizedBox(width: 6),
-            _KanjiFavoriteIconButton(
+            FavoriteIconButton(
               isFavorite: _favoriteIds.contains(item.id),
               onTap: _toggleCurrentFavorite,
             ),
@@ -377,23 +310,16 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
           ),
         ),
         const SizedBox(height: 16),
-        Text(
-          'Mức độ ghi nhớ của bạn?',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall,
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            _RateButton(
+        SrsActionBar(
+          actions: [
+            SrsActionOption(
               label: 'Chưa thuộc',
-              color: isDark ? AppPalette.sakuraSoft : AppPalette.sakura,
+              color: AppPalette.sakuraFor(theme.brightness),
               onTap: () => _rateAndNext(1, false),
             ),
-            const SizedBox(width: 10),
-            _RateButton(
+            SrsActionOption(
               label: 'Đã thuộc',
-              color: isDark ? AppPalette.matchaSoft : AppPalette.matcha,
+              color: AppPalette.matchaFor(theme.brightness),
               onTap: () => _rateAndNext(5, true),
             ),
           ],
@@ -525,72 +451,6 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _KanjiFavoriteIconButton extends StatelessWidget {
-  final bool isFavorite;
-  final VoidCallback onTap;
-
-  const _KanjiFavoriteIconButton({
-    required this.isFavorite,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final favColor = isDark ? AppPalette.sakuraSoft : AppPalette.sakura;
-
-    return IconButton(
-      tooltip: isFavorite ? 'Bỏ yêu thích' : 'Yêu thích để học lại sau',
-      onPressed: onTap,
-      visualDensity: VisualDensity.compact,
-      icon: Icon(
-        isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-        color: isFavorite ? favColor : Theme.of(context).colorScheme.outline,
-        size: 22,
-      ),
-    );
-  }
-}
-
-class _RateButton extends StatelessWidget {
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _RateButton({
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: color.withValues(alpha: 0.38)),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-            ),
-          ),
-        ),
       ),
     );
   }

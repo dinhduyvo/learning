@@ -300,12 +300,12 @@ class _AuthScreenState extends State<AuthScreen> {
                               FilledButton(
                                 onPressed: _isLoading ? null : _submit,
                                 child: _isLoading
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         height: 20,
                                         width: 20,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2.2,
-                                          color: Colors.white,
+                                          color: colors.onPrimary,
                                         ),
                                       )
                                     : Text(

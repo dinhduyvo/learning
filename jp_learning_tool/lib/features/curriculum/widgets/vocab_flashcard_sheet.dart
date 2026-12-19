@@ -5,8 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/favorite_icon_button.dart';
 import '../../../core/widgets/furigana_text.dart';
 import '../../../core/widgets/japanese_audio_button.dart';
+import '../../../core/widgets/srs_action_bar.dart';
+import '../../../core/widgets/study_completion_card.dart';
+import '../../../core/widgets/study_sheet_header.dart';
 import '../../../repositories/study_repository.dart';
 
 class VocabFlashcardSheet extends StatefulWidget {
@@ -176,65 +180,29 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Drag handle
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: colors.outline,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Header
-            Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StudySheetHeader(
+            title: 'Flashcard Từ vựng (SRS)',
+            subtitle: widget.lessonTitle,
+            showDivider: false,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Flashcard Từ vựng (SRS)',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        widget.lessonTitle,
-                        style: theme.textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                const DisplayToggleButtons(),
-                IconButton(
-                  tooltip: 'Đóng',
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
 
             if (widget.vocab.isEmpty) ...[
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+                  color: colors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: colors.outline),
                 ),
@@ -262,55 +230,12 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                 ),
               ),
             ] else if (_isFinished) ...[
-              Container(
-                padding: const EdgeInsets.all(28),
-                decoration: BoxDecoration(
-                  color: (isDark ? AppPalette.matchaSoft : AppPalette.matcha)
-                      .withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: (isDark ? AppPalette.matchaSoft : AppPalette.matcha)
-                        .withValues(alpha: 0.35),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.celebration_rounded,
-                      size: 48,
-                      color: isDark ? AppPalette.matchaSoft : AppPalette.matcha,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Hoàn thành phiên ôn tập!',
-                      style: theme.textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Bạn đã ghi nhận $_reviewedCount thẻ vào lịch ôn tập SRS.',
-                      style: theme.textTheme.bodySmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: _restart,
-                            child: const Text('Ôn lại'),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: const Text('Xong'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              StudyCompletionCard(
+                title: 'Hoàn thành phiên ôn tập!',
+                subtitle:
+                    'Bạn đã ghi nhận $_reviewedCount thẻ vào lịch ôn tập SRS.',
+                onRestart: _restart,
+                onDone: () => Navigator.of(context).pop(),
               ),
             ] else ...[
               // Progress indicator
@@ -333,7 +258,7 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                     ),
                   ),
                   const SizedBox(width: 6),
-                  _FavoriteIconButton(
+                  FavoriteIconButton(
                     isFavorite:
                         _favoriteIds.contains(widget.vocab[_currentIndex].id),
                     onTap: _toggleCurrentFavorite,
@@ -378,68 +303,25 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
               const SizedBox(height: 18),
 
               // Action Controls
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Mức độ ghi nhớ của bạn?',
-                    style: theme.textTheme.bodySmall,
-                    textAlign: TextAlign.center,
+              SrsActionBar(
+                actions: [
+                  SrsActionOption(
+                    label: 'Chưa thuộc',
+                    color: colors.error,
+                    onTap: () => _rateCard(1, false),
                   ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _SrsRatingButton(
-                          label: 'Chưa thuộc',
-                          color: colors.error,
-                          onTap: () => _rateCard(1, false),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _SrsRatingButton(
-                          label: 'Đã thuộc',
-                          color: isDark
-                              ? AppPalette.matchaSoft
-                              : AppPalette.matcha,
-                          onTap: () => _rateCard(5, true),
-                        ),
-                      ),
-                    ],
+                  SrsActionOption(
+                    label: 'Đã thuộc',
+                    color: AppPalette.matchaFor(theme.brightness),
+                    onTap: () => _rateCard(5, true),
                   ),
                 ],
               ),
             ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FavoriteIconButton extends StatelessWidget {
-  final bool isFavorite;
-  final VoidCallback onTap;
-
-  const _FavoriteIconButton({
-    required this.isFavorite,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final favColor = isDark ? AppPalette.sakuraSoft : AppPalette.sakura;
-
-    return IconButton(
-      tooltip: isFavorite ? 'Bỏ yêu thích' : 'Yêu thích để học lại sau',
-      onPressed: onTap,
-      visualDensity: VisualDensity.compact,
-      icon: Icon(
-        isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-        color: isFavorite ? favColor : Theme.of(context).colorScheme.outline,
-        size: 22,
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -650,43 +532,6 @@ class _FlashcardBack extends StatelessWidget {
               ),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SrsRatingButton extends StatelessWidget {
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _SrsRatingButton({
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.45)),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.w700,
-            fontSize: 13,
-          ),
         ),
       ),
     );

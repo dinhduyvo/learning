@@ -5,6 +5,8 @@ import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/furigana_text.dart';
 import '../../../core/widgets/japanese_audio_button.dart';
+import '../../../core/widgets/status_badge.dart';
+import '../../../core/widgets/study_sheet_header.dart';
 
 /// Full-height bottom drawer displaying vocabulary details, contextual example,
 /// and "Học thêm" / "Đã thuộc" mastery actions.
@@ -66,7 +68,8 @@ class _VocabDetailSheetState extends State<VocabDetailSheet> {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final settings = DisplaySettingsScope.of(context);
-    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+    final doneColor = AppPalette.matchaFor(theme.brightness);
+    final exampleAccent = AppPalette.amberFor(theme.brightness);
 
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.85,
@@ -74,55 +77,10 @@ class _VocabDetailSheetState extends State<VocabDetailSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Drag handle + Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
-              child: Column(
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: colors.outline,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Chi tiết từ vựng',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              lessonTitle,
-                              style: theme.textTheme.bodySmall,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const DisplayToggleButtons(),
-                      IconButton(
-                        tooltip: 'Đóng',
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            StudySheetHeader(
+              title: 'Chi tiết từ vựng',
+              subtitle: lessonTitle,
             ),
-            const Divider(height: 1),
 
             // Scrollable detail body
             Expanded(
@@ -132,7 +90,7 @@ class _VocabDetailSheetState extends State<VocabDetailSheet> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: 0.10),
+                      color: colors.primary.withValues(alpha: isDark ? 0.10 : 0.07),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: colors.primary.withValues(alpha: 0.25),
@@ -143,47 +101,7 @@ class _VocabDetailSheetState extends State<VocabDetailSheet> {
                       children: [
                         Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isMastered
-                                    ? doneColor.withValues(alpha: 0.16)
-                                    : colors.surface,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color:
-                                      isMastered ? doneColor : colors.outline,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    isMastered
-                                        ? Icons.check_circle_rounded
-                                        : Icons.school_outlined,
-                                    size: 14,
-                                    color: isMastered
-                                        ? doneColor
-                                        : colors.onSurface,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    isMastered ? 'Đã thuộc' : 'Cần học thêm',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: isMastered
-                                          ? doneColor
-                                          : colors.onSurface,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            StatusBadge(isMastered: isMastered),
                             const Spacer(),
                             if (item.partOfSpeech.isNotEmpty)
                               Container(
@@ -272,8 +190,7 @@ class _VocabDetailSheetState extends State<VocabDetailSheet> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: colors.surfaceContainerHighest
-                            .withValues(alpha: 0.45),
+                        color: colors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Text(
@@ -298,10 +215,10 @@ class _VocabDetailSheetState extends State<VocabDetailSheet> {
                       width: double.infinity,
                       padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
                       decoration: BoxDecoration(
-                        color: colors.primary.withValues(alpha: 0.06),
+                        color: exampleAccent.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(12),
                         border: Border(
-                          left: BorderSide(color: colors.primary, width: 3),
+                          left: BorderSide(color: exampleAccent, width: 3),
                         ),
                       ),
                       child: Column(
@@ -333,7 +250,7 @@ class _VocabDetailSheetState extends State<VocabDetailSheet> {
                               JapaneseAudioButton(
                                 text: item.exampleJp,
                                 size: 20,
-                                color: colors.primary,
+                                color: exampleAccent,
                                 languageCode: languageCode,
                                 tooltip: isEnglish
                                     ? 'Phát âm tiếng Anh'
@@ -379,7 +296,7 @@ class _VocabDetailSheetState extends State<VocabDetailSheet> {
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: doneColor,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppPalette.onAccent(doneColor),
                       ),
                       onPressed:
                           _isSaving ? null : () => _handleSetMastered(true),

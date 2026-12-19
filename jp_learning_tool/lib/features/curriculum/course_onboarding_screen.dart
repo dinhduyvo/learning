@@ -199,12 +199,12 @@ class _CourseOnboardingScreenState extends State<CourseOnboardingScreen> {
                         ? null
                         : _confirmSelection,
                     child: _isSaving
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: colors.onPrimary,
                             ),
                           )
                         : const Text('Bắt đầu học'),
@@ -314,7 +314,7 @@ class _CourseOnboardingScreenState extends State<CourseOnboardingScreen> {
                     child: Text(
                       level,
                       style: TextStyle(
-                        color: isSelected ? Colors.white : colors.primary,
+                        color: isSelected ? colors.onPrimary : colors.primary,
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
                       ),

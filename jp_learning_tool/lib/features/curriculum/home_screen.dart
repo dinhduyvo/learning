@@ -1093,10 +1093,10 @@ class _DueKanjiReviewCard extends StatelessWidget {
                   color: colors.secondary,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
+                child: Text(
                   'Ôn ngay',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: colors.onSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1490,7 +1490,7 @@ class _CourseSwitcherSheet extends StatelessWidget {
                                 level,
                                 style: TextStyle(
                                   color: isSelected
-                                      ? Colors.white
+                                      ? colors.onPrimary
                                       : colors.primary,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 15,

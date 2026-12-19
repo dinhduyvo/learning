@@ -1241,9 +1241,9 @@ class _FlashcardLaunchCard extends StatelessWidget {
                 color: colors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.style_rounded,
-                color: Colors.white,
+                color: colors.onPrimary,
                 size: 20,
               ),
             ),
@@ -1639,10 +1639,10 @@ class _KanjiGridCard extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.06),
+                color: colors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: colors.primary.withValues(alpha: 0.25),
+                  color: colors.outline,
                 ),
               ),
               alignment: Alignment.center,
@@ -2099,7 +2099,7 @@ class _ReadingTabState extends State<_ReadingTab> {
                       margin: const EdgeInsets.only(top: 6),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: colors.primary.withValues(alpha: 0.06),
+                        color: colors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -2316,7 +2316,7 @@ class _ReadingTabState extends State<_ReadingTab> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.06),
+                  color: colors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(

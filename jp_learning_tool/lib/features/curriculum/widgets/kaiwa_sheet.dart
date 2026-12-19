@@ -7,6 +7,8 @@ import '../../../core/db/app_database.dart';
 import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/furigana_text.dart';
+import '../../../core/widgets/study_completion_card.dart';
+import '../../../core/widgets/study_sheet_header.dart';
 
 enum KaiwaMode { study, roleplay }
 
@@ -306,60 +308,28 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final maxHeight = MediaQuery.of(context).size.height * 0.88;
 
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Drag handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: colors.outline,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Header
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Luyện hội thoại Kaiwa',
-                          style: theme.textTheme.titleLarge,
-                        ),
-                        Text(
-                          widget.lessonTitle,
-                          style: theme.textTheme.bodySmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const DisplayToggleButtons(),
-                  IconButton(
-                    tooltip: 'Đóng',
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            StudySheetHeader(
+              title: 'Luyện hội thoại Kaiwa',
+              subtitle: widget.lessonTitle,
+              showDivider: false,
+            ),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
 
               // Mode switcher
               SegmentedButton<KaiwaMode>(
@@ -387,15 +357,15 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                         _isSavingKaiwaDone ? null : _handleToggleKaiwaDone,
                     style: _isKaiwaDone
                         ? OutlinedButton.styleFrom(
-                            backgroundColor: (theme.brightness == Brightness.dark
+                            backgroundColor: (isDark
                                     ? AppPalette.matchaSoft
                                     : AppPalette.matcha)
-                                .withValues(alpha: 0.14),
-                            foregroundColor: theme.brightness == Brightness.dark
+                                .withValues(alpha: isDark ? 0.14 : 0.08),
+                            foregroundColor: isDark
                                 ? AppPalette.matchaSoft
                                 : AppPalette.matcha,
                             side: BorderSide(
-                              color: theme.brightness == Brightness.dark
+                              color: isDark
                                   ? AppPalette.matchaSoft
                                   : AppPalette.matcha,
                             ),
@@ -447,8 +417,11 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                       ? _buildStudyBody(context)
                       : _buildRoleplayBody(context),
                 ),
-            ],
-          ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -537,21 +510,23 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                 final isSelected = char.name == _selectedCharacter;
                 final isMale = char.gender.toLowerCase() == 'male';
                 final accent = isMale
-                    ? (isDark ? AppPalette.indigoSoft : AppPalette.indigo)
-                    : (isDark ? AppPalette.sakuraSoft : AppPalette.sakura);
+                    ? AppPalette.indigoFor(theme.brightness)
+                    : AppPalette.sakuraFor(theme.brightness);
+                final selectedFg = AppPalette.onAccent(accent);
 
                 return ChoiceChip(
                   selected: isSelected,
                   avatar: Icon(
                     isMale ? Icons.face_rounded : Icons.face_3_rounded,
                     size: 18,
-                    color: isSelected ? Colors.white : accent,
+                    color: isSelected ? selectedFg : accent,
                   ),
                   label: Text('${char.name} (${isMale ? 'Nam' : 'Nữ'})'),
                   selectedColor: accent,
+                  checkmarkColor: selectedFg,
                   labelStyle: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : colors.onSurface,
+                    color: isSelected ? selectedFg : colors.onSurface,
                   ),
                   onSelected: (_) =>
                       setState(() => _selectedCharacter = char.name),
@@ -562,7 +537,8 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.06),
+                color: AppPalette.slateTealFor(theme.brightness)
+                    .withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: colors.outline),
               ),
@@ -583,47 +559,17 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
     }
 
     if (_roleplayFinished) {
-      final successColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
       return Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.celebration_rounded,
-                size: 52,
-                color: successColor,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Hoàn thành hội thoại!',
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 6),
-              Text(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: StudyCompletionCard(
+            title: 'Hoàn thành hội thoại!',
+            subtitle:
                 'Bạn đã hoàn tất ${widget.lines.length} lượt hội thoại trong vai $_selectedCharacter.',
-                style: theme.textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: _resetRoleplay,
-                    icon: const Icon(Icons.replay_rounded, size: 18),
-                    label: const Text('Đổi vai'),
-                  ),
-                  const SizedBox(width: 12),
-                  FilledButton.icon(
-                    onPressed: _startRoleplay,
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: const Text('Nhập vai lại'),
-                  ),
-                ],
-              ),
-            ],
+            restartLabel: 'Đổi vai',
+            doneLabel: 'Nhập vai lại',
+            onRestart: _resetRoleplay,
+            onDone: _startRoleplay,
           ),
         ),
       );
@@ -641,7 +587,8 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.12),
+                color: AppPalette.slateTealFor(theme.brightness)
+                    .withValues(alpha: isDark ? 0.08 : 0.10),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -649,7 +596,7 @@ class _KaiwaSheetState extends State<KaiwaSheet> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: colors.primary,
+                  color: AppPalette.slateTealFor(theme.brightness),
                 ),
               ),
             ),

@@ -5,6 +5,8 @@ import '../../../core/settings/display_settings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/furigana_text.dart';
 import '../../../core/widgets/japanese_audio_button.dart';
+import '../../../core/widgets/status_badge.dart';
+import '../../../core/widgets/study_sheet_header.dart';
 
 /// Full-height bottom drawer displaying detailed grammar explanation,
 /// multiple contextual examples, and "Học thêm" / "Đã hiểu" actions.
@@ -90,7 +92,9 @@ class _GrammarDetailSheetState extends State<GrammarDetailSheet> {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final settings = DisplaySettingsScope.of(context);
-    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
+    final doneColor = AppPalette.matchaFor(theme.brightness);
+    final grammarAccent = AppPalette.slateTealFor(theme.brightness);
+    final extraAccent = AppPalette.amberFor(theme.brightness);
     final extraExamples = _collectExtraExamples();
 
     return SizedBox(
@@ -99,55 +103,10 @@ class _GrammarDetailSheetState extends State<GrammarDetailSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Drag handle + Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
-              child: Column(
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: colors.outline,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Chi tiết ngữ pháp',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              lessonTitle,
-                              style: theme.textTheme.bodySmall,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const DisplayToggleButtons(),
-                      IconButton(
-                        tooltip: 'Đóng',
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            StudySheetHeader(
+              title: 'Chi tiết ngữ pháp',
+              subtitle: lessonTitle,
             ),
-            const Divider(height: 1),
 
             // Scrollable detail body
             Expanded(
@@ -158,66 +117,24 @@ class _GrammarDetailSheetState extends State<GrammarDetailSheet> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: 0.10),
+                      color: grammarAccent.withValues(alpha: isDark ? 0.10 : 0.07),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: colors.primary.withValues(alpha: 0.25),
+                        color: grammarAccent.withValues(alpha: 0.25),
                       ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isUnderstood
-                                    ? doneColor.withValues(alpha: 0.16)
-                                    : colors.surface,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: isUnderstood
-                                      ? doneColor
-                                      : colors.outline,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    isUnderstood
-                                        ? Icons.check_circle_rounded
-                                        : Icons.school_outlined,
-                                    size: 14,
-                                    color: isUnderstood
-                                        ? doneColor
-                                        : colors.onSurface,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    isUnderstood ? 'Đã hiểu' : 'Cần học thêm',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: isUnderstood
-                                          ? doneColor
-                                          : colors.onSurface,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                        StatusBadge(
+                          isMastered: isUnderstood,
+                          masteredLabel: 'Đã hiểu',
                         ),
                         const SizedBox(height: 10),
                         Text(
                           point.pattern,
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            color: colors.primary,
+                            color: grammarAccent,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -237,8 +154,7 @@ class _GrammarDetailSheetState extends State<GrammarDetailSheet> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: colors.surfaceContainerHighest
-                          .withValues(alpha: 0.45),
+                      color: colors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
@@ -263,7 +179,7 @@ class _GrammarDetailSheetState extends State<GrammarDetailSheet> {
                       readings: readings,
                       showReading: settings.showReading,
                       showVi: settings.showMeaningVi,
-                      accentColor: colors.primary,
+                      accentColor: grammarAccent,
                       languageCode: languageCode,
                     ),
                     const SizedBox(height: 20),
@@ -285,7 +201,7 @@ class _GrammarDetailSheetState extends State<GrammarDetailSheet> {
                         readings: readings,
                         showReading: settings.showReading,
                         showVi: settings.showMeaningVi,
-                        accentColor: colors.secondary,
+                        accentColor: extraAccent,
                         languageCode: languageCode,
                       ),
                       if (i + 1 < extraExamples.length)
@@ -318,7 +234,7 @@ class _GrammarDetailSheetState extends State<GrammarDetailSheet> {
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: doneColor,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppPalette.onAccent(doneColor),
                       ),
                       onPressed:
                           _isSaving ? null : () => _handleSetUnderstood(true),

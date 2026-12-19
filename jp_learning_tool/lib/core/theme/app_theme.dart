@@ -1,26 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Semantic design tokens for JP Learning Tool (Wabi-Sabi Indigo & Sakura).
+/// Semantic design tokens for JP Learning Tool (Warm Wabi-Sabi & Sumi Ink).
 class AppPalette {
   const AppPalette._();
 
-  // Brand & Accents
+  // Brand & Accents (Light tokens >= 4.5:1 vs white; Dark soft tokens >= 4.5:1 vs darkBg)
   static const Color indigo = Color(0xFF4F46E5);
   static const Color indigoSoft = Color(0xFF818CF8);
-  static const Color sakura = Color(0xFFE11D48);
+  static const Color sakura = Color(0xFFBE123C);
   static const Color sakuraSoft = Color(0xFFFB7185);
-  static const Color matcha = Color(0xFF16A34A);
+  static const Color matcha = Color(0xFF15803D);
   static const Color matchaSoft = Color(0xFF22C55E);
-  static const Color amber = Color(0xFFD97706);
+  static const Color amber = Color(0xFFB45309);
   static const Color amberSoft = Color(0xFFF59E0B);
+  static const Color slateTeal = Color(0xFF0F766E);
+  static const Color slateTealSoft = Color(0xFF2DD4BF);
 
-  // Light Surfaces (Crisp Indigo-Slate)
-  static const Color lightBg = Color(0xFFF4F6FB);
+  // Light Surfaces (Warm Washi)
+  static const Color lightBg = Color(0xFFFAF9F6);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceMuted = Color(0xFFEAEFF7);
-  static const Color lightBorder = Color(0xFFDDE4F0);
-  static const Color lightText = Color(0xFF0F172A);
-  static const Color lightTextMuted = Color(0xFF475569);
+  static const Color lightSurfaceMuted = Color(0xFFF4F1EA);
+  static const Color lightBorder = Color(0xFFE7E5E4);
+  static const Color lightText = Color(0xFF1C1917);
+  static const Color lightTextMuted = Color(0xFF57534E);
 
   // Dark Surfaces (Sumi Ink)
   static const Color darkBg = Color(0xFF0F1117);
@@ -29,6 +31,38 @@ class AppPalette {
   static const Color darkBorder = Color(0xFF2C3142);
   static const Color darkText = Color(0xFFF1F5F9);
   static const Color darkTextMuted = Color(0xFF94A3B8);
+
+  /// Computes WCAG 2.1 contrast ratio between two opaque colors.
+  static double contrastRatio(Color a, Color b) {
+    final l1 = a.computeLuminance();
+    final l2 = b.computeLuminance();
+    final lighter = l1 > l2 ? l1 : l2;
+    final darker = l1 > l2 ? l2 : l1;
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
+  /// Returns a high-contrast foreground (`Colors.white` or `darkBg`) for [bg].
+  static Color onAccent(Color bg) {
+    return contrastRatio(Colors.white, bg) >= contrastRatio(darkBg, bg)
+        ? Colors.white
+        : darkBg;
+  }
+
+  /// Semantic accent helpers for Light and Dark modes.
+  static Color matchaFor(Brightness brightness) =>
+      brightness == Brightness.dark ? matchaSoft : matcha;
+
+  static Color amberFor(Brightness brightness) =>
+      brightness == Brightness.dark ? amberSoft : amber;
+
+  static Color sakuraFor(Brightness brightness) =>
+      brightness == Brightness.dark ? sakuraSoft : sakura;
+
+  static Color slateTealFor(Brightness brightness) =>
+      brightness == Brightness.dark ? slateTealSoft : slateTeal;
+
+  static Color indigoFor(Brightness brightness) =>
+      brightness == Brightness.dark ? indigoSoft : indigo;
 }
 
 class AppTheme {
@@ -39,9 +73,12 @@ class AppTheme {
       seedColor: AppPalette.indigo,
       brightness: Brightness.light,
       primary: AppPalette.indigo,
+      onPrimary: Colors.white,
       secondary: AppPalette.sakura,
+      onSecondary: Colors.white,
       surface: AppPalette.lightSurface,
       onSurface: AppPalette.lightText,
+      surfaceContainerLow: AppPalette.lightSurfaceMuted,
       outline: AppPalette.lightBorder,
     );
 
@@ -60,9 +97,12 @@ class AppTheme {
       seedColor: AppPalette.indigoSoft,
       brightness: Brightness.dark,
       primary: AppPalette.indigoSoft,
+      onPrimary: AppPalette.darkBg,
       secondary: AppPalette.sakuraSoft,
+      onSecondary: AppPalette.darkBg,
       surface: AppPalette.darkSurface,
       onSurface: AppPalette.darkText,
+      surfaceContainerLow: AppPalette.darkSurfaceMuted,
       outline: AppPalette.darkBorder,
     );
 
@@ -105,7 +145,8 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: cardBg,
-        elevation: 0,
+        elevation: isDark ? 0 : 0.5,
+        shadowColor: isDark ? Colors.transparent : const Color(0x141C1917),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
