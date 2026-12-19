@@ -1,0 +1,77 @@
+# Epic: Supabase Auth & Multi-Device Offline-First Sync
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Supabase schema, email auth, and profile preferences sync"
+description = "Provisions the 4 Postgres tables, triggers, indexes, and RLS policies on English-Learning (Singapore), upgrades Drift to v6 with a clean cutover, and switches AuthScreen/AuthRepository to Supabase Email + Password with profile and display-settings sync."
+verify = "User registers with email + password, picks a course, toggles dark mode and display settings, reinstalls/logs in fresh, and sees profile, target level, theme, and display toggles restored while Supabase get_advisors reports zero RLS errors."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04"]
+okrs = ["OKR-3"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = [
+  "_bmad-output/epic-supabase-auth-sync/solution-design-supabase-sync/solution-design-supabase-sync.md",
+  "lib/core/db/tables.dart",
+  "lib/core/db/app_database.dart",
+  "lib/repositories/auth_repository.dart",
+  "lib/features/auth/auth_screen.dart",
+  "lib/core/settings/display_settings.dart",
+  "lib/main.dart",
+  "pubspec.yaml"
+]
+references = [
+  "architecture — _bmad-output/epic-supabase-auth-sync/solution-design-supabase-sync/solution-design-supabase-sync.md, sections Proposed solution, Operational and security posture"
+]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Offline-first study delta sync and reinstall recovery"
+description = "Implements SyncService bidirectional delta push/pull with single-flight locking, server-cursor monotonic pull, soft-delete SRS undo, lifecycle hooks, and OKR-2 telemetry across lesson_progress, srs_cards, and item_mastery."
+verify = "Offline study edits (vocab, grammar, kanji, favorites, kaiwa, reading, SRS review and undo) update local UI in <= 50 ms, sync on reconnect in <= 2 s, and restore 100% of progress on a fresh install or second device."
+covers = ["REQ-05", "REQ-06", "REQ-07", "REQ-08"]
+okrs = ["OKR-1", "OKR-2", "OKR-3"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+context = [
+  "_bmad-output/epic-supabase-auth-sync/solution-design-supabase-sync/solution-design-supabase-sync.md",
+  "lib/core/db/tables.dart",
+  "lib/core/db/app_database.dart",
+  "lib/repositories/study_repository.dart",
+  "lib/main.dart"
+]
+references = [
+  "architecture — _bmad-output/epic-supabase-auth-sync/solution-design-supabase-sync/solution-design-supabase-sync.md, sections Proposed solution, Integration and data flows"
+]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Offline logout safety, session expiry recovery, and multi-device QA"
+description = "Adds 3-second pre-logout push with an offline unsynced-data confirmation warning, non-destructive 401 session-expiry re-login banner, manual Sync Now trigger, and automated multi-device conflict and reinstall verification."
+verify = "Logging out offline with dirty rows prompts confirmation before wiping local tables; a 401 error pauses sync without losing dirty rows; manual sync and automated multi-device/reinstall tests pass."
+covers = ["REQ-09", "REQ-10"]
+okrs = ["OKR-2", "OKR-3"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = [
+  "_bmad-output/epic-supabase-auth-sync/solution-design-supabase-sync/solution-design-supabase-sync.md",
+  "lib/repositories/auth_repository.dart",
+  "lib/core/session/session_service.dart",
+  "lib/features/curriculum/home_screen.dart",
+  "lib/main.dart"
+]
+references = [
+  "architecture — _bmad-output/epic-supabase-auth-sync/solution-design-supabase-sync/solution-design-supabase-sync.md, sections Integration and data flows, Operational and security posture, Rollout and risks"
+]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
