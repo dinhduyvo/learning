@@ -40,10 +40,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
+  final _searchFocusNode = FocusNode();
 
   String _selectedLevel = 'N5';
   String _statusFilter = 'all'; // all | not_started | in_progress | completed
   String _searchQuery = '';
+  bool _isSearchExpanded = false;
   List<Lesson> _allLessons = const [];
   List<Lesson> _lessons = const [];
   Map<String, LessonProgressData> _progress = const {};
@@ -82,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     widget.syncService?.sessionExpired.removeListener(_onSessionExpiredChanged);
     _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -669,75 +672,132 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
                 const SizedBox(height: 10),
 
-                // Search Bar
-                TextField(
-                  controller: _searchController,
-                  onChanged: (val) => setState(() => _searchQuery = val),
-                  decoration: InputDecoration(
-                    hintText: 'Tìm bài học theo tên hoặc số bài...',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            tooltip: 'Xóa tìm kiếm',
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                          )
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                // Status Filter Chips (labeled, horizontal scroll prevents overflow at 360px/1.3x)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _FilterChipItem(
-                        icon: Icons.apps_rounded,
-                        count: totalCount,
-                        tooltip: 'Tất cả',
-                        accentColor: colors.primary,
-                        selected: _statusFilter == 'all',
-                        onTap: () => setState(() => _statusFilter = 'all'),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChipItem(
-                        icon: Icons.timelapse_rounded,
-                        count: inProgressCount,
-                        tooltip: 'Đang học',
-                        accentColor:
-                            isDark ? AppPalette.amberSoft : AppPalette.amber,
-                        selected: _statusFilter == 'in_progress',
-                        onTap: () =>
-                            setState(() => _statusFilter = 'in_progress'),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChipItem(
-                        icon: Icons.check_circle_rounded,
-                        count: completedCount,
-                        tooltip: 'Hoàn thành',
-                        accentColor:
-                            isDark ? AppPalette.matchaSoft : AppPalette.matcha,
-                        selected: _statusFilter == 'completed',
-                        onTap: () =>
-                            setState(() => _statusFilter = 'completed'),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChipItem(
-                        icon: Icons.radio_button_unchecked_rounded,
-                        count: totalCount - completedCount - inProgressCount,
-                        tooltip: 'Chưa học',
-                        accentColor:
-                            theme.textTheme.bodySmall?.color ?? colors.outline,
-                        selected: _statusFilter == 'not_started',
-                        onTap: () =>
-                            setState(() => _statusFilter = 'not_started'),
-                      ),
-                    ],
-                  ),
+                // Combined 1-row Filter Chips + Expandable Search Bar
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: _isSearchExpanded
+                      ? TextField(
+                          key: const ValueKey('lesson-search-expanded'),
+                          controller: _searchController,
+                          focusNode: _searchFocusNode,
+                          onChanged: (val) =>
+                              setState(() => _searchQuery = val),
+                          decoration: InputDecoration(
+                            hintText: 'Tìm bài học theo tên hoặc số bài...',
+                            prefixIcon: const Icon(Icons.search_rounded),
+                            suffixIcon: IconButton(
+                              tooltip: _searchQuery.isNotEmpty
+                                  ? 'Xóa & đóng tìm kiếm'
+                                  : 'Đóng tìm kiếm',
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () {
+                                _searchController.clear();
+                                _searchFocusNode.unfocus();
+                                setState(() {
+                                  _searchQuery = '';
+                                  _isSearchExpanded = false;
+                                });
+                              },
+                            ),
+                          ),
+                        )
+                      : Row(
+                          key: const ValueKey('lesson-filter-row'),
+                          children: [
+                            Expanded(
+                              child: _FilterChipItem(
+                                icon: Icons.apps_rounded,
+                                count: totalCount,
+                                tooltip: 'Tất cả',
+                                accentColor: colors.primary,
+                                selected: _statusFilter == 'all',
+                                onTap: () =>
+                                    setState(() => _statusFilter = 'all'),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: _FilterChipItem(
+                                icon: Icons.timelapse_rounded,
+                                count: inProgressCount,
+                                tooltip: 'Đang học',
+                                accentColor: isDark
+                                    ? AppPalette.amberSoft
+                                    : AppPalette.amber,
+                                selected: _statusFilter == 'in_progress',
+                                onTap: () => setState(
+                                    () => _statusFilter = 'in_progress'),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: _FilterChipItem(
+                                icon: Icons.check_circle_rounded,
+                                count: completedCount,
+                                tooltip: 'Hoàn thành',
+                                accentColor: isDark
+                                    ? AppPalette.matchaSoft
+                                    : AppPalette.matcha,
+                                selected: _statusFilter == 'completed',
+                                onTap: () =>
+                                    setState(() => _statusFilter = 'completed'),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: _FilterChipItem(
+                                icon: Icons.radio_button_unchecked_rounded,
+                                count: totalCount -
+                                    completedCount -
+                                    inProgressCount,
+                                tooltip: 'Chưa học',
+                                accentColor: theme.textTheme.bodySmall?.color ??
+                                    colors.outline,
+                                selected: _statusFilter == 'not_started',
+                                onTap: () => setState(
+                                    () => _statusFilter = 'not_started'),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Semantics(
+                              button: true,
+                              label: 'Tìm kiếm bài học',
+                              child: Tooltip(
+                                message: 'Tìm kiếm bài học',
+                                child: Material(
+                                  color: colors.surfaceContainerLow,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    side: BorderSide(color: colors.outline),
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: InkWell(
+                                    onTap: () {
+                                      setState(() => _isSearchExpanded = true);
+                                      WidgetsBinding.instance
+                                          .addPostFrameCallback((_) {
+                                        if (mounted) {
+                                          _searchFocusNode.requestFocus();
+                                        }
+                                      });
+                                    },
+                                    child: SizedBox(
+                                      width: 48,
+                                      height: 48,
+                                      child: Icon(
+                                        Icons.search_rounded,
+                                        size: 20,
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
                 const SizedBox(height: 10),
 
@@ -1419,20 +1479,25 @@ class _FilterChipItem extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   vertical: 10,
-                  horizontal: 12,
+                  horizontal: 6,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 17, color: fg),
-                    const SizedBox(width: 6),
-                    Text(
-                      '$tooltip ($count)',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                        color: fg,
+                    Icon(icon, size: 16, color: fg),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        '$count',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w600,
+                          color: fg,
+                        ),
                       ),
                     ),
                   ],
