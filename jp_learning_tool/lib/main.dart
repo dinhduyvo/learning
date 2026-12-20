@@ -76,6 +76,7 @@ Future<void> main() async {
     gateway: supabaseEnabled
         ? SupabaseSyncGateway(Supabase.instance.client)
         : null,
+    onSyncProfile: authRepo.pushDirtyProfileIfNeeded,
   );
   final currentUser = await authRepo.getCurrentUser();
   final initialNeedsOnboarding = currentUser != null &&

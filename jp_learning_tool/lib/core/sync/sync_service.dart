@@ -7,6 +7,9 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../db/app_database.dart';
 
+/// Observable cloud-sync state for UI indicators.
+enum SyncStatus { upToDate, pending, syncing, error }
+
 /// Telemetry & outcome summary of a single [SyncService.syncAll] cycle.
 class SyncResult {
   final int pushedCount;
@@ -54,9 +57,19 @@ class SupabaseSyncGateway implements SyncGateway {
 
   SupabaseSyncGateway(this._client);
 
+  void _requireSession() {
+    if (_client.auth.currentSession == null) {
+      throw const sb.AuthException(
+        'Chưa có phiên đăng nhập Supabase hợp lệ.',
+        statusCode: '401',
+      );
+    }
+  }
+
   @override
   Future<void> upsertLessonProgress(List<Map<String, dynamic>> rows) async {
     if (rows.isEmpty) return;
+    _requireSession();
     await _client
         .from('lesson_progress')
         .upsert(rows, onConflict: 'user_id,lesson_id');
@@ -65,6 +78,7 @@ class SupabaseSyncGateway implements SyncGateway {
   @override
   Future<void> upsertSrsCards(List<Map<String, dynamic>> rows) async {
     if (rows.isEmpty) return;
+    _requireSession();
     await _client
         .from('srs_cards')
         .upsert(rows, onConflict: 'user_id,item_type,item_id');
@@ -73,6 +87,7 @@ class SupabaseSyncGateway implements SyncGateway {
   @override
   Future<void> upsertItemMastery(List<Map<String, dynamic>> rows) async {
     if (rows.isEmpty) return;
+    _requireSession();
     await _client
         .from('item_mastery')
         .upsert(rows, onConflict: 'user_id,item_type,item_id');
@@ -104,6 +119,7 @@ class SupabaseSyncGateway implements SyncGateway {
     required String userId,
     DateTime? since,
   }) async {
+    _requireSession();
     var query = _client.from(table).select().eq('user_id', userId);
     if (since != null) {
       query = query.gt('updated_at', since.toUtc().toIso8601String());
@@ -120,6 +136,7 @@ class SyncService {
   final SyncGateway? gateway;
   final Duration debounceDuration;
   final void Function(SyncResult result)? onSyncComplete;
+  final Future<void> Function(String userId)? onSyncProfile;
 
   Future<SyncResult>? _inFlightSync;
   bool _pendingResync = false;
@@ -133,11 +150,16 @@ class SyncService {
   /// until the user re-authenticates via [clearSessionExpired].
   final ValueNotifier<bool> sessionExpired = ValueNotifier<bool>(false);
 
+  /// Current sync state exposed for UI indicators (up-to-date, pending, syncing, error).
+  final ValueNotifier<SyncStatus> syncStatus =
+      ValueNotifier<SyncStatus>(SyncStatus.upToDate);
+
   SyncService(
     this._db, {
     this.gateway,
     this.debounceDuration = const Duration(seconds: 2),
     this.onSyncComplete,
+    this.onSyncProfile,
   });
 
   static String cursorKey(String userId) => 'last_synced_at_$userId';
@@ -146,6 +168,27 @@ class SyncService {
   void clearSessionExpired() {
     if (_disposed) return;
     sessionExpired.value = false;
+    if (syncStatus.value == SyncStatus.error) {
+      syncStatus.value = SyncStatus.pending;
+    }
+  }
+
+  /// Refreshes [syncStatus] from local dirty rows when idle.
+  Future<void> refreshSyncStatus(String userId) async {
+    if (_disposed || _inFlightSync != null) return;
+    if (sessionExpired.value) {
+      syncStatus.value = SyncStatus.error;
+      return;
+    }
+    final dirty = await hasDirtyRows(userId);
+    if (_disposed || _inFlightSync != null) return;
+    if (dirty) {
+      if (syncStatus.value == SyncStatus.upToDate) {
+        syncStatus.value = SyncStatus.pending;
+      }
+    } else if (syncStatus.value != SyncStatus.error) {
+      syncStatus.value = SyncStatus.upToDate;
+    }
   }
 
   /// Returns `true` if [userId] has any unsynced (`isDirty = true`) study rows.
@@ -195,6 +238,11 @@ class SyncService {
   /// Records a local mutation so any in-flight push knows a newer edit occurred.
   void notifyMutation() {
     _mutationEpoch++;
+    if (!_disposed &&
+        _inFlightSync == null &&
+        syncStatus.value == SyncStatus.upToDate) {
+      syncStatus.value = SyncStatus.pending;
+    }
   }
 
   /// Schedules a debounced sync for [userId] after [debounceDuration].
@@ -222,6 +270,7 @@ class SyncService {
     _disposed = true;
     cancelPendingSync();
     sessionExpired.dispose();
+    syncStatus.dispose();
   }
 
   /// Runs a full push-dirty + delta-pull sync cycle for [userId].
@@ -246,6 +295,9 @@ class SyncService {
       return _inFlightSync!;
     }
 
+    if (!_disposed) {
+      syncStatus.value = SyncStatus.syncing;
+    }
     _inFlightSync = _runCoalescedSync(userId);
     try {
       return await _inFlightSync!;
@@ -269,6 +321,19 @@ class SyncService {
       totalDurationMs += lastResult.durationMs;
       nextUserId = _pendingUserId ?? userId;
     } while (_pendingResync);
+
+    if (!_disposed) {
+      if (lastResult.errorCode != null || sessionExpired.value) {
+        syncStatus.value = SyncStatus.error;
+      } else {
+        final stillDirty = await hasDirtyRows(userId);
+        if (!_disposed) {
+          syncStatus.value =
+              stillDirty ? SyncStatus.pending : SyncStatus.upToDate;
+        }
+      }
+    }
+
     return SyncResult(
       pushedCount: totalPushed,
       pulledCount: totalPulled,
@@ -291,6 +356,8 @@ class SyncService {
     try {
       final syncGateway = gateway!;
       final pushStartEpoch = _mutationEpoch;
+
+      await onSyncProfile?.call(userId);
 
       // 1. Push local dirty rows for all 3 study tables.
       final dirtyProgress = await (_db.select(_db.lessonProgress)

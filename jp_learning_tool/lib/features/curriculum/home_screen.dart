@@ -117,6 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
           await widget.studyRepository.getFavoriteVocabItems(widget.user.id);
       final favKanji =
           await widget.studyRepository.getFavoriteKanjiItems(widget.user.id);
+      await widget.syncService?.refreshSyncStatus(widget.user.id);
 
       if (!mounted) return;
       setState(() {
@@ -193,6 +194,7 @@ class _HomeScreenState extends State<HomeScreen> {
         themeMode: widget.themeMode,
         onToggleTheme: widget.onToggleTheme,
         onSyncNow: widget.syncService != null ? _manualSync : null,
+        syncStatus: widget.syncService?.syncStatus.value,
         onLogout: _logout,
       ),
     );
@@ -607,16 +609,64 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           if (widget.syncService != null)
-            IconButton(
-              tooltip: 'Đồng bộ ngay',
-              onPressed: _syncingNow ? null : _manualSync,
-              icon: _syncingNow
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.sync_rounded),
+            ValueListenableBuilder<SyncStatus>(
+              valueListenable: widget.syncService!.syncStatus,
+              builder: (context, status, _) {
+                final isBusy = _syncingNow || status == SyncStatus.syncing;
+                final (Widget iconWidget, String label) = isBusy
+                    ? (
+                        const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        'Đang đồng bộ',
+                      )
+                    : switch (status) {
+                        SyncStatus.syncing => (
+                            const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            'Đang đồng bộ',
+                          ),
+                        SyncStatus.upToDate => (
+                            Icon(
+                              Icons.cloud_done_outlined,
+                              color: colors.primary,
+                            ),
+                            'Đã đồng bộ',
+                          ),
+                        SyncStatus.pending => (
+                            Badge(
+                              backgroundColor: Colors.amber.shade700,
+                              smallSize: 8,
+                              child: const Icon(Icons.cloud_upload_outlined),
+                            ),
+                            'Có dữ liệu chưa đồng bộ',
+                          ),
+                        SyncStatus.error => (
+                            Badge(
+                              backgroundColor: colors.error,
+                              smallSize: 8,
+                              child: Icon(
+                                Icons.cloud_off_outlined,
+                                color: colors.error,
+                              ),
+                            ),
+                            'Chưa thể đồng bộ',
+                          ),
+                      };
+                return Semantics(
+                  label: 'Đồng bộ ngay: $label',
+                  child: IconButton(
+                    tooltip: 'Đồng bộ ngay',
+                    onPressed: isBusy ? null : _manualSync,
+                    icon: iconWidget,
+                  ),
+                );
+              },
             ),
           const DisplayToggleButtons(),
           const SizedBox(width: 8),
@@ -2030,6 +2080,7 @@ class _ProfileSettingsSheet extends StatelessWidget {
   final ThemeMode themeMode;
   final VoidCallback onToggleTheme;
   final Future<void> Function()? onSyncNow;
+  final SyncStatus? syncStatus;
   final Future<void> Function() onLogout;
 
   const _ProfileSettingsSheet({
@@ -2038,6 +2089,7 @@ class _ProfileSettingsSheet extends StatelessWidget {
     required this.themeMode,
     required this.onToggleTheme,
     this.onSyncNow,
+    this.syncStatus,
     required this.onLogout,
   });
 
@@ -2132,8 +2184,29 @@ class _ProfileSettingsSheet extends StatelessWidget {
             if (onSyncNow != null)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.sync_rounded),
+                leading: Icon(
+                  switch (syncStatus) {
+                    SyncStatus.upToDate => Icons.cloud_done_outlined,
+                    SyncStatus.pending => Icons.cloud_upload_outlined,
+                    SyncStatus.error => Icons.cloud_off_outlined,
+                    _ => Icons.sync_rounded,
+                  },
+                  color: syncStatus == SyncStatus.error
+                      ? colors.error
+                      : syncStatus == SyncStatus.upToDate
+                          ? colors.primary
+                          : null,
+                ),
                 title: const Text('Đồng bộ ngay'),
+                subtitle: Text(
+                  switch (syncStatus) {
+                    SyncStatus.upToDate => 'Đã đồng bộ',
+                    SyncStatus.pending => 'Có thay đổi chưa đồng bộ',
+                    SyncStatus.syncing => 'Đang đồng bộ...',
+                    SyncStatus.error => 'Chưa thể đồng bộ (ngoại tuyến hoặc lỗi)',
+                    null => 'Kiểm tra đồng bộ',
+                  },
+                ),
                 onTap: () {
                   Navigator.of(context).pop();
                   onSyncNow!();

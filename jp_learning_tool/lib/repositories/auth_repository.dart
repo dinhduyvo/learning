@@ -296,10 +296,34 @@ class AuthRepository {
     return user;
   }
 
+  /// Pushes local dirty `Users` row to Supabase `profiles` when an active
+  /// session exists for [userId].
+  Future<void> pushDirtyProfileIfNeeded(String userId) async {
+    if (_gateway.currentUserId != userId) return;
+    final local = await (_db.select(_db.users)..where((u) => u.id.equals(userId)))
+        .getSingleOrNull();
+    if (local == null || !local.isDirty) return;
+
+    await _gateway.upsertProfile({
+      'id': local.id,
+      'display_name': local.displayName,
+      'target_level': local.targetLevel,
+      'needs_onboarding': local.needsOnboarding,
+      'theme_mode': local.themeMode,
+      'show_reading': local.showReading,
+      'show_meaning_vi': local.showMeaningVi,
+      'client_updated_at': local.updatedAt.toUtc().toIso8601String(),
+    });
+    await (_db.update(_db.users)
+          ..where((u) => u.id.equals(userId) & u.updatedAt.equals(local.updatedAt)))
+        .write(const UsersCompanion(isDirty: Value(false)));
+  }
+
   /// Fetches the latest `profiles` row from Supabase and updates local Drift cache
   /// when local state is not dirty. Returns `null` on network/auth failure (INV-1).
   Future<User?> refreshProfileFromCloud(String userId) async {
     try {
+      await pushDirtyProfileIfNeeded(userId);
       final profile = await _gateway.fetchProfile(userId);
       if (profile == null) return null;
 

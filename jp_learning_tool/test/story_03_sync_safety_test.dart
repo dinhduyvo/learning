@@ -507,19 +507,24 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Offline manual sync shows non-blocking error SnackBar.
+      // Initially has dirty local rows -> shows pending upload icon.
+      expect(find.byIcon(Icons.cloud_upload_outlined), findsOneWidget);
+
+      // Offline manual sync shows non-blocking error SnackBar & error icon.
       await tester.tap(find.byTooltip('Đồng bộ ngay'));
       await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.cloud_off_outlined), findsOneWidget);
       expect(
         find.text('Không thể đồng bộ lúc này. Dữ liệu vẫn được lưu trên máy.'),
         findsOneWidget,
       );
       expect(await syncService.hasDirtyRows(user.id), isTrue);
 
-      // Go online and tap Đồng bộ ngay via AppBar.
+      // Go online and tap Đồng bộ ngay via AppBar -> shows up-to-date icon.
       syncGateway.nextError = null;
       await tester.tap(find.byTooltip('Đồng bộ ngay'));
       await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.cloud_done_outlined), findsOneWidget);
       expect(find.text('Đã đồng bộ (đẩy 1, tải 1)'), findsOneWidget);
       expect(await syncService.hasDirtyRows(user.id), isFalse);
     });
