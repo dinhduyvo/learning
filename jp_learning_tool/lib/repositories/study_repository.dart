@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/db/app_database.dart';
@@ -105,12 +106,13 @@ class LessonSectionStatus {
 class StudyRepository {
   final AppDatabase _db;
   final Uuid _uuid = const Uuid();
+  VoidCallback? onDataMutated;
 
-  StudyRepository(this._db);
+  StudyRepository(this._db, {this.onDataMutated});
 
   Future<Map<String, LessonProgressData>> getProgressMap(String userId) async {
     final rows = await (_db.select(_db.lessonProgress)
-          ..where((p) => p.userId.equals(userId)))
+          ..where((p) => p.userId.equals(userId) & p.deletedAt.isNull()))
         .get();
     return {for (final row in rows) row.lessonId: row};
   }
@@ -127,7 +129,7 @@ class StudyRepository {
           ..where((p) => p.userId.equals(userId) & p.lessonId.equals(lessonId)))
         .getSingleOrNull();
 
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     if (existing == null) {
       await _db.into(_db.lessonProgress).insert(
             LessonProgressCompanion.insert(
@@ -139,6 +141,8 @@ class StudyRepository {
               kaiwaDone: Value(kaiwaDone ?? false),
               readingDone: Value(readingDone ?? false),
               updatedAt: Value(now),
+              isDirty: const Value(true),
+              deletedAt: const Value(null),
             ),
           );
     } else {
@@ -151,9 +155,12 @@ class StudyRepository {
           kaiwaDone: Value(kaiwaDone ?? existing.kaiwaDone),
           readingDone: Value(readingDone ?? existing.readingDone),
           updatedAt: Value(now),
+          isDirty: const Value(true),
+          deletedAt: const Value(null),
         ),
       );
     }
+    onDataMutated?.call();
   }
 
   /// Returns completion counts and item mastery IDs for each section of [lessonId].
@@ -184,6 +191,7 @@ class StudyRepository {
     final masteryRows = await (_db.select(_db.itemMastery)
           ..where((m) =>
               m.userId.equals(userId) &
+              m.deletedAt.isNull() &
               (m.isDone.equals(true) | m.isFavorite.equals(true))))
         .get();
 
@@ -220,7 +228,10 @@ class StudyRepository {
         .getSingleOrNull();
 
     final progress = await (_db.select(_db.lessonProgress)
-          ..where((p) => p.userId.equals(userId) & p.lessonId.equals(lessonId)))
+          ..where((p) =>
+              p.userId.equals(userId) &
+              p.lessonId.equals(lessonId) &
+              p.deletedAt.isNull()))
         .getSingleOrNull();
 
     return LessonSectionStatus(
@@ -257,7 +268,7 @@ class StudyRepository {
               m.itemId.equals(itemId)))
         .getSingleOrNull();
 
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     if (existing == null) {
       await _db.into(_db.itemMastery).insert(
             ItemMasteryCompanion.insert(
@@ -267,6 +278,8 @@ class StudyRepository {
               itemId: itemId,
               isDone: Value(isDone),
               updatedAt: Value(now),
+              isDirty: const Value(true),
+              deletedAt: const Value(null),
             ),
           );
     } else {
@@ -276,9 +289,12 @@ class StudyRepository {
         ItemMasteryCompanion(
           isDone: Value(isDone),
           updatedAt: Value(now),
+          isDirty: const Value(true),
+          deletedAt: const Value(null),
         ),
       );
     }
+    onDataMutated?.call();
 
     return _syncLessonCompletion(userId: userId, lessonId: lessonId);
   }
@@ -297,7 +313,7 @@ class StudyRepository {
               m.itemId.equals(itemId)))
         .getSingleOrNull();
 
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     if (existing == null) {
       await _db.into(_db.itemMastery).insert(
             ItemMasteryCompanion.insert(
@@ -307,6 +323,8 @@ class StudyRepository {
               itemId: itemId,
               isFavorite: Value(isFavorite),
               updatedAt: Value(now),
+              isDirty: const Value(true),
+              deletedAt: const Value(null),
             ),
           );
     } else {
@@ -316,9 +334,12 @@ class StudyRepository {
         ItemMasteryCompanion(
           isFavorite: Value(isFavorite),
           updatedAt: Value(now),
+          isDirty: const Value(true),
+          deletedAt: const Value(null),
         ),
       );
     }
+    onDataMutated?.call();
   }
 
   /// Returns all favourited vocabulary items for [userId].
@@ -331,7 +352,8 @@ class StudyRepository {
     ])
       ..where(_db.itemMastery.userId.equals(userId) &
           _db.itemMastery.itemType.equals('vocab') &
-          _db.itemMastery.isFavorite.equals(true))
+          _db.itemMastery.isFavorite.equals(true) &
+          _db.itemMastery.deletedAt.isNull())
       ..orderBy([OrderingTerm.desc(_db.itemMastery.updatedAt)]);
     final rows = await query.get();
     return rows.map((row) => row.readTable(_db.vocabItems)).toList();
@@ -347,7 +369,8 @@ class StudyRepository {
     ])
       ..where(_db.itemMastery.userId.equals(userId) &
           _db.itemMastery.itemType.equals('kanji') &
-          _db.itemMastery.isFavorite.equals(true))
+          _db.itemMastery.isFavorite.equals(true) &
+          _db.itemMastery.deletedAt.isNull())
       ..orderBy([OrderingTerm.desc(_db.itemMastery.updatedAt)]);
     final rows = await query.get();
     return rows.map((row) => row.readTable(_db.kanjiItems)).toList();
@@ -360,7 +383,10 @@ class StudyRepository {
     required bool isDone,
   }) async {
     final existing = await (_db.select(_db.lessonProgress)
-          ..where((p) => p.userId.equals(userId) & p.lessonId.equals(lessonId)))
+          ..where((p) =>
+              p.userId.equals(userId) &
+              p.lessonId.equals(lessonId) &
+              p.deletedAt.isNull()))
         .getSingleOrNull();
 
     await upsertLessonProgress(
@@ -380,7 +406,10 @@ class StudyRepository {
     required int scorePercent,
   }) async {
     final existing = await (_db.select(_db.lessonProgress)
-          ..where((p) => p.userId.equals(userId) & p.lessonId.equals(lessonId)))
+          ..where((p) =>
+              p.userId.equals(userId) &
+              p.lessonId.equals(lessonId) &
+              p.deletedAt.isNull()))
         .getSingleOrNull();
 
     await upsertLessonProgress(
@@ -412,7 +441,6 @@ class StudyRepository {
     return sectionStatus.copyWith(lessonStatus: nextStatus);
   }
 
-  /// Records a review using a simplified SM-2 algorithm (quality 0..5).
   /// Returns the current [SrsCard] snapshot for an item, or `null` if none.
   Future<SrsCard?> getSrsCard({
     required String userId,
@@ -423,32 +451,42 @@ class StudyRepository {
           ..where((c) =>
               c.userId.equals(userId) &
               c.itemType.equals(itemType) &
-              c.itemId.equals(itemId)))
+              c.itemId.equals(itemId) &
+              c.deletedAt.isNull()))
         .getSingleOrNull();
   }
 
-  /// Restores a previously snapshotted [SrsCard], or deletes the row if [previous] is `null`.
+  /// Restores a previously snapshotted [SrsCard], or soft-deletes the row if [previous] is `null`.
   Future<void> restoreSrsCard({
     required String userId,
     required String itemType,
     required String itemId,
     required SrsCard? previous,
   }) async {
+    final now = DateTime.now().toUtc();
     if (previous == null) {
-      await (_db.delete(_db.srsCards)
+      await (_db.update(_db.srsCards)
             ..where((c) =>
                 c.userId.equals(userId) &
                 c.itemType.equals(itemType) &
                 c.itemId.equals(itemId)))
-          .go();
+          .write(
+        SrsCardsCompanion(
+          deletedAt: Value(now),
+          updatedAt: Value(now),
+          isDirty: const Value(true),
+        ),
+      );
+      onDataMutated?.call();
       return;
     }
 
-    final existing = await getSrsCard(
-      userId: userId,
-      itemType: itemType,
-      itemId: itemId,
-    );
+    final existing = await (_db.select(_db.srsCards)
+          ..where((c) =>
+              c.userId.equals(userId) &
+              c.itemType.equals(itemType) &
+              c.itemId.equals(itemId)))
+        .getSingleOrNull();
 
     if (existing == null) {
       await _db.into(_db.srsCards).insert(
@@ -460,8 +498,10 @@ class StudyRepository {
               easeFactor: Value(previous.easeFactor),
               intervalDays: Value(previous.intervalDays),
               repetitions: Value(previous.repetitions),
-              nextReviewAt: previous.nextReviewAt,
-              updatedAt: Value(previous.updatedAt),
+              nextReviewAt: previous.nextReviewAt.toUtc(),
+              updatedAt: Value(now),
+              isDirty: const Value(true),
+              deletedAt: const Value(null),
             ),
           );
     } else {
@@ -471,13 +511,17 @@ class StudyRepository {
           easeFactor: Value(previous.easeFactor),
           intervalDays: Value(previous.intervalDays),
           repetitions: Value(previous.repetitions),
-          nextReviewAt: Value(previous.nextReviewAt),
-          updatedAt: Value(previous.updatedAt),
+          nextReviewAt: Value(previous.nextReviewAt.toUtc()),
+          updatedAt: Value(now),
+          isDirty: const Value(true),
+          deletedAt: const Value(null),
         ),
       );
     }
+    onDataMutated?.call();
   }
 
+  /// Records a review using a simplified SM-2 algorithm (quality 0..5).
   Future<void> recordSrsReview({
     required String userId,
     required String itemType,
@@ -491,10 +535,11 @@ class StudyRepository {
               c.itemId.equals(itemId)))
         .getSingleOrNull();
 
-    final now = DateTime.now();
-    var ease = existing?.easeFactor ?? 2.5;
-    var reps = existing?.repetitions ?? 0;
-    var interval = existing?.intervalDays ?? 0;
+    final now = DateTime.now().toUtc();
+    final isActiveExisting = existing != null && existing.deletedAt == null;
+    var ease = isActiveExisting ? existing.easeFactor : 2.5;
+    var reps = isActiveExisting ? existing.repetitions : 0;
+    var interval = isActiveExisting ? existing.intervalDays : 0;
 
     if (quality < 3) {
       reps = 0;
@@ -526,6 +571,8 @@ class StudyRepository {
               repetitions: Value(reps),
               nextReviewAt: nextReview,
               updatedAt: Value(now),
+              isDirty: const Value(true),
+              deletedAt: const Value(null),
             ),
           );
     } else {
@@ -537,16 +584,20 @@ class StudyRepository {
           repetitions: Value(reps),
           nextReviewAt: Value(nextReview),
           updatedAt: Value(now),
+          isDirty: const Value(true),
+          deletedAt: const Value(null),
         ),
       );
     }
+    onDataMutated?.call();
   }
 
   Future<int> getDueSrsCount(String userId) async {
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final rows = await (_db.select(_db.srsCards)
           ..where((c) =>
               c.userId.equals(userId) &
+              c.deletedAt.isNull() &
               c.nextReviewAt.isSmallerOrEqualValue(now)))
         .get();
     return rows.length;
@@ -554,7 +605,7 @@ class StudyRepository {
 
   /// Returns all due vocabulary items for [userId] ordered by earliest due date.
   Future<List<VocabItem>> getDueVocabItems(String userId) async {
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final query = _db.select(_db.vocabItems).join([
       innerJoin(
         _db.srsCards,
@@ -563,6 +614,7 @@ class StudyRepository {
     ])
       ..where(_db.srsCards.userId.equals(userId) &
           _db.srsCards.itemType.equals('vocab') &
+          _db.srsCards.deletedAt.isNull() &
           _db.srsCards.nextReviewAt.isSmallerOrEqualValue(now))
       ..orderBy([OrderingTerm.asc(_db.srsCards.nextReviewAt)]);
 
@@ -572,7 +624,7 @@ class StudyRepository {
 
   /// Returns all due Kanji items for [userId] ordered by earliest due date.
   Future<List<KanjiItem>> getDueKanjiItems(String userId) async {
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final query = _db.select(_db.kanjiItems).join([
       innerJoin(
         _db.srsCards,
@@ -581,6 +633,7 @@ class StudyRepository {
     ])
       ..where(_db.srsCards.userId.equals(userId) &
           _db.srsCards.itemType.equals('kanji') &
+          _db.srsCards.deletedAt.isNull() &
           _db.srsCards.nextReviewAt.isSmallerOrEqualValue(now))
       ..orderBy([OrderingTerm.asc(_db.srsCards.nextReviewAt)]);
 
@@ -590,11 +643,12 @@ class StudyRepository {
 
   /// Returns the count of due Kanji SRS cards for [userId].
   Future<int> getDueKanjiCount(String userId) async {
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final rows = await (_db.select(_db.srsCards)
           ..where((c) =>
               c.userId.equals(userId) &
               c.itemType.equals('kanji') &
+              c.deletedAt.isNull() &
               c.nextReviewAt.isSmallerOrEqualValue(now)))
         .get();
     return rows.length;

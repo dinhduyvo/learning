@@ -25,6 +25,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 void main() {
   late AppDatabase db;
   late AuthRepository authRepo;
@@ -41,7 +43,11 @@ void main() {
           await File('assets/data/curriculum_ja_n4.json').readAsString(),
     });
 
-    authRepo = AuthRepository(db, SessionService());
+    authRepo = AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    );
     curriculumRepo = CurriculumRepository(db);
     studyRepo = StudyRepository(db);
   });
@@ -68,17 +74,17 @@ void main() {
   test('AuthRepository registers, rejects duplicates, logs in, and logs out',
       () async {
     final user = await authRepo.register(
-      username: 'Minh',
+      email: 'Minh@example.com',
       password: 'secret',
       displayName: 'Minh Nguyen',
       targetLevel: 'N5',
     );
-    expect(user.username, 'minh');
+    expect(user.email, 'minh@example.com');
     expect((await authRepo.getCurrentUser())?.id, user.id);
 
     await expectLater(
       () => authRepo.register(
-        username: 'minh',
+        email: 'minh@example.com',
         password: 'secret',
         displayName: 'Dup',
       ),
@@ -88,14 +94,15 @@ void main() {
     await authRepo.logout();
     expect(await authRepo.getCurrentUser(), isNull);
 
-    final loggedIn = await authRepo.login(username: 'MINH', password: 'secret');
+    final loggedIn =
+        await authRepo.login(email: 'MINH@example.com', password: 'secret');
     expect(loggedIn.id, user.id);
   });
 
   test('StudyRepository tracks lesson progress and SRS reviews per user',
       () async {
     final user = await authRepo.register(
-      username: 'learner',
+      email: 'learner@example.com',
       password: 'password',
       displayName: 'Learner',
     );
@@ -123,7 +130,7 @@ void main() {
   test('StudyRepository tracks kanji SRS reviews and due kanji items',
       () async {
     final user = await authRepo.register(
-      username: 'kanji_learner',
+      email: 'kanji_learner@example.com',
       password: 'password',
       displayName: 'Kanji Learner',
     );
@@ -170,7 +177,7 @@ void main() {
   testWidgets('KanjiWritingSheet supports hint, reveal, and SRS rating',
       (tester) async {
     final user = await authRepo.register(
-      username: 'writer',
+      email: 'writer@example.com',
       password: 'password',
       displayName: 'Writer',
     );
@@ -231,7 +238,7 @@ void main() {
   testWidgets('LessonDetailScreen Tab 3 launches KanjiWritingSheet',
       (tester) async {
     final user = await authRepo.register(
-      username: 'tab_tester',
+      email: 'tab_tester@example.com',
       password: 'password',
       displayName: 'Tab Tester',
     );
@@ -277,7 +284,7 @@ void main() {
   testWidgets('KanjiWritingSheet canvas supports draw, undo, and clear',
       (tester) async {
     final user = await authRepo.register(
-      username: 'drawer',
+      email: 'drawer@example.com',
       password: 'password',
       displayName: 'Drawer',
     );
@@ -373,7 +380,7 @@ void main() {
       'HomeScreen shows caught-up state and launches due Kanji review with refresh',
       (tester) async {
     final user = await authRepo.register(
-      username: 'home_tester',
+      email: 'home_tester@example.com',
       password: 'password',
       displayName: 'Home Tester',
       targetLevel: 'N5',
@@ -496,7 +503,7 @@ void main() {
     KanjiStrokeService.instance.loadFromJsonString(raw!);
 
     final user = await authRepo.register(
-      username: 'grader_tester',
+      email: 'grader_tester@example.com',
       password: 'password',
       displayName: 'Grader Tester',
     );
@@ -568,7 +575,7 @@ void main() {
     addTearDown(() => JapaneseTtsService.instance.speakerOverride = null);
 
     final user = await authRepo.register(
-      username: 'audio_tester',
+      email: 'audio_tester@example.com',
       password: 'password',
       displayName: 'Audio Tester',
     );
@@ -638,7 +645,7 @@ void main() {
     KanjiStrokeService.instance.loadFromJsonString(raw!);
 
     final user = await authRepo.register(
-      username: 'stylus_tester',
+      email: 'stylus_tester@example.com',
       password: 'password',
       displayName: 'Stylus Tester',
     );
@@ -822,16 +829,9 @@ void main() {
         await File('assets/data/curriculum_ja_n5.json').readAsString();
     await SeedLoader(migratedDb).seedFromJsonString(seedJson);
 
-    final progress = await (migratedDb.select(migratedDb.lessonProgress)
-          ..where((p) => p.userId.equals('u1')))
-        .getSingle();
-    expect(progress.status, 'completed');
-    expect(progress.quizScore, 95);
-
-    final srs = await (migratedDb.select(migratedDb.srsCards)
-          ..where((c) => c.userId.equals('u1')))
-        .getSingle();
-    expect(srs.itemId, 'n5_01_v01');
+    // v6 clean cutover wipes legacy user-owned tables while preserving curriculum.
+    expect(await migratedDb.select(migratedDb.lessonProgress).get(), isEmpty);
+    expect(await migratedDb.select(migratedDb.srsCards).get(), isEmpty);
 
     final migratedRepo = CurriculumRepository(migratedDb);
     final detail = await migratedRepo.getLessonDetail('n5_01');
@@ -902,7 +902,7 @@ void main() {
   testWidgets('AC-01: LessonDetailScreen displays 4th Kaiwa tab and opens KaiwaSheet',
       (tester) async {
     final user = await authRepo.register(
-      username: 'kaiwa_tab_tester',
+      email: 'kaiwa_tab_tester@example.com',
       password: 'password',
       displayName: 'Kaiwa Tab Tester',
     );
@@ -1079,5 +1079,141 @@ void main() {
     await tester.tap(find.text('Đã đọc / Tiếp tục'));
     await tester.pumpAndSettle();
     expect(find.text('Hoàn thành hội thoại!'), findsOneWidget);
+  });
+
+  test('KanjiStrokeService.evaluateStroke returns accuracy in 0..1 on match',
+      () {
+    final ref = [
+      const Offset(0.15, 0.5),
+      const Offset(0.5, 0.5),
+      const Offset(0.85, 0.5),
+    ];
+
+    final exact = KanjiStrokeService.evaluateStroke(
+      userStroke: ref,
+      referenceStroke: ref,
+    );
+    expect(exact.isMatch, isTrue);
+    expect(exact.accuracy, closeTo(1.0, 1e-6));
+
+    final slightlyOff = KanjiStrokeService.evaluateStroke(
+      userStroke: const [
+        Offset(0.20, 0.55),
+        Offset(0.5, 0.56),
+        Offset(0.80, 0.55),
+      ],
+      referenceStroke: ref,
+    );
+    expect(slightlyOff.isMatch, isTrue);
+    expect(slightlyOff.accuracy, isNotNull);
+    expect(slightlyOff.accuracy!, lessThan(exact.accuracy!));
+    expect(slightlyOff.accuracy!, greaterThan(0.5));
+
+    final wrongDir = KanjiStrokeService.evaluateStroke(
+      userStroke: ref.reversed.toList(),
+      referenceStroke: ref,
+    );
+    expect(wrongDir.isMatch, isFalse);
+    expect(wrongDir.accuracy, isNull);
+  });
+
+  testWidgets(
+      'KANJI-SCORE-01 & KANJI-SCORE-02: KanjiWritingSheet displays 1-10 score, penalizes mistakes/hint, and resets on retry',
+      (tester) async {
+    final raw = await tester.runAsync(
+      () => File('assets/data/kanji_strokes.json').readAsString(),
+    );
+    KanjiStrokeService.instance.loadFromJsonString(raw!);
+
+    final user = await authRepo.register(
+      email: 'score_tester@example.com',
+      password: 'password',
+      displayName: 'Score Tester',
+    );
+    const ichi = KanjiItem(
+      id: 'test_ichi_score',
+      lessonId: 'n5_01',
+      character: '一',
+      onyomi: 'イチ',
+      kunyomi: 'ひと',
+      meaning: 'Một',
+      strokes: 1,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: KanjiWritingSheet(
+            userId: user.id,
+            title: 'Test Scoring',
+            kanji: const [ichi],
+            studyRepository: studyRepo,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final canvasFinder = find.byWidgetPredicate(
+      (widget) =>
+          widget is Listener &&
+          widget.onPointerDown != null &&
+          widget.onPointerMove != null,
+    );
+    final rect = tester.getRect(canvasFinder);
+
+    // KANJI-SCORE-01: Clean stroke, no mistakes, no hint -> high score (8-10)
+    await tester.dragFrom(
+      Offset(rect.left + 20, rect.center.dy),
+      Offset(rect.width - 40, 0),
+    );
+    await tester.pump();
+    expect(find.textContaining('Điểm: '), findsOneWidget);
+    final cleanScoreText = tester
+        .widget<Text>(find.textContaining('Điểm: '))
+        .data!;
+    final cleanScore = int.parse(
+      RegExp(r'Điểm: (\d+)/10').firstMatch(cleanScoreText)!.group(1)!,
+    );
+    expect(cleanScore, inInclusiveRange(8, 10));
+
+    // Retry resets score
+    await tester.ensureVisible(find.text('Viết lại'));
+    await tester.pump();
+    await tester.tap(find.text('Viết lại'));
+    await tester.pump();
+    expect(find.textContaining('Điểm: '), findsNothing);
+
+    // KANJI-SCORE-02: Enable hint + make 2 mistakes -> lower score (>= 1, < cleanScore)
+    await tester.ensureVisible(find.text('Gợi ý'));
+    await tester.pump();
+    await tester.tap(find.text('Gợi ý'));
+    await tester.pump();
+
+    await tester.ensureVisible(canvasFinder);
+    await tester.pump();
+    final retryRect = tester.getRect(canvasFinder);
+
+    for (var i = 0; i < 2; i++) {
+      await tester.dragFrom(
+        Offset(retryRect.right - 20, retryRect.center.dy),
+        Offset(-(retryRect.width - 40), 0),
+      );
+      await tester.pump();
+    }
+
+    await tester.dragFrom(
+      Offset(retryRect.left + 20, retryRect.center.dy),
+      Offset(retryRect.width - 40, 0),
+    );
+    await tester.pump();
+    final penalizedScoreText = tester
+        .widget<Text>(find.textContaining('Điểm: '))
+        .data!;
+    final penalizedScore = int.parse(
+      RegExp(r'Điểm: (\d+)/10').firstMatch(penalizedScoreText)!.group(1)!,
+    );
+    expect(penalizedScore, inInclusiveRange(1, cleanScore - 1));
   });
 }

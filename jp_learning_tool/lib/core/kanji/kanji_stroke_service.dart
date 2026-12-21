@@ -7,8 +7,13 @@ import 'package:flutter/services.dart';
 class StrokeMatchResult {
   final bool isMatch;
   final String? feedback;
+  final double? accuracy;
 
-  const StrokeMatchResult({required this.isMatch, this.feedback});
+  const StrokeMatchResult({
+    required this.isMatch,
+    this.feedback,
+    this.accuracy,
+  });
 }
 
 /// Loads KanjiVG normalized stroke-order polylines and grades freehand strokes.
@@ -77,7 +82,11 @@ class KanjiStrokeService {
     if (refLength < 0.08) {
       final dStart = (userStroke.first - referenceStroke.first).distance;
       if (dStart <= 0.25 && userLength <= 0.25) {
-        return const StrokeMatchResult(isMatch: true);
+        final pStart = (dStart / 0.25).clamp(0.0, 1.0);
+        final pLen = ((userLength - refLength).abs() / 0.25).clamp(0.0, 1.0);
+        final accuracy =
+            (1.0 - (0.65 * pStart + 0.35 * pLen) * 0.6).clamp(0.0, 1.0);
+        return StrokeMatchResult(isMatch: true, accuracy: accuracy);
       }
       return const StrokeMatchResult(
         isMatch: false,
@@ -104,10 +113,11 @@ class KanjiStrokeService {
     }
 
     // Check overall stroke direction for strokes with clear start->end span.
+    var cosSim = 1.0;
     final uVec = resampledUser.last - resampledUser.first;
     final rVec = referenceStroke.last - referenceStroke.first;
     if (uVec.distance > 0.05 && rVec.distance > 0.05) {
-      final cosSim =
+      cosSim =
           (uVec.dx * rVec.dx + uVec.dy * rVec.dy) /
           (uVec.distance * rVec.distance);
       if (cosSim < 0.25) {
@@ -138,7 +148,15 @@ class KanjiStrokeService {
       );
     }
 
-    return const StrokeMatchResult(isMatch: true);
+    final pStart = (dStart / 0.30).clamp(0.0, 1.0);
+    final pEnd = (dEnd / 0.32).clamp(0.0, 1.0);
+    final pMean = (meanDist / 0.22).clamp(0.0, 1.0);
+    final pDir = ((1.0 - cosSim) / 0.75).clamp(0.0, 1.0);
+    final accuracy = (1.0 -
+            (0.20 * pStart + 0.20 * pEnd + 0.40 * pMean + 0.20 * pDir) * 0.65)
+        .clamp(0.0, 1.0);
+
+    return StrokeMatchResult(isMatch: true, accuracy: accuracy);
   }
 
   static double _polylineLength(List<Offset> pts) {

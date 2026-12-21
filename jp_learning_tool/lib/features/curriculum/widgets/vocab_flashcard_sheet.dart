@@ -71,9 +71,13 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
   String? _errorMessage;
   late Set<String> _favoriteIds;
   late Set<String> _masteredIds;
+  late List<VocabItem> _activeVocab;
+  bool _includeMastered = false;
   final List<_VocabUndoEntry> _undoStack = [];
 
-  bool get _hasRecordedProgress => !_isFinished && _reviewedCount > 0;
+  int get _masteredInSourceCount => widget.masteredIds.isEmpty
+      ? 0
+      : widget.vocab.where((v) => _masteredIds.contains(v.id)).length;
 
   @override
   void initState() {
@@ -84,18 +88,27 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
       vsync: this,
       duration: const Duration(milliseconds: 320),
     );
+    _rebuildActiveList(resetProgress: false);
   }
 
-  Future<void> _confirmExit() async {
-    final confirmed = await showStudyExitDialog(context);
-    if (confirmed && mounted) {
-      Navigator.of(context).pop();
+  void _rebuildActiveList({bool resetProgress = true}) {
+    _activeVocab = _includeMastered || widget.masteredIds.isEmpty
+        ? List<VocabItem>.from(widget.vocab)
+        : widget.vocab.where((v) => !_masteredIds.contains(v.id)).toList();
+    if (resetProgress) {
+      _flipController.value = 0;
+      _currentIndex = 0;
+      _isFlipped = false;
+      _isFinished = false;
+      _reviewedCount = 0;
+      _errorMessage = null;
+      _undoStack.clear();
     }
   }
 
   Future<void> _toggleCurrentFavorite() async {
-    if (_isTogglingFavorite || widget.vocab.isEmpty) return;
-    final item = widget.vocab[_currentIndex];
+    if (_isTogglingFavorite || _activeVocab.isEmpty) return;
+    final item = _activeVocab[_currentIndex];
     final wasFav = _favoriteIds.contains(item.id);
     final nextFav = !wasFav;
     setState(() {
@@ -155,8 +168,8 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
   }
 
   Future<void> _rateCard(int quality, bool isMastered) async {
-    if (_isSubmitting || !_isFlipped || widget.vocab.isEmpty) return;
-    final item = widget.vocab[_currentIndex];
+    if (_isSubmitting || _activeVocab.isEmpty) return;
+    final item = _activeVocab[_currentIndex];
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
@@ -193,7 +206,7 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
         _masteredIds.remove(item.id);
       }
       _reviewedCount++;
-      if (_currentIndex + 1 >= widget.vocab.length) {
+      if (_currentIndex + 1 >= _activeVocab.length) {
         setState(() => _isFinished = true);
       } else {
         _flipController.reset();
@@ -264,14 +277,8 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
   }
 
   void _restart() {
-    _flipController.reset();
     setState(() {
-      _currentIndex = 0;
-      _isFlipped = false;
-      _isFinished = false;
-      _reviewedCount = 0;
-      _errorMessage = null;
-      _undoStack.clear();
+      _rebuildActiveList();
     });
   }
 
@@ -281,84 +288,146 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
     final colors = theme.colorScheme;
     final cardHeight = (MediaQuery.sizeOf(context).height * 0.54)
         .clamp(320.0, 440.0);
+    final masteredInSource = _masteredInSourceCount;
 
-    return PopScope(
-      canPop: !_hasRecordedProgress,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (!didPop) {
-          await _confirmExit();
-        }
-      },
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              StudySheetHeader(
-                title: 'Flashcard Từ vựng (SRS)',
-                subtitle: widget.lessonTitle,
-                showDivider: false,
-                isFullScreen: true,
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_errorMessage != null) ...[
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: colors.error.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: colors.error.withValues(alpha: 0.4),
-                            ),
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            StudySheetHeader(
+              title: 'Flashcard Từ vựng (SRS)',
+              subtitle: widget.lessonTitle,
+              showDivider: false,
+              isFullScreen: true,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.vocab.isNotEmpty && masteredInSource > 0) ...[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilterChip(
+                          selected: _includeMastered,
+                          onSelected: _isSubmitting
+                              ? null
+                              : (selected) {
+                                  setState(() {
+                                    _includeMastered = selected;
+                                    _rebuildActiveList();
+                                  });
+                                },
+                          label: Text('Bao gồm từ đã thuộc ($masteredInSource)'),
+                          avatar: Icon(
+                            _includeMastered
+                                ? Icons.visibility_rounded
+                                : Icons.filter_list_rounded,
+                            size: 18,
                           ),
-                          child: Text(
-                            _errorMessage!,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.error,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            textAlign: TextAlign.center,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    if (_errorMessage != null) ...[
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: colors.error.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: colors.error.withValues(alpha: 0.4),
                           ),
                         ),
-                      ],
-                      if (widget.vocab.isEmpty) ...[
-                        Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: colors.surfaceContainerLow,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: colors.outline),
+                        child: Text(
+                          _errorMessage!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.error,
+                            fontWeight: FontWeight.w600,
                           ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.style_outlined,
-                                size: 44,
-                                color: colors.onSurfaceVariant,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'Chưa có từ vựng để ôn tập',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 16),
-                              FilledButton(
-                                onPressed: () => Navigator.of(context).pop(),
-                                child: const Text('Đóng'),
-                              ),
-                            ],
-                          ),
+                          textAlign: TextAlign.center,
                         ),
-                      ] else if (_isFinished) ...[
+                      ),
+                    ],
+                    if (widget.vocab.isEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: colors.outline),
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.style_outlined,
+                              size: 44,
+                              color: colors.onSurfaceVariant,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Chưa có từ vựng để ôn tập',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: const Text('Đóng'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ] else if (_activeVocab.isEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: colors.outline),
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.check_circle_outline_rounded,
+                              size: 44,
+                              color: AppPalette.matchaFor(theme.brightness),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Bạn đã thuộc tất cả từ vựng trong bài này!',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Bật tùy chọn bên dưới nếu bạn muốn ôn lại cả các từ đã thuộc.',
+                              style: theme.textTheme.bodySmall,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  _includeMastered = true;
+                                  _rebuildActiveList();
+                                });
+                              },
+                              icon: const Icon(Icons.visibility_rounded, size: 18),
+                              label: const Text('Bao gồm từ đã thuộc'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ] else if (_isFinished) ...[
                         StudyCompletionCard(
                           title: 'Hoàn thành phiên ôn tập!',
                           subtitle:
@@ -389,14 +458,14 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                                 borderRadius: BorderRadius.circular(999),
                                 child: LinearProgressIndicator(
                                   value:
-                                      (_currentIndex + 1) / widget.vocab.length,
+                                      (_currentIndex + 1) / _activeVocab.length,
                                   minHeight: 6,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              '${_currentIndex + 1} / ${widget.vocab.length}',
+                              '${_currentIndex + 1} / ${_activeVocab.length}',
                               style: theme.textTheme.labelMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
@@ -404,7 +473,7 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                             const SizedBox(width: 6),
                             FavoriteIconButton(
                               isFavorite: _favoriteIds
-                                  .contains(widget.vocab[_currentIndex].id),
+                                  .contains(_activeVocab[_currentIndex].id),
                               onTap: _toggleCurrentFavorite,
                             ),
                           ],
@@ -424,7 +493,7 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
                             builder: (context, _) {
                               final angle = _flipController.value * math.pi;
                               final showBack = angle > math.pi / 2;
-                              final item = widget.vocab[_currentIndex];
+                              final item = _activeVocab[_currentIndex];
 
                               return Transform(
                                 alignment: Alignment.center,
@@ -457,21 +526,19 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
 
                         // Action Controls
                         SrsActionBar(
-                          prompt: _isFlipped
-                              ? 'Mức độ ghi nhớ của bạn?'
-                              : 'Lật thẻ trước khi đánh giá',
+                          prompt: 'Mức độ ghi nhớ của bạn?',
                           actions: [
                             SrsActionOption(
                               label: 'Chưa thuộc',
                               color: colors.error,
-                              onTap: (_isFlipped && !_isSubmitting)
+                              onTap: !_isSubmitting
                                   ? () => _rateCard(1, false)
                                   : null,
                             ),
                             SrsActionOption(
                               label: 'Đã thuộc',
                               color: AppPalette.matchaFor(theme.brightness),
-                              onTap: (_isFlipped && !_isSubmitting)
+                              onTap: !_isSubmitting
                                   ? () => _rateCard(5, true)
                                   : null,
                             ),
@@ -499,7 +566,6 @@ class _VocabFlashcardSheetState extends State<VocabFlashcardSheet>
             ],
           ),
         ),
-      ),
     );
   }
 }

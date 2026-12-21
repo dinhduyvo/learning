@@ -26,6 +26,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 Widget _wrapSheet({
   required ThemeData theme,
   required DisplaySettingsController settings,
@@ -180,9 +182,13 @@ void main() {
           await File('assets/data/curriculum_ja_n5.json').readAsString();
       await SeedLoader(db).seedFromJsonString(seedJson);
 
-      final authRepo = AuthRepository(db, SessionService());
+      final authRepo = AuthRepository(
+        db,
+        SessionService(),
+        gateway: FakeAuthGateway(),
+      );
       final user = await authRepo.register(
-        username: 'story02_tester',
+        email: 'story02_tester@example.com',
         password: 'password123',
         displayName: 'Story 02',
       );

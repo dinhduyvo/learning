@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/settings/display_settings.dart';
+import '../../core/sync/sync_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/curriculum_repository.dart';
@@ -16,6 +17,7 @@ class HomeScreen extends StatefulWidget {
   final AuthRepository authRepository;
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
+  final SyncService? syncService;
   final VoidCallback onLoggedOut;
   final ThemeMode themeMode;
   final VoidCallback onToggleTheme;
@@ -26,6 +28,7 @@ class HomeScreen extends StatefulWidget {
     required this.authRepository,
     required this.curriculumRepository,
     required this.studyRepository,
+    this.syncService,
     required this.onLoggedOut,
     required this.themeMode,
     required this.onToggleTheme,
@@ -37,10 +40,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
+  final _searchFocusNode = FocusNode();
 
   String _selectedLevel = 'N5';
   String _statusFilter = 'all'; // all | not_started | in_progress | completed
   String _searchQuery = '';
+  bool _isSearchExpanded = false;
   List<Lesson> _allLessons = const [];
   List<Lesson> _lessons = const [];
   Map<String, LessonProgressData> _progress = const {};
@@ -51,18 +56,46 @@ class _HomeScreenState extends State<HomeScreen> {
   List<KanjiItem> _favoriteKanji = const [];
   bool _loading = true;
   String? _loadError;
+  bool _syncingNow = false;
+  bool _isLoggingOut = false;
+  bool _isSessionExpired = false;
 
   @override
   void initState() {
     super.initState();
     _selectedLevel = widget.user.targetLevel;
+    _isSessionExpired = widget.syncService?.sessionExpired.value ?? false;
+    widget.syncService?.sessionExpired.addListener(_onSessionExpiredChanged);
     _loadData();
   }
 
   @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.syncService != widget.syncService) {
+      oldWidget.syncService?.sessionExpired
+          .removeListener(_onSessionExpiredChanged);
+      _isSessionExpired = widget.syncService?.sessionExpired.value ?? false;
+      widget.syncService?.sessionExpired.addListener(_onSessionExpiredChanged);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.syncService?.sessionExpired.removeListener(_onSessionExpiredChanged);
     _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onSessionExpiredChanged() {
+    if (!mounted) return;
+    final expired = widget.syncService?.sessionExpired.value ?? false;
+    if (expired != _isSessionExpired) {
+      setState(() {
+        _isSessionExpired = expired;
+      });
+    }
   }
 
   Future<void> _loadData() async {
@@ -84,6 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
           await widget.studyRepository.getFavoriteVocabItems(widget.user.id);
       final favKanji =
           await widget.studyRepository.getFavoriteKanjiItems(widget.user.id);
+      await widget.syncService?.refreshSyncStatus(widget.user.id);
 
       if (!mounted) return;
       setState(() {
@@ -159,6 +193,8 @@ class _HomeScreenState extends State<HomeScreen> {
         currentLevel: _selectedLevel,
         themeMode: widget.themeMode,
         onToggleTheme: widget.onToggleTheme,
+        onSyncNow: widget.syncService != null ? _manualSync : null,
+        syncStatus: widget.syncService?.syncStatus.value,
         onLogout: _logout,
       ),
     );
@@ -331,9 +367,115 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadData();
   }
 
+  Future<void> _manualSync() async {
+    final syncService = widget.syncService;
+    if (syncService == null || _syncingNow) return;
+
+    setState(() {
+      _syncingNow = true;
+    });
+    final result = await syncService.syncAll(widget.user.id);
+    if (!mounted) return;
+    setState(() {
+      _syncingNow = false;
+    });
+
+    if (result.isSuccess) {
+      await _loadData();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Đã đồng bộ (đẩy ${result.pushedCount}, tải ${result.pulledCount})',
+            ),
+          ),
+        );
+      return;
+    }
+
+    final message = result.errorCode == 'auth_401'
+        ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+        : 'Không thể đồng bộ lúc này. Dữ liệu vẫn được lưu trên máy.';
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _showReLoginDialog() async {
+    final synced = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _ReLoginDialog(
+        email: widget.user.email,
+        userId: widget.user.id,
+        authRepository: widget.authRepository,
+        syncService: widget.syncService,
+      ),
+    );
+
+    if (synced != null && mounted) {
+      await _loadData();
+      if (!mounted) return;
+      final message = synced
+          ? 'Đã đăng nhập lại và đồng bộ dữ liệu.'
+          : 'Đã đăng nhập lại, nhưng chưa thể đồng bộ lúc này. Dữ liệu vẫn được giữ trên máy.';
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   Future<void> _logout() async {
-    await widget.authRepository.logout();
-    widget.onLoggedOut();
+    if (_isLoggingOut) return;
+    _isLoggingOut = true;
+    try {
+      final syncService = widget.syncService;
+      if (syncService != null) {
+        final pushedCleanly = await syncService.pushBeforeLogout(
+          widget.user.id,
+          timeout: const Duration(seconds: 3),
+        );
+        if (!mounted) return;
+        if (!pushedCleanly) {
+          final confirmed = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) {
+              final colors = Theme.of(dialogContext).colorScheme;
+              return AlertDialog(
+                title: const Text('Dữ liệu chưa được đồng bộ'),
+                content: const Text(
+                  'Không thể đẩy các thay đổi chưa đồng bộ lên máy chủ (đang ngoại tuyến hoặc hết phiên). Nếu đăng xuất ngay, dữ liệu chưa đồng bộ trên thiết bị này sẽ bị xóa.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
+                    child: const Text('Hủy'),
+                  ),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.error,
+                      foregroundColor: colors.onError,
+                    ),
+                    onPressed: () => Navigator.of(dialogContext).pop(true),
+                    child: const Text('Đăng xuất và xóa'),
+                  ),
+                ],
+              );
+            },
+          );
+          if (confirmed != true || !mounted) return;
+        }
+        syncService.cancelPendingSync();
+        syncService.clearSessionExpired();
+      }
+
+      await widget.authRepository.logout();
+      widget.onLoggedOut();
+    } finally {
+      _isLoggingOut = false;
+    }
   }
 
   List<Lesson> get _filteredLessons {
@@ -466,6 +608,66 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          if (widget.syncService != null)
+            ValueListenableBuilder<SyncStatus>(
+              valueListenable: widget.syncService!.syncStatus,
+              builder: (context, status, _) {
+                final isBusy = _syncingNow || status == SyncStatus.syncing;
+                final (Widget iconWidget, String label) = isBusy
+                    ? (
+                        const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        'Đang đồng bộ',
+                      )
+                    : switch (status) {
+                        SyncStatus.syncing => (
+                            const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            'Đang đồng bộ',
+                          ),
+                        SyncStatus.upToDate => (
+                            Icon(
+                              Icons.cloud_done_outlined,
+                              color: colors.primary,
+                            ),
+                            'Đã đồng bộ',
+                          ),
+                        SyncStatus.pending => (
+                            Badge(
+                              backgroundColor: Colors.amber.shade700,
+                              smallSize: 8,
+                              child: const Icon(Icons.cloud_upload_outlined),
+                            ),
+                            'Có dữ liệu chưa đồng bộ',
+                          ),
+                        SyncStatus.error => (
+                            Badge(
+                              backgroundColor: colors.error,
+                              smallSize: 8,
+                              child: Icon(
+                                Icons.cloud_off_outlined,
+                                color: colors.error,
+                              ),
+                            ),
+                            'Chưa thể đồng bộ',
+                          ),
+                      };
+                return Semantics(
+                  label: 'Đồng bộ ngay: $label',
+                  child: IconButton(
+                    tooltip: 'Đồng bộ ngay',
+                    onPressed: isBusy ? null : _manualSync,
+                    icon: iconWidget,
+                  ),
+                );
+              },
+            ),
           const DisplayToggleButtons(),
           const SizedBox(width: 8),
         ],
@@ -473,20 +675,23 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 860),
-          child: RefreshIndicator(
+          child: Column(
+            children: [
+              if (_isSessionExpired)
+                _SessionExpiredBanner(onReLogin: _showReLoginDialog),
+              Expanded(
+                child: RefreshIndicator(
             onRefresh: _loadData,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
               children: [
-                // Hero Progress Dashboard + Course Switcher Pill + Continue CTA
+                // Hero Progress Dashboard + Continue CTA
                 _ProgressHeroCard(
-                  level: _selectedLevel,
                   completedCount: completedCount,
                   inProgressCount: inProgressCount,
                   totalCount: totalCount,
                   dueSrsCount: _dueSrsCount,
                   completionRatio: completionRatio,
-                  onTapCourseSwitcher: _openCourseSwitcher,
                   onTapDueSrs: _dueSrsCount > 0 ? _openDueSrsReview : null,
                   nextLesson: nextLesson,
                   nextLessonIsResume: nextLessonIsResume,
@@ -517,75 +722,132 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
                 const SizedBox(height: 10),
 
-                // Search Bar
-                TextField(
-                  controller: _searchController,
-                  onChanged: (val) => setState(() => _searchQuery = val),
-                  decoration: InputDecoration(
-                    hintText: 'Tìm bài học theo tên hoặc số bài...',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            tooltip: 'Xóa tìm kiếm',
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                          )
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                // Status Filter Chips (labeled, horizontal scroll prevents overflow at 360px/1.3x)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _FilterChipItem(
-                        icon: Icons.apps_rounded,
-                        count: totalCount,
-                        tooltip: 'Tất cả',
-                        accentColor: colors.primary,
-                        selected: _statusFilter == 'all',
-                        onTap: () => setState(() => _statusFilter = 'all'),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChipItem(
-                        icon: Icons.timelapse_rounded,
-                        count: inProgressCount,
-                        tooltip: 'Đang học',
-                        accentColor:
-                            isDark ? AppPalette.amberSoft : AppPalette.amber,
-                        selected: _statusFilter == 'in_progress',
-                        onTap: () =>
-                            setState(() => _statusFilter = 'in_progress'),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChipItem(
-                        icon: Icons.check_circle_rounded,
-                        count: completedCount,
-                        tooltip: 'Hoàn thành',
-                        accentColor:
-                            isDark ? AppPalette.matchaSoft : AppPalette.matcha,
-                        selected: _statusFilter == 'completed',
-                        onTap: () =>
-                            setState(() => _statusFilter = 'completed'),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChipItem(
-                        icon: Icons.radio_button_unchecked_rounded,
-                        count: totalCount - completedCount - inProgressCount,
-                        tooltip: 'Chưa học',
-                        accentColor:
-                            theme.textTheme.bodySmall?.color ?? colors.outline,
-                        selected: _statusFilter == 'not_started',
-                        onTap: () =>
-                            setState(() => _statusFilter = 'not_started'),
-                      ),
-                    ],
-                  ),
+                // Combined 1-row Filter Chips + Expandable Search Bar
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: _isSearchExpanded
+                      ? TextField(
+                          key: const ValueKey('lesson-search-expanded'),
+                          controller: _searchController,
+                          focusNode: _searchFocusNode,
+                          onChanged: (val) =>
+                              setState(() => _searchQuery = val),
+                          decoration: InputDecoration(
+                            hintText: 'Tìm bài học theo tên hoặc số bài...',
+                            prefixIcon: const Icon(Icons.search_rounded),
+                            suffixIcon: IconButton(
+                              tooltip: _searchQuery.isNotEmpty
+                                  ? 'Xóa & đóng tìm kiếm'
+                                  : 'Đóng tìm kiếm',
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () {
+                                _searchController.clear();
+                                _searchFocusNode.unfocus();
+                                setState(() {
+                                  _searchQuery = '';
+                                  _isSearchExpanded = false;
+                                });
+                              },
+                            ),
+                          ),
+                        )
+                      : Row(
+                          key: const ValueKey('lesson-filter-row'),
+                          children: [
+                            Expanded(
+                              child: _FilterChipItem(
+                                icon: Icons.apps_rounded,
+                                count: totalCount,
+                                tooltip: 'Tất cả',
+                                accentColor: colors.primary,
+                                selected: _statusFilter == 'all',
+                                onTap: () =>
+                                    setState(() => _statusFilter = 'all'),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: _FilterChipItem(
+                                icon: Icons.timelapse_rounded,
+                                count: inProgressCount,
+                                tooltip: 'Đang học',
+                                accentColor: isDark
+                                    ? AppPalette.amberSoft
+                                    : AppPalette.amber,
+                                selected: _statusFilter == 'in_progress',
+                                onTap: () => setState(
+                                    () => _statusFilter = 'in_progress'),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: _FilterChipItem(
+                                icon: Icons.check_circle_rounded,
+                                count: completedCount,
+                                tooltip: 'Hoàn thành',
+                                accentColor: isDark
+                                    ? AppPalette.matchaSoft
+                                    : AppPalette.matcha,
+                                selected: _statusFilter == 'completed',
+                                onTap: () =>
+                                    setState(() => _statusFilter = 'completed'),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: _FilterChipItem(
+                                icon: Icons.radio_button_unchecked_rounded,
+                                count: totalCount -
+                                    completedCount -
+                                    inProgressCount,
+                                tooltip: 'Chưa học',
+                                accentColor: theme.textTheme.bodySmall?.color ??
+                                    colors.outline,
+                                selected: _statusFilter == 'not_started',
+                                onTap: () => setState(
+                                    () => _statusFilter = 'not_started'),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Semantics(
+                              button: true,
+                              label: 'Tìm kiếm bài học',
+                              child: Tooltip(
+                                message: 'Tìm kiếm bài học',
+                                child: Material(
+                                  color: colors.surfaceContainerLow,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    side: BorderSide(color: colors.outline),
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: InkWell(
+                                    onTap: () {
+                                      setState(() => _isSearchExpanded = true);
+                                      WidgetsBinding.instance
+                                          .addPostFrameCallback((_) {
+                                        if (mounted) {
+                                          _searchFocusNode.requestFocus();
+                                        }
+                                      });
+                                    },
+                                    child: SizedBox(
+                                      width: 48,
+                                      height: 48,
+                                      child: Icon(
+                                        Icons.search_rounded,
+                                        size: 20,
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
                 const SizedBox(height: 10),
 
@@ -672,6 +934,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -691,26 +956,22 @@ String _stripLessonPrefix(Lesson lesson) {
 }
 
 class _ProgressHeroCard extends StatelessWidget {
-  final String level;
   final int completedCount;
   final int inProgressCount;
   final int totalCount;
   final int dueSrsCount;
   final double completionRatio;
-  final VoidCallback onTapCourseSwitcher;
   final VoidCallback? onTapDueSrs;
   final Lesson? nextLesson;
   final bool nextLessonIsResume;
   final VoidCallback? onTapNextLesson;
 
   const _ProgressHeroCard({
-    required this.level,
     required this.completedCount,
     required this.inProgressCount,
     required this.totalCount,
     required this.dueSrsCount,
     required this.completionRatio,
-    required this.onTapCourseSwitcher,
     this.onTapDueSrs,
     required this.nextLesson,
     required this.nextLessonIsResume,
@@ -720,7 +981,6 @@ class _ProgressHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final percent = (completionRatio * 100).round();
 
@@ -730,34 +990,27 @@ class _ProgressHeroCard extends StatelessWidget {
             AppPalette.darkSurface,
           ]
         : const [
-            Color(0xFF3730A3),
-            AppPalette.indigo,
+            AppPalette.lightSurface,
+            Color(0xFFF6F5FA),
           ];
-
-    final pillBg = isDark
-        ? AppPalette.indigoSoft.withValues(alpha: 0.14)
-        : Colors.white.withValues(alpha: 0.20);
-    final pillBorder = isDark
-        ? AppPalette.indigoSoft.withValues(alpha: 0.30)
-        : Colors.white.withValues(alpha: 0.28);
-    final pillFg = isDark ? AppPalette.darkText : Colors.white;
 
     final badgeBg = isDark
         ? AppPalette.sakura.withValues(alpha: 0.18)
-        : AppPalette.sakura;
-    final badgeFg = isDark ? AppPalette.sakuraSoft : Colors.white;
+        : AppPalette.sakura.withValues(alpha: 0.10);
+    final badgeFg = isDark ? AppPalette.sakuraSoft : AppPalette.sakura;
 
-    final primaryText = isDark ? AppPalette.darkText : Colors.white;
-    final secondaryText = isDark
-        ? AppPalette.darkTextMuted
-        : Colors.white.withValues(alpha: 0.88);
+    final primaryText = isDark ? AppPalette.darkText : AppPalette.lightText;
+    final secondaryText =
+        isDark ? AppPalette.darkTextMuted : AppPalette.lightTextMuted;
 
-    final ctaBg = isDark ? AppPalette.darkSurfaceMuted : Colors.white;
+    final ctaBg = isDark
+        ? AppPalette.darkSurfaceMuted
+        : AppPalette.indigo.withValues(alpha: 0.06);
     final ctaBadgeBg = isDark
         ? AppPalette.indigoSoft.withValues(alpha: 0.18)
-        : colors.primary.withValues(alpha: 0.12);
-    final ctaAccent = isDark ? AppPalette.indigoSoft : colors.primary;
-    final ctaTitleColor = isDark ? AppPalette.darkText : colors.primary;
+        : AppPalette.indigo.withValues(alpha: 0.12);
+    final ctaAccent = isDark ? AppPalette.indigoSoft : AppPalette.indigo;
+    final ctaTitleColor = isDark ? AppPalette.darkText : AppPalette.lightText;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -768,139 +1021,83 @@ class _ProgressHeroCard extends StatelessWidget {
           colors: cardGradient,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: isDark
-            ? Border.all(color: AppPalette.indigoSoft.withValues(alpha: 0.22))
-            : null,
+        border: Border.all(
+          color: isDark
+              ? AppPalette.indigoSoft.withValues(alpha: 0.22)
+              : AppPalette.lightBorder,
+        ),
         boxShadow: [
           BoxShadow(
             color: isDark
                 ? Colors.black.withValues(alpha: 0.32)
-                : colors.primary.withValues(alpha: 0.16),
-            blurRadius: isDark ? 16 : 18,
-            offset: Offset(0, isDark ? 8 : 8),
+                : Colors.black.withValues(alpha: 0.04),
+            blurRadius: isDark ? 16 : 12,
+            offset: Offset(0, isDark ? 8 : 4),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                Semantics(
-                  button: true,
-                  label: 'Chuyển khóa học',
-                  child: Material(
-                    color: pillBg,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      side: BorderSide(color: pillBorder),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: onTapCourseSwitcher,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
+          if (dueSrsCount > 0) ...[
+            Align(
+              alignment: Alignment.centerRight,
+              child: Semantics(
+                button: true,
+                label: 'Ôn tập $dueSrsCount thẻ đến hạn',
+                child: Material(
+                  color: badgeBg,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    side: BorderSide(
+                    color: isDark
+                        ? AppPalette.sakuraSoft.withValues(alpha: 0.35)
+                        : AppPalette.sakura.withValues(alpha: 0.25),
+                  ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onTapDueSrs,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _CourseSwitcherSheet._cefrOrder
-                                        .containsKey(level)
-                                    ? 'CEFR $level'
-                                    : 'JLPT $level',
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.auto_awesome,
+                              size: 13,
+                              color: badgeFg,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                'Cần ôn: $dueSrsCount thẻ',
                                 style: TextStyle(
-                                  color: pillFg,
+                                  color: badgeFg,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.6,
+                                  fontWeight: FontWeight.w700,
                                 ),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                size: 16,
-                                color: pillFg,
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-                if (dueSrsCount > 0)
-                  Semantics(
-                    button: true,
-                    label: 'Ôn tập $dueSrsCount thẻ đến hạn',
-                    child: Material(
-                      color: badgeBg,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        side: isDark
-                            ? BorderSide(
-                                color: AppPalette.sakuraSoft
-                                    .withValues(alpha: 0.35),
-                              )
-                            : BorderSide.none,
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: onTapDueSrs,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.auto_awesome,
-                                  size: 13,
-                                  color: badgeFg,
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    'Cần ôn: $dueSrsCount thẻ',
-                                    style: TextStyle(
-                                      color: badgeFg,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -942,9 +1139,9 @@ class _ProgressHeroCard extends StatelessWidget {
                   minHeight: 6,
                   backgroundColor: isDark
                       ? Colors.white.withValues(alpha: 0.10)
-                      : Colors.white.withValues(alpha: 0.22),
+                      : AppPalette.indigo.withValues(alpha: 0.10),
                   valueColor: AlwaysStoppedAnimation<Color>(
-                    isDark ? AppPalette.indigoSoft : Colors.white,
+                    isDark ? AppPalette.indigoSoft : AppPalette.indigo,
                   ),
                 );
               },
@@ -981,11 +1178,11 @@ class _ProgressHeroCard extends StatelessWidget {
                 color: ctaBg,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
-                  side: isDark
-                      ? BorderSide(
-                          color: AppPalette.indigoSoft.withValues(alpha: 0.25),
-                        )
-                      : BorderSide.none,
+                  side: BorderSide(
+                    color: isDark
+                        ? AppPalette.indigoSoft.withValues(alpha: 0.25)
+                        : AppPalette.indigo.withValues(alpha: 0.14),
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -1267,7 +1464,7 @@ class _HeroStat extends StatelessWidget {
           size: 15,
           color: isDark
               ? AppPalette.indigoSoft.withValues(alpha: 0.90)
-              : Colors.white.withValues(alpha: 0.85),
+              : AppPalette.indigo.withValues(alpha: 0.72),
         ),
         const SizedBox(width: 5),
         Text(
@@ -1275,7 +1472,7 @@ class _HeroStat extends StatelessWidget {
           style: TextStyle(
             color: isDark
                 ? AppPalette.darkText.withValues(alpha: 0.88)
-                : Colors.white.withValues(alpha: 0.92),
+                : AppPalette.lightTextMuted,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -1332,20 +1529,25 @@ class _FilterChipItem extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   vertical: 10,
-                  horizontal: 12,
+                  horizontal: 6,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 17, color: fg),
-                    const SizedBox(width: 6),
-                    Text(
-                      '$tooltip ($count)',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                        color: fg,
+                    Icon(icon, size: 16, color: fg),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        '$count',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w600,
+                          color: fg,
+                        ),
                       ),
                     ),
                   ],
@@ -1714,11 +1916,171 @@ class _CourseSwitcherSheet extends StatelessWidget {
   }
 }
 
+class _ReLoginDialog extends StatefulWidget {
+  final String email;
+  final String userId;
+  final AuthRepository authRepository;
+  final SyncService? syncService;
+
+  const _ReLoginDialog({
+    required this.email,
+    required this.userId,
+    required this.authRepository,
+    required this.syncService,
+  });
+
+  @override
+  State<_ReLoginDialog> createState() => _ReLoginDialogState();
+}
+
+class _ReLoginDialogState extends State<_ReLoginDialog> {
+  final _passwordController = TextEditingController();
+  String? _errorText;
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final password = _passwordController.text;
+    if (password.isEmpty) {
+      setState(() {
+        _errorText = 'Vui lòng nhập mật khẩu.';
+      });
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _errorText = null;
+    });
+    try {
+      await widget.authRepository.login(
+        email: widget.email,
+        password: password,
+      );
+      widget.syncService?.clearSessionExpired();
+      final result = await widget.syncService?.syncAll(widget.userId);
+      if (mounted) {
+        Navigator.of(context).pop(result?.isSuccess ?? true);
+      }
+    } on AuthException catch (e) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _errorText = e.message;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _errorText = 'Đăng nhập lại thất bại. Vui lòng thử lại.';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Đăng nhập lại'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Phiên đăng nhập đã hết hạn. Nhập mật khẩu cho ${widget.email} để tiếp tục đồng bộ.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _passwordController,
+            obscureText: true,
+            enabled: !_submitting,
+            decoration: InputDecoration(
+              labelText: 'Mật khẩu',
+              errorText: _errorText,
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(
+          onPressed: _submitting ? null : _submit,
+          child: _submitting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Đăng nhập'),
+        ),
+      ],
+    );
+  }
+}
+
+class _SessionExpiredBanner extends StatelessWidget {
+  final VoidCallback onReLogin;
+
+  const _SessionExpiredBanner({required this.onReLogin});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Material(
+        color: colors.errorContainer,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                color: colors.onErrorContainer,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Phiên đăng nhập đã hết hạn. Dữ liệu học tập chưa đồng bộ vẫn được giữ an toàn.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onErrorContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.tonal(
+                onPressed: onReLogin,
+                child: const Text('Đăng nhập lại'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ProfileSettingsSheet extends StatelessWidget {
   final User user;
   final String currentLevel;
   final ThemeMode themeMode;
   final VoidCallback onToggleTheme;
+  final Future<void> Function()? onSyncNow;
+  final SyncStatus? syncStatus;
   final Future<void> Function() onLogout;
 
   const _ProfileSettingsSheet({
@@ -1726,6 +2088,8 @@ class _ProfileSettingsSheet extends StatelessWidget {
     required this.currentLevel,
     required this.themeMode,
     required this.onToggleTheme,
+    this.onSyncNow,
+    this.syncStatus,
     required this.onLogout,
   });
 
@@ -1817,6 +2181,37 @@ class _ProfileSettingsSheet extends StatelessWidget {
               value: settings.showMeaningVi,
               onChanged: (_) => settings.toggleMeaningVi(),
             ),
+            if (onSyncNow != null)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  switch (syncStatus) {
+                    SyncStatus.upToDate => Icons.cloud_done_outlined,
+                    SyncStatus.pending => Icons.cloud_upload_outlined,
+                    SyncStatus.error => Icons.cloud_off_outlined,
+                    _ => Icons.sync_rounded,
+                  },
+                  color: syncStatus == SyncStatus.error
+                      ? colors.error
+                      : syncStatus == SyncStatus.upToDate
+                          ? colors.primary
+                          : null,
+                ),
+                title: const Text('Đồng bộ ngay'),
+                subtitle: Text(
+                  switch (syncStatus) {
+                    SyncStatus.upToDate => 'Đã đồng bộ',
+                    SyncStatus.pending => 'Có thay đổi chưa đồng bộ',
+                    SyncStatus.syncing => 'Đang đồng bộ...',
+                    SyncStatus.error => 'Chưa thể đồng bộ (ngoại tuyến hoặc lỗi)',
+                    null => 'Kiểm tra đồng bộ',
+                  },
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  onSyncNow!();
+                },
+              ),
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,

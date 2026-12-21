@@ -15,6 +15,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 Future<AppDatabase> _createSeededDb({
   bool seedDueVocab = false,
   bool seedDueKanji = false,
@@ -24,10 +26,8 @@ Future<AppDatabase> _createSeededDb({
   await db.into(db.users).insert(
         UsersCompanion.insert(
           id: 'u1',
-          username: 'tester',
+          email: 'tester@example.com',
           displayName: 'Minh',
-          passwordHash: 'hash',
-          salt: 'salt',
           targetLevel: const Value('N5'),
         ),
       );
@@ -170,7 +170,7 @@ void main() {
     await tester.pumpWidget(
       _buildHome(
         user: user,
-        authRepo: AuthRepository(db, SessionService()),
+        authRepo: AuthRepository(db, SessionService(), gateway: FakeAuthGateway()),
         curriculumRepo: CurriculumRepository(db),
         studyRepo: StudyRepository(db),
       ),
@@ -197,7 +197,7 @@ void main() {
     await tester.pumpWidget(
       _buildHome(
         user: user,
-        authRepo: AuthRepository(db, SessionService()),
+        authRepo: AuthRepository(db, SessionService(), gateway: FakeAuthGateway()),
         curriculumRepo: CurriculumRepository(db),
         studyRepo: StudyRepository(db),
       ),
@@ -241,7 +241,7 @@ void main() {
     await tester.pumpWidget(
       _buildHome(
         user: user,
-        authRepo: AuthRepository(db, SessionService()),
+        authRepo: AuthRepository(db, SessionService(), gateway: FakeAuthGateway()),
         curriculumRepo: CurriculumRepository(db),
         studyRepo: StudyRepository(db),
       ),
@@ -277,7 +277,7 @@ void main() {
     await tester.pumpWidget(
       _buildHome(
         user: user,
-        authRepo: AuthRepository(db, SessionService()),
+        authRepo: AuthRepository(db, SessionService(), gateway: FakeAuthGateway()),
         curriculumRepo: CurriculumRepository(db),
         studyRepo: StudyRepository(db),
         textScale: 1.3,
@@ -315,7 +315,7 @@ void main() {
     await tester.pumpWidget(
       _buildHome(
         user: user,
-        authRepo: AuthRepository(db, SessionService()),
+        authRepo: AuthRepository(db, SessionService(), gateway: FakeAuthGateway()),
         curriculumRepo: CurriculumRepository(db),
         studyRepo: StudyRepository(db),
       ),

@@ -1,13 +1,17 @@
 import 'package:drift/drift.dart';
 
-/// Local user accounts for multi-profile offline study (sync-ready with UUIDs).
+/// Local user profile cache (synced with Supabase `profiles`).
 class Users extends Table {
   TextColumn get id => text()();
-  TextColumn get username => text().unique()();
-  TextColumn get passwordHash => text()();
-  TextColumn get salt => text()();
+  TextColumn get email => text().unique()();
   TextColumn get displayName => text()();
   TextColumn get targetLevel => text().withDefault(const Constant('N5'))();
+  BoolColumn get needsOnboarding => boolean().withDefault(const Constant(true))();
+  TextColumn get themeMode => text().withDefault(const Constant('system'))();
+  BoolColumn get showReading => boolean().withDefault(const Constant(true))();
+  BoolColumn get showMeaningVi => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  BoolColumn get isDirty => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
@@ -80,6 +84,8 @@ class LessonProgress extends Table {
   BoolColumn get kaiwaDone => boolean().withDefault(const Constant(false))();
   BoolColumn get readingDone => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  BoolColumn get isDirty => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -101,6 +107,8 @@ class SrsCards extends Table {
   IntColumn get repetitions => integer().withDefault(const Constant(0))();
   DateTimeColumn get nextReviewAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  BoolColumn get isDirty => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -144,6 +152,8 @@ class ItemMastery extends Table {
   BoolColumn get isDone => boolean().withDefault(const Constant(false))();
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  BoolColumn get isDirty => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

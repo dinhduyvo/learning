@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 
 import 'core/db/app_database.dart';
 import 'core/db/seed_loader.dart';
 import 'core/session/session_service.dart';
 import 'core/settings/display_settings.dart';
+import 'core/sync/sync_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/curriculum/course_onboarding_screen.dart';
@@ -14,17 +18,31 @@ import 'repositories/curriculum_repository.dart';
 import 'repositories/study_repository.dart';
 
 const _themeModePrefsKey = 'theme_mode';
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _supabasePublishableKey =
+    String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+
+ThemeMode themeModeFromString(String? value) {
+  return switch (value) {
+    'light' => ThemeMode.light,
+    'dark' => ThemeMode.dark,
+    _ => ThemeMode.system,
+  };
+}
+
+String themeModeToString(ThemeMode mode) {
+  return switch (mode) {
+    ThemeMode.light => 'light',
+    ThemeMode.dark => 'dark',
+    ThemeMode.system => 'system',
+  };
+}
 
 /// Loads the persisted [ThemeMode] from [SharedPreferences], falling back to [ThemeMode.system].
 Future<ThemeMode> loadSavedThemeMode() async {
   try {
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_themeModePrefsKey);
-    return switch (saved) {
-      'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
-    };
+    return themeModeFromString(prefs.getString(_themeModePrefsKey));
   } catch (_) {
     return ThemeMode.system;
   }
@@ -33,19 +51,47 @@ Future<ThemeMode> loadSavedThemeMode() async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  var supabaseEnabled = false;
+  if (_supabaseUrl.isNotEmpty && _supabasePublishableKey.isNotEmpty) {
+    await Supabase.initialize(
+      url: _supabaseUrl,
+      publishableKey: _supabasePublishableKey,
+    );
+    supabaseEnabled = true;
+  }
+
   final db = AppDatabase.open();
   await SeedLoader(db).seedFromAssetIfNeeded();
 
   final session = SessionService();
-  final authRepo = AuthRepository(db, session);
+  final authRepo = AuthRepository(
+    db,
+    session,
+    supabaseClient: supabaseEnabled ? Supabase.instance.client : null,
+  );
   final curriculumRepo = CurriculumRepository(db);
   final studyRepo = StudyRepository(db);
+  final syncService = SyncService(
+    db,
+    gateway: supabaseEnabled
+        ? SupabaseSyncGateway(Supabase.instance.client)
+        : null,
+    onSyncProfile: authRepo.pushDirtyProfileIfNeeded,
+  );
   final currentUser = await authRepo.getCurrentUser();
   final initialNeedsOnboarding = currentUser != null &&
       await authRepo.needsCourseOnboarding(currentUser.id);
   final displaySettings = DisplaySettingsController();
   await displaySettings.load();
-  final initialThemeMode = await loadSavedThemeMode();
+  var initialThemeMode = await loadSavedThemeMode();
+
+  if (currentUser != null) {
+    await displaySettings.applyRemoteSettings(
+      showReading: currentUser.showReading,
+      showMeaningVi: currentUser.showMeaningVi,
+    );
+    initialThemeMode = themeModeFromString(currentUser.themeMode);
+  }
 
   runApp(
     JpLearningApp(
@@ -54,6 +100,7 @@ Future<void> main() async {
       authRepository: authRepo,
       curriculumRepository: curriculumRepo,
       studyRepository: studyRepo,
+      syncService: syncService,
       displaySettings: displaySettings,
       initialThemeMode: initialThemeMode,
     ),
@@ -66,6 +113,7 @@ class JpLearningApp extends StatefulWidget {
   final AuthRepository authRepository;
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
+  final SyncService? syncService;
   final DisplaySettingsController displaySettings;
   final ThemeMode initialThemeMode;
 
@@ -76,6 +124,7 @@ class JpLearningApp extends StatefulWidget {
     required this.authRepository,
     required this.curriculumRepository,
     required this.studyRepository,
+    this.syncService,
     required this.displaySettings,
     this.initialThemeMode = ThemeMode.system,
   });
@@ -84,7 +133,8 @@ class JpLearningApp extends StatefulWidget {
   State<JpLearningApp> createState() => _JpLearningAppState();
 }
 
-class _JpLearningAppState extends State<JpLearningApp> {
+class _JpLearningAppState extends State<JpLearningApp>
+    with WidgetsBindingObserver {
   User? _currentUser;
   bool _needsOnboarding = false;
   late ThemeMode _themeMode;
@@ -92,13 +142,95 @@ class _JpLearningAppState extends State<JpLearningApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _currentUser = widget.initialUser;
     _needsOnboarding =
         widget.initialUser != null && widget.initialNeedsOnboarding;
     _themeMode = widget.initialThemeMode;
+    widget.displaySettings.onSettingsChanged = _handleDisplaySettingsChanged;
+    widget.studyRepository.onDataMutated = _handleStudyDataMutated;
+    if (_currentUser != null) {
+      unawaited(_refreshUserProfileInBackground(_currentUser!.id));
+      unawaited(_syncUserDataInBackground(_currentUser!.id));
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    if (widget.displaySettings.onSettingsChanged ==
+        _handleDisplaySettingsChanged) {
+      widget.displaySettings.onSettingsChanged = null;
+    }
+    if (widget.studyRepository.onDataMutated == _handleStudyDataMutated) {
+      widget.studyRepository.onDataMutated = null;
+    }
+    widget.syncService?.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      final user = _currentUser;
+      if (user != null) {
+        unawaited(_syncUserDataInBackground(user.id));
+      }
+    }
+  }
+
+  void _handleStudyDataMutated() {
+    final user = _currentUser;
+    if (user == null) return;
+    widget.syncService?.scheduleSync(user.id);
+  }
+
+  Future<void> _syncUserDataInBackground(String userId) async {
+    await widget.syncService?.syncAll(userId);
+  }
+
+  Future<void> _refreshUserProfileInBackground(String userId) async {
+    final refreshed = await widget.authRepository.refreshProfileFromCloud(userId);
+    if (!mounted || refreshed == null || _currentUser?.id != userId) return;
+    await _applyProfilePreferencesLocally(refreshed);
+    if (!mounted) return;
+    setState(() {
+      _currentUser = refreshed;
+      _needsOnboarding = refreshed.needsOnboarding;
+    });
+  }
+
+  void _handleDisplaySettingsChanged(bool showReading, bool showMeaningVi) {
+    final user = _currentUser;
+    if (user == null) return;
+    unawaited(
+      widget.authRepository.syncProfilePreferences(
+        user.id,
+        showReading: showReading,
+        showMeaningVi: showMeaningVi,
+      ),
+    );
+  }
+
+  Future<void> _applyProfilePreferencesLocally(User user) async {
+    await widget.displaySettings.applyRemoteSettings(
+      showReading: user.showReading,
+      showMeaningVi: user.showMeaningVi,
+    );
+    final profileTheme = themeModeFromString(user.themeMode);
+    if (mounted) {
+      setState(() {
+        _themeMode = profileTheme;
+      });
+    } else {
+      _themeMode = profileTheme;
+    }
+    await _persistThemeMode(profileTheme, syncToProfile: false);
   }
 
   Future<void> _handleAuthenticated(User user) async {
+    widget.syncService?.clearSessionExpired();
+    await _applyProfilePreferencesLocally(user);
     final needsOnboarding =
         await widget.authRepository.needsCourseOnboarding(user.id);
     if (!mounted) return;
@@ -106,6 +238,7 @@ class _JpLearningAppState extends State<JpLearningApp> {
       _currentUser = user;
       _needsOnboarding = needsOnboarding;
     });
+    unawaited(_syncUserDataInBackground(user.id));
   }
 
   void _toggleTheme() {
@@ -117,18 +250,27 @@ class _JpLearningAppState extends State<JpLearningApp> {
     setState(() {
       _themeMode = nextMode;
     });
-    _persistThemeMode(nextMode);
+    unawaited(_persistThemeMode(nextMode));
   }
 
-  Future<void> _persistThemeMode(ThemeMode mode) async {
+  Future<void> _persistThemeMode(
+    ThemeMode mode, {
+    bool syncToProfile = true,
+  }) async {
+    final modeString = themeModeToString(mode);
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _themeModePrefsKey,
-        mode == ThemeMode.dark ? 'dark' : 'light',
-      );
+      await prefs.setString(_themeModePrefsKey, modeString);
     } catch (_) {
       // Keep in-memory state if disk write fails.
+    }
+
+    final user = _currentUser;
+    if (syncToProfile && user != null) {
+      await widget.authRepository.syncProfilePreferences(
+        user.id,
+        themeMode: modeString,
+      );
     }
   }
 
@@ -137,42 +279,47 @@ class _JpLearningAppState extends State<JpLearningApp> {
     return DisplaySettingsScope(
       controller: widget.displaySettings,
       child: MaterialApp(
-      title: 'JP Learning Tool',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: _themeMode,
-      home: _currentUser == null
-          ? AuthScreen(
-              authRepository: widget.authRepository,
-              onAuthenticated: _handleAuthenticated,
-              themeMode: _themeMode,
-              onToggleTheme: _toggleTheme,
-            )
-          : _needsOnboarding
-              ? CourseOnboardingScreen(
-                  user: _currentUser!,
-                  authRepository: widget.authRepository,
-                  curriculumRepository: widget.curriculumRepository,
-                  onCompleted: (updatedUser) => setState(() {
-                    _currentUser = updatedUser;
-                    _needsOnboarding = false;
-                  }),
-                  themeMode: _themeMode,
-                  onToggleTheme: _toggleTheme,
-                )
-              : HomeScreen(
-                  user: _currentUser!,
-                  authRepository: widget.authRepository,
-                  curriculumRepository: widget.curriculumRepository,
-                  studyRepository: widget.studyRepository,
-                  onLoggedOut: () => setState(() {
-                    _currentUser = null;
-                    _needsOnboarding = false;
-                  }),
-                  themeMode: _themeMode,
-                  onToggleTheme: _toggleTheme,
-                ),
+        title: 'JP Learning Tool',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: _themeMode,
+        home: _currentUser == null
+            ? AuthScreen(
+                authRepository: widget.authRepository,
+                onAuthenticated: _handleAuthenticated,
+                themeMode: _themeMode,
+                onToggleTheme: _toggleTheme,
+              )
+            : _needsOnboarding
+                ? CourseOnboardingScreen(
+                    user: _currentUser!,
+                    authRepository: widget.authRepository,
+                    curriculumRepository: widget.curriculumRepository,
+                    onCompleted: (updatedUser) => setState(() {
+                      _currentUser = updatedUser;
+                      _needsOnboarding = false;
+                    }),
+                    themeMode: _themeMode,
+                    onToggleTheme: _toggleTheme,
+                  )
+                : HomeScreen(
+                    user: _currentUser!,
+                    authRepository: widget.authRepository,
+                    curriculumRepository: widget.curriculumRepository,
+                    studyRepository: widget.studyRepository,
+                    syncService: widget.syncService,
+                    onLoggedOut: () {
+                      widget.syncService?.cancelPendingSync();
+                      widget.syncService?.clearSessionExpired();
+                      setState(() {
+                        _currentUser = null;
+                        _needsOnboarding = false;
+                      });
+                    },
+                    themeMode: _themeMode,
+                    onToggleTheme: _toggleTheme,
+                  ),
       ),
     );
   }

@@ -38,11 +38,14 @@ class LessonDetailScreen extends StatefulWidget {
   State<LessonDetailScreen> createState() => _LessonDetailScreenState();
 }
 
+enum _VocabFilter { all, unmastered, mastered }
+
 class _LessonDetailScreenState extends State<LessonDetailScreen> {
   LessonDetailData? _detail;
   LessonSectionStatus? _sectionStatus;
   Map<String, String> _vocabReadings = const {};
   late String _status;
+  _VocabFilter _vocabFilter = _VocabFilter.all;
   bool _loading = true;
   String? _loadError;
   bool _isPlayingKaiwa = false;
@@ -357,9 +360,17 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         onPracticeWriting: () {
           final idx = detail.kanji.indexWhere((k) => k.id == kanji.id);
           if (idx >= 0) {
-            _openKanjiWriting(detail, initialIndex: idx);
+            _openKanjiWriting(
+              detail,
+              initialIndex: idx,
+              includeMasteredByDefault: isMastered,
+            );
           } else {
-            _openKanjiWriting(detail, kanji: [kanji]);
+            _openKanjiWriting(
+              detail,
+              kanji: [kanji],
+              includeMasteredByDefault: isMastered,
+            );
           }
         },
       ),
@@ -370,6 +381,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     LessonDetailData detail, {
     List<KanjiItem>? kanji,
     int initialIndex = 0,
+    bool includeMasteredByDefault = false,
   }) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -379,6 +391,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
           kanji: kanji ?? detail.kanji,
           studyRepository: widget.studyRepository,
           initialIndex: initialIndex,
+          masteredIds: _sectionStatus?.masteredKanjiIds ?? const {},
+          includeMasteredByDefault: includeMasteredByDefault,
           onToggleMastered: (id, isDone) =>
               _toggleItemMastery('kanji', id, isDone, handleError: false),
         ),
@@ -675,15 +689,23 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                   builder: (_) {
                     final masteredVocabIds =
                         sectionStatus?.masteredVocabIds ?? const <String>{};
-                    final sortedVocab = [
-                      ...detail.vocab
-                          .where((v) => !masteredVocabIds.contains(v.id)),
-                      ...detail.vocab
-                          .where((v) => masteredVocabIds.contains(v.id)),
-                    ];
+                    final unmasteredVocab = detail.vocab
+                        .where((v) => !masteredVocabIds.contains(v.id))
+                        .toList();
+                    final masteredVocab = detail.vocab
+                        .where((v) => masteredVocabIds.contains(v.id))
+                        .toList();
+                    final filteredVocab = switch (_vocabFilter) {
+                      _VocabFilter.all => detail.vocab,
+                      _VocabFilter.unmastered => unmasteredVocab,
+                      _VocabFilter.mastered => masteredVocab,
+                    };
+                    final showFilterEmptyState =
+                        detail.vocab.isNotEmpty && filteredVocab.isEmpty;
                     return ListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-                      itemCount: sortedVocab.length + 1,
+                      itemCount:
+                          1 + (showFilterEmptyState ? 1 : filteredVocab.length),
                       itemBuilder: (_, index) {
                         if (index == 0) {
                           return Column(
@@ -692,11 +714,18 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                               _LessonSummaryBanner(
                                 detail: detail,
                                 status: _status,
+                                vocabFilter: _vocabFilter,
+                                totalVocabCount: detail.vocab.length,
+                                unmasteredVocabCount: unmasteredVocab.length,
+                                masteredVocabCount: masteredVocab.length,
+                                onVocabFilterChanged: (filter) {
+                                  setState(() => _vocabFilter = filter);
+                                },
                               ),
-                              if (sortedVocab.isNotEmpty) ...[
+                              if (detail.vocab.isNotEmpty) ...[
                                 const SizedBox(height: 12),
                                 _FlashcardLaunchCard(
-                                  count: sortedVocab.length,
+                                  count: detail.vocab.length,
                                   onTap: () => _openFlashcards(detail),
                                 ),
                               ],
@@ -704,7 +733,23 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             ],
                           );
                         }
-                        final v = sortedVocab[index - 1];
+                        if (showFilterEmptyState) {
+                          final emptyMessage =
+                              _vocabFilter == _VocabFilter.unmastered
+                                  ? 'Tất cả từ vựng trong bài đều đã thuộc!'
+                                  : 'Chưa có từ vựng nào được đánh dấu đã thuộc.';
+                          return Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Text(
+                                emptyMessage,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ),
+                          );
+                        }
+                        final v = filteredVocab[index - 1];
                         final isDone = masteredVocabIds.contains(v.id);
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
@@ -837,8 +882,11 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                           onTap: () => _openKanjiDetail(
                                               detail, k, isDone),
                                           onPracticeWriting: () =>
-                                              _openKanjiWriting(detail,
-                                                  initialIndex: index),
+                                              _openKanjiWriting(
+                                                detail,
+                                                initialIndex: index,
+                                                includeMasteredByDefault: isDone,
+                                              ),
                                           onToggleDone: () =>
                                               _toggleItemMastery(
                                                   'kanji', k.id, !isDone),
@@ -1136,11 +1184,29 @@ class _MasteryToggleChip extends StatelessWidget {
 class _LessonSummaryBanner extends StatelessWidget {
   final LessonDetailData detail;
   final String status;
+  final _VocabFilter vocabFilter;
+  final int totalVocabCount;
+  final int unmasteredVocabCount;
+  final int masteredVocabCount;
+  final ValueChanged<_VocabFilter> onVocabFilterChanged;
 
   const _LessonSummaryBanner({
     required this.detail,
     required this.status,
+    required this.vocabFilter,
+    required this.totalVocabCount,
+    required this.unmasteredVocabCount,
+    required this.masteredVocabCount,
+    required this.onVocabFilterChanged,
   });
+
+  String _filterLabel(_VocabFilter filter) {
+    return switch (filter) {
+      _VocabFilter.all => 'Tất cả',
+      _VocabFilter.unmastered => 'Chưa thuộc',
+      _VocabFilter.mastered => 'Đã thuộc',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1167,19 +1233,27 @@ class _LessonSummaryBanner extends StatelessWidget {
         statusIcon = Icons.radio_button_unchecked_rounded;
     }
 
+    final isFiltered = vocabFilter != _VocabFilter.all;
+    final filterBg = isFiltered
+        ? colors.primary.withValues(alpha: 0.12)
+        : colors.surfaceContainerHighest.withValues(alpha: 0.6);
+    final filterFg = isFiltered ? colors.primary : colors.onSurfaceVariant;
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: double.infinity,
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
+        child: SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 6,
+                runSpacing: 6,
                 children: [
                   Container(
                     padding:
@@ -1224,8 +1298,61 @@ class _LessonSummaryBanner extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ],
+              if (totalVocabCount > 0)
+                PopupMenuButton<_VocabFilter>(
+                  tooltip: 'Lọc danh sách từ vựng',
+                  initialValue: vocabFilter,
+                  onSelected: onVocabFilterChanged,
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: _VocabFilter.all,
+                      child: Text('Tất cả ($totalVocabCount)'),
+                    ),
+                    PopupMenuItem(
+                      value: _VocabFilter.unmastered,
+                      child: Text('Chưa thuộc ($unmasteredVocabCount)'),
+                    ),
+                    PopupMenuItem(
+                      value: _VocabFilter.mastered,
+                      child: Text('Đã thuộc ($masteredVocabCount)'),
+                    ),
+                  ],
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: filterBg,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.filter_list_rounded,
+                          size: 13,
+                          color: filterFg,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _filterLabel(vocabFilter),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: filterFg,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 14,
+                          color: filterFg,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

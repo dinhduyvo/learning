@@ -19,6 +19,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 class _FailingRestoreStudyRepository extends StudyRepository {
   _FailingRestoreStudyRepository(super.db);
 
@@ -38,10 +40,8 @@ Future<AppDatabase> _createSeededTestDb() async {
   await db.into(db.users).insert(
         UsersCompanion.insert(
           id: 'u1',
-          username: 'tester',
+          email: 'tester@example.com',
           displayName: 'Tester',
-          passwordHash: 'hash',
-          salt: 'salt',
           targetLevel: const Value('N5'),
         ),
       );
@@ -296,17 +296,8 @@ void main() {
 
         await tester.tap(find.byTooltip('Đóng'));
         await tester.pumpAndSettle();
-        expect(find.text('Tiếp tục'), findsOneWidget);
-        expect(find.text('Thoát'), findsOneWidget);
-
-        await tester.tap(find.text('Tiếp tục'));
-        await tester.pumpAndSettle();
-        expect(find.byType(VocabFlashcardSheet), findsOneWidget);
-
-        await tester.tap(find.byTooltip('Đóng'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Thoát'));
-        await tester.pumpAndSettle();
+        expect(find.text('Tiếp tục'), findsNothing);
+        expect(find.text('Thoát'), findsNothing);
         expect(find.byType(VocabFlashcardSheet), findsNothing);
 
         await tester.pumpWidget(
@@ -341,9 +332,8 @@ void main() {
 
         await tester.tap(find.byTooltip('Đóng'));
         await tester.pumpAndSettle();
-        expect(find.text('Tiếp tục'), findsOneWidget);
-        await tester.tap(find.text('Thoát'));
-        await tester.pumpAndSettle();
+        expect(find.text('Tiếp tục'), findsNothing);
+        expect(find.text('Thoát'), findsNothing);
         expect(find.byType(KaiwaSheet), findsNothing);
       },
     );
@@ -358,7 +348,11 @@ void main() {
         addTearDown(db.close);
         final studyRepo = StudyRepository(db);
         final curriculumRepo = CurriculumRepository(db);
-        final authRepo = AuthRepository(db, SessionService());
+        final authRepo = AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    );
         final detail = await curriculumRepo.getLessonDetail('l1');
         final masteryCalls = <(String, bool)>[];
 
@@ -377,19 +371,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Đã thuộc'));
-        await tester.pumpAndSettle();
-        expect(find.text('1 / 2'), findsOneWidget);
-        expect(
-          await studyRepo.getSrsCard(userId: 'u1', itemType: 'vocab', itemId: 'v1'),
-          isNull,
-        );
-        expect(masteryCalls, isEmpty);
-
-        await tester.tap(find.text('Chạm để lật thẻ'));
-        await tester.pumpAndSettle();
-        expect(find.text('Chạm để lật lại'), findsOneWidget);
-
+        // Can rate directly on the front side without flipping first.
         await tester.tap(find.text('Đã thuộc'));
         await tester.pumpAndSettle();
         expect(find.text('2 / 2'), findsOneWidget);
@@ -407,6 +389,19 @@ void main() {
           isNull,
         );
         expect(masteryCalls.last, ('v1', false));
+
+        await tester.tap(find.text('Chạm để lật thẻ'));
+        await tester.pumpAndSettle();
+        expect(find.text('Chạm để lật lại'), findsOneWidget);
+
+        await tester.tap(find.text('Đã thuộc'));
+        await tester.pumpAndSettle();
+        expect(find.text('2 / 2'), findsOneWidget);
+        expect(
+          await studyRepo.getSrsCard(userId: 'u1', itemType: 'vocab', itemId: 'v1'),
+          isNotNull,
+        );
+        expect(masteryCalls.last, ('v1', true));
 
         final dueDate = DateTime.now().subtract(const Duration(days: 1));
         await db.into(db.srsCards).insert(
@@ -640,6 +635,116 @@ void main() {
             .firstWhere((b) => b.height != null && b.height! >= 320);
         expect(cardSizedBox.height, inInclusiveRange(667 * 0.50, 667 * 0.58));
         expect(tester.takeException(), isNull);
+      },
+    );
+  });
+
+  group('Mastered item filtering in study sheets', () {
+    testWidgets(
+      'VocabFlashcardSheet excludes mastered items by default and supports toggle & all-mastered state',
+      (tester) async {
+        final db = await _createSeededTestDb();
+        addTearDown(db.close);
+        final studyRepo = StudyRepository(db);
+        final curriculumRepo = CurriculumRepository(db);
+        final detail = await curriculumRepo.getLessonDetail('l1');
+        final vocab = detail!.vocab;
+
+        // FILTER-01: 1 mastered, 1 unmastered
+        await tester.pumpWidget(
+          _wrapApp(
+            home: VocabFlashcardSheet(
+              userId: 'u1',
+              lessonTitle: detail.lesson.title,
+              vocab: vocab,
+              studyRepository: studyRepo,
+              masteredIds: {vocab.first.id},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('1 / 1'), findsOneWidget);
+        expect(find.text('Bao gồm từ đã thuộc (1)'), findsOneWidget);
+
+        await tester.tap(find.text('Bao gồm từ đã thuộc (1)'));
+        await tester.pumpAndSettle();
+        expect(find.text('1 / 2'), findsOneWidget);
+
+        // FILTER-02: all mastered
+        await tester.pumpWidget(
+          _wrapApp(
+            home: VocabFlashcardSheet(
+              key: const ValueKey('vocab-all-mastered'),
+              userId: 'u1',
+              lessonTitle: detail.lesson.title,
+              vocab: vocab,
+              studyRepository: studyRepo,
+              masteredIds: {for (final v in vocab) v.id},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Bạn đã thuộc tất cả từ vựng trong bài này!'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Bao gồm từ đã thuộc'));
+        await tester.pumpAndSettle();
+        expect(find.text('1 / 2'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'KanjiFlashcardSheet and KanjiWritingSheet filter mastered items and support includeMasteredByDefault',
+      (tester) async {
+        final db = await _createSeededTestDb();
+        addTearDown(db.close);
+        final studyRepo = StudyRepository(db);
+        final curriculumRepo = CurriculumRepository(db);
+        final detail = await curriculumRepo.getLessonDetail('l1');
+        final kanji = detail!.kanji;
+
+        // KanjiFlashcardSheet all mastered -> empty state -> toggle on
+        await tester.pumpWidget(
+          _wrapApp(
+            home: KanjiFlashcardSheet(
+              userId: 'u1',
+              lessonTitle: detail.lesson.title,
+              kanji: kanji,
+              studyRepository: studyRepo,
+              masteredIds: {for (final k in kanji) k.id},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Bạn đã thuộc tất cả chữ Kanji trong bài này!'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Bao gồm từ đã thuộc'));
+        await tester.pumpAndSettle();
+        expect(find.text('1 / ${kanji.length}'), findsOneWidget);
+
+        // KanjiWritingSheet FILTER-03: includeMasteredByDefault opens ready
+        await tester.pumpWidget(
+          _wrapApp(
+            home: KanjiWritingSheet(
+              userId: 'u1',
+              title: detail.lesson.title,
+              kanji: kanji,
+              studyRepository: studyRepo,
+              masteredIds: {for (final k in kanji) k.id},
+              includeMasteredByDefault: true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Xem đáp án'), findsOneWidget);
+        expect(find.text('1 / ${kanji.length}'), findsOneWidget);
       },
     );
   });

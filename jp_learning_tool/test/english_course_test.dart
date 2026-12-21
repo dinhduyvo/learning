@@ -21,6 +21,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 Widget _wrapWithApp(Widget child) {
   return DisplaySettingsScope(
     controller: DisplaySettingsController(),
@@ -55,7 +57,11 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     await SeedLoader(db).seedFromJsonStrings(await loadAllSeedJsons());
 
-    authRepo = AuthRepository(db, SessionService());
+    authRepo = AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    );
     curriculumRepo = CurriculumRepository(db);
     studyRepo = StudyRepository(db);
   });
@@ -211,12 +217,8 @@ void main() {
           .getSingle();
       expect(n5Lesson.language, 'ja');
 
-      final n5Progress = await (migratedDb.select(migratedDb.lessonProgress)
-            ..where((p) => p.id.equals('p1')))
-          .getSingle();
-      expect(n5Progress.status, 'completed');
-      expect(n5Progress.kaiwaDone, isTrue);
-      expect(n5Progress.readingDone, isFalse);
+      // v6 clean cutover wipes legacy user-owned rows while preserving curriculum.
+      expect(await migratedDb.select(migratedDb.lessonProgress).get(), isEmpty);
 
       final b1Lessons = await (migratedDb.select(migratedDb.lessons)
             ..where((l) => l.level.equals('B1')))
@@ -258,7 +260,7 @@ void main() {
       'REQ-02: CourseSwitcherSheet switches between Japanese and English B1/B2 and hides Kanji cards',
       (tester) async {
     final user = await authRepo.register(
-      username: 'hoa_en',
+      email: 'hoa_en@example.com',
       password: 'password123',
       displayName: 'Hoa',
       targetLevel: 'N5',
@@ -296,11 +298,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('JLPT N5'), findsOneWidget);
+    expect(find.text('Đang học: JLPT N5'), findsOneWidget);
+    expect(find.text('JLPT N5'), findsNothing);
     expect(find.textContaining('Ôn viết Kanji'), findsOneWidget);
     expect(find.text('Kanji (1)'), findsOneWidget);
 
-    await tester.tap(find.text('JLPT N5'));
+    await tester.tap(find.text('Đang học: JLPT N5'));
     await tester.pumpAndSettle();
 
     expect(find.text('Tiếng Nhật'), findsOneWidget);
@@ -311,7 +314,7 @@ void main() {
     await tester.tap(find.text('CEFR B1'));
     await tester.pumpAndSettle();
 
-    expect(find.text('CEFR B1'), findsOneWidget);
+    expect(find.text('CEFR B1'), findsNothing);
     expect(find.text('Unit 1: Fun and Games'), findsOneWidget);
     expect(find.textContaining('Ôn viết Kanji'), findsNothing);
     expect(find.text('Kanji (1)'), findsNothing);
@@ -339,7 +342,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('CEFR B1'), findsOneWidget);
+    expect(find.text('CEFR B1'), findsNothing);
     expect(find.text('Đang học: CEFR B1'), findsOneWidget);
     expect(find.text('Unit 1: Fun and Games'), findsOneWidget);
   });
@@ -350,7 +353,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1000, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final user = await authRepo.register(
-      username: 'nam_en',
+      email: 'nam_en@example.com',
       password: 'password123',
       displayName: 'Nam',
       targetLevel: 'B1',
@@ -398,7 +401,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1000, 1800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final user = await authRepo.register(
-      username: 'lan_en',
+      email: 'lan_en@example.com',
       password: 'password123',
       displayName: 'Lan',
       targetLevel: 'B1',
@@ -511,7 +514,7 @@ void main() {
       'INV-01: Japanese lesson keeps 4 Japanese tabs with Kanji and FuriganaText',
       (tester) async {
     final user = await authRepo.register(
-      username: 'tuan_ja',
+      email: 'tuan_ja@example.com',
       password: 'password123',
       displayName: 'Tuan',
       targetLevel: 'N5',
@@ -596,8 +599,12 @@ void main() {
     final upgradeDb = AppDatabase(NativeDatabase.memory());
     addTearDown(() => upgradeDb.close());
 
-    final user = await AuthRepository(upgradeDb, SessionService()).register(
-      username: 'v4_user',
+    final user = await AuthRepository(
+      upgradeDb,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    ).register(
+      email: 'v4_user@example.com',
       password: 'password123',
       displayName: 'V4 User',
       targetLevel: 'B1',

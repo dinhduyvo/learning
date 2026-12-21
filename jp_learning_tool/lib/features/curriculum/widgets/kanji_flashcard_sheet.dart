@@ -67,9 +67,13 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
   String? _errorMessage;
   late Set<String> _favoriteIds;
   late Set<String> _masteredIds;
+  late List<KanjiItem> _activeKanji;
+  bool _includeMastered = false;
   final List<_KanjiUndoEntry> _undoStack = [];
 
-  bool get _hasRecordedProgress => !_isFinished && _reviewedCount > 0;
+  int get _masteredInSourceCount => widget.masteredIds.isEmpty
+      ? 0
+      : widget.kanji.where((k) => _masteredIds.contains(k.id)).length;
 
   @override
   void initState() {
@@ -80,18 +84,27 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
       vsync: this,
       duration: const Duration(milliseconds: 320),
     );
+    _rebuildActiveList(resetProgress: false);
   }
 
-  Future<void> _confirmExit() async {
-    final confirmed = await showStudyExitDialog(context);
-    if (confirmed && mounted) {
-      Navigator.of(context).pop();
+  void _rebuildActiveList({bool resetProgress = true}) {
+    _activeKanji = _includeMastered || widget.masteredIds.isEmpty
+        ? List<KanjiItem>.from(widget.kanji)
+        : widget.kanji.where((k) => !_masteredIds.contains(k.id)).toList();
+    if (resetProgress) {
+      _flipController.value = 0;
+      _currentIndex = 0;
+      _isFlipped = false;
+      _isFinished = false;
+      _reviewedCount = 0;
+      _errorMessage = null;
+      _undoStack.clear();
     }
   }
 
   Future<void> _toggleCurrentFavorite() async {
-    if (_isTogglingFavorite || widget.kanji.isEmpty) return;
-    final item = widget.kanji[_currentIndex];
+    if (_isTogglingFavorite || _activeKanji.isEmpty) return;
+    final item = _activeKanji[_currentIndex];
     final wasFav = _favoriteIds.contains(item.id);
     final nextFav = !wasFav;
     setState(() {
@@ -151,8 +164,8 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
   }
 
   Future<void> _rateAndNext(int quality, bool isMastered) async {
-    if (_isSubmitting || !_isFlipped || widget.kanji.isEmpty) return;
-    final item = widget.kanji[_currentIndex];
+    if (_isSubmitting || _activeKanji.isEmpty) return;
+    final item = _activeKanji[_currentIndex];
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
@@ -190,7 +203,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
       }
       setState(() {
         _reviewedCount++;
-        if (_currentIndex + 1 >= widget.kanji.length) {
+        if (_currentIndex + 1 >= _activeKanji.length) {
           _isFinished = true;
         } else {
           _currentIndex++;
@@ -261,13 +274,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
 
   void _restart() {
     setState(() {
-      _currentIndex = 0;
-      _isFlipped = false;
-      _isFinished = false;
-      _reviewedCount = 0;
-      _errorMessage = null;
-      _undoStack.clear();
-      _flipController.value = 0;
+      _rebuildActiveList();
     });
   }
 
@@ -276,86 +283,151 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final total = widget.kanji.length;
+    final total = _activeKanji.length;
+    final masteredInSource = _masteredInSourceCount;
 
-    return PopScope(
-      canPop: !_hasRecordedProgress,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (!didPop) {
-          await _confirmExit();
-        }
-      },
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              StudySheetHeader(
-                title: 'Flashcard Kanji',
-                subtitle: widget.lessonTitle,
-                showDivider: false,
-                isFullScreen: true,
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_errorMessage != null) ...[
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: colors.error.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: colors.error.withValues(alpha: 0.4),
-                            ),
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            StudySheetHeader(
+              title: 'Flashcard Kanji',
+              subtitle: widget.lessonTitle,
+              showDivider: false,
+              isFullScreen: true,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.kanji.isNotEmpty && masteredInSource > 0) ...[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilterChip(
+                          selected: _includeMastered,
+                          onSelected: _isSubmitting
+                              ? null
+                              : (selected) {
+                                  setState(() {
+                                    _includeMastered = selected;
+                                    _rebuildActiveList();
+                                  });
+                                },
+                          label: Text('Bao gồm từ đã thuộc ($masteredInSource)'),
+                          avatar: Icon(
+                            _includeMastered
+                                ? Icons.visibility_rounded
+                                : Icons.filter_list_rounded,
+                            size: 18,
                           ),
-                          child: Text(
-                            _errorMessage!,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.error,
-                              fontWeight: FontWeight.w600,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    if (_errorMessage != null) ...[
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: colors.error.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: colors.error.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Text(
+                          _errorMessage!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.error,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                    if (widget.kanji.isEmpty)
+                      _buildEmptyCard(theme, colors)
+                    else if (_activeKanji.isEmpty)
+                      _buildAllMasteredCard(theme, colors)
+                    else if (_isFinished) ...[
+                      StudyCompletionCard(
+                        title: 'Hoàn thành phiên ôn Kanji!',
+                        subtitle:
+                            'Bạn đã ôn $_reviewedCount chữ Kanji và cập nhật lịch nhắc SRS.',
+                        onRestart: _restart,
+                        onDone: () => Navigator.of(context).pop(),
+                      ),
+                      if (_undoStack.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Center(
+                          child: TextButton.icon(
+                            onPressed:
+                                _isSubmitting ? null : _undoLastReview,
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
                             ),
-                            textAlign: TextAlign.center,
+                            icon: const Icon(Icons.undo_rounded, size: 18),
+                            label: const Text('Hoàn tác'),
                           ),
                         ),
                       ],
-                      if (widget.kanji.isEmpty)
-                        _buildEmptyCard(theme, colors)
-                      else if (_isFinished) ...[
-                        StudyCompletionCard(
-                          title: 'Hoàn thành phiên ôn Kanji!',
-                          subtitle:
-                              'Bạn đã ôn $_reviewedCount chữ Kanji và cập nhật lịch nhắc SRS.',
-                          onRestart: _restart,
-                          onDone: () => Navigator.of(context).pop(),
-                        ),
-                        if (_undoStack.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          Center(
-                            child: TextButton.icon(
-                              onPressed:
-                                  _isSubmitting ? null : _undoLastReview,
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(48, 48),
-                              ),
-                              icon: const Icon(Icons.undo_rounded, size: 18),
-                              label: const Text('Hoàn tác'),
-                            ),
-                          ),
-                        ],
-                      ] else
-                        _buildFlashcardArea(theme, colors, isDark, total),
-                    ],
-                  ),
+                    ] else
+                      _buildFlashcardArea(theme, colors, isDark, total),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildAllMasteredCard(ThemeData theme, ColorScheme colors) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.outline),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.check_circle_outline_rounded,
+            size: 44,
+            color: AppPalette.matchaFor(theme.brightness),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Bạn đã thuộc tất cả chữ Kanji trong bài này!',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Bật tùy chọn bên dưới nếu bạn muốn ôn lại cả các chữ đã thuộc.',
+            style: theme.textTheme.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () {
+              setState(() {
+                _includeMastered = true;
+                _rebuildActiveList();
+              });
+            },
+            icon: const Icon(Icons.visibility_rounded, size: 18),
+            label: const Text('Bao gồm từ đã thuộc'),
+          ),
+        ],
       ),
     );
   }
@@ -399,7 +471,7 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
     bool isDark,
     int total,
   ) {
-    final item = widget.kanji[_currentIndex];
+    final item = _activeKanji[_currentIndex];
     final progress = (_currentIndex + 1) / total;
 
     return Column(
@@ -463,21 +535,19 @@ class _KanjiFlashcardSheetState extends State<KanjiFlashcardSheet>
         ),
         const SizedBox(height: 16),
         SrsActionBar(
-          prompt: _isFlipped
-              ? 'Mức độ ghi nhớ của bạn?'
-              : 'Lật thẻ trước khi đánh giá',
+          prompt: 'Mức độ ghi nhớ của bạn?',
           actions: [
             SrsActionOption(
               label: 'Chưa thuộc',
               color: AppPalette.sakuraFor(theme.brightness),
-              onTap: (_isFlipped && !_isSubmitting)
+              onTap: !_isSubmitting
                   ? () => _rateAndNext(1, false)
                   : null,
             ),
             SrsActionOption(
               label: 'Đã thuộc',
               color: AppPalette.matchaFor(theme.brightness),
-              onTap: (_isFlipped && !_isSubmitting)
+              onTap: !_isSubmitting
                   ? () => _rateAndNext(5, true)
                   : null,
             ),

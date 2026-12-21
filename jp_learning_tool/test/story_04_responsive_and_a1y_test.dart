@@ -24,15 +24,15 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 Future<AppDatabase> _createSeededTestDb() async {
   final db = AppDatabase(NativeDatabase.memory());
   await db.into(db.users).insert(
         UsersCompanion.insert(
           id: 'u1',
-          username: 'tester',
+          email: 'tester@example.com',
           displayName: 'Nguyễn Văn Tester',
-          passwordHash: 'hash',
-          salt: 'salt',
           targetLevel: const Value('N5'),
         ),
       );
@@ -412,7 +412,11 @@ void main() {
           final studyRepo = StudyRepository(db);
           final curriculumRepo = CurriculumRepository(db);
           final sessionService = SessionService();
-          final authRepo = AuthRepository(db, sessionService);
+          final authRepo = AuthRepository(
+      db,
+      sessionService,
+      gateway: FakeAuthGateway(),
+    );
           final user = await (db.select(db.users)..where((u) => u.id.equals('u1')))
               .getSingle();
           final settings = DisplaySettingsController();

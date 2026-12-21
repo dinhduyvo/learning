@@ -16,6 +16,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/repositories/curriculum_repository.dart';
 import 'package:jp_learning_tool/repositories/study_repository.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 void main() {
   late AppDatabase db;
   late AuthRepository authRepo;
@@ -29,7 +31,11 @@ void main() {
         await File('assets/data/curriculum_ja_n5.json').readAsString();
     await SeedLoader(db).seedFromJsonString(seedJson);
 
-    authRepo = AuthRepository(db, SessionService());
+    authRepo = AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    );
     curriculumRepo = CurriculumRepository(db);
     studyRepo = StudyRepository(db);
   });
@@ -41,7 +47,7 @@ void main() {
   testWidgets('Opening a not_started lesson marks it in_progress',
       (tester) async {
     final user = await authRepo.register(
-      username: 'progress_tester',
+      email: 'progress_tester@example.com',
       password: 'password',
       displayName: 'Progress Tester',
     );
@@ -71,7 +77,7 @@ void main() {
   testWidgets('Opening a completed lesson preserves completed status',
       (tester) async {
     final user = await authRepo.register(
-      username: 'completed_tester',
+      email: 'completed_tester@example.com',
       password: 'password',
       displayName: 'Completed Tester',
     );
@@ -106,7 +112,7 @@ void main() {
   testWidgets('HomeScreen shows icon filters without horizontal scroll',
       (tester) async {
     final user = await authRepo.register(
-      username: 'filter_tester',
+      email: 'filter_tester@example.com',
       password: 'password',
       displayName: 'Filter Tester',
     );

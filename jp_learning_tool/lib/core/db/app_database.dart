@@ -32,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -54,6 +54,18 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(lessonProgress, lessonProgress.readingDone);
             await m.createTable(readingPassages);
             await m.createTable(readingQuestions);
+          }
+          if (from < 6) {
+            // Clean cutover: drop child tables before Users to respect foreign keys,
+            // then recreate all 4 user-owned tables with v6 sync columns.
+            await m.deleteTable(itemMastery.actualTableName);
+            await m.deleteTable(srsCards.actualTableName);
+            await m.deleteTable(lessonProgress.actualTableName);
+            await m.deleteTable(users.actualTableName);
+            await m.createTable(users);
+            await m.createTable(lessonProgress);
+            await m.createTable(srsCards);
+            await m.createTable(itemMastery);
           }
         },
         beforeOpen: (details) async {

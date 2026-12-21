@@ -11,6 +11,8 @@ import 'package:jp_learning_tool/repositories/auth_repository.dart';
 import 'package:jp_learning_tool/core/session/session_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -59,8 +61,12 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(() => db.close());
 
-    final user = await AuthRepository(db, SessionService()).register(
-      username: 'v5_upgrader',
+    final user = await AuthRepository(
+      db,
+      SessionService(),
+      gateway: FakeAuthGateway(),
+    ).register(
+      email: 'v5_upgrader@example.com',
       password: 'password123',
       displayName: 'V5 User',
       targetLevel: 'N5',

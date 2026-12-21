@@ -22,7 +22,7 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
-  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _displayNameController = TextEditingController();
 
@@ -33,7 +33,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     _displayNameController.dispose();
     super.dispose();
@@ -48,12 +48,12 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       final user = _isRegister
           ? await widget.authRepository.register(
-              username: _usernameController.text,
+              email: _emailController.text,
               password: _passwordController.text,
               displayName: _displayNameController.text,
             )
           : await widget.authRepository.login(
-              username: _usernameController.text,
+              email: _emailController.text,
               password: _passwordController.text,
             );
       if (mounted) {
@@ -215,10 +215,12 @@ class _AuthScreenState extends State<AuthScreen> {
                               const SizedBox(height: 20),
 
                               TextField(
-                                controller: _usernameController,
+                                controller: _emailController,
+                                keyboardType: TextInputType.emailAddress,
+                                autofillHints: const [AutofillHints.email],
                                 decoration: const InputDecoration(
-                                  labelText: 'Tên đăng nhập',
-                                  prefixIcon: Icon(Icons.person_outline),
+                                  labelText: 'Email',
+                                  prefixIcon: Icon(Icons.email_outlined),
                                 ),
                                 textInputAction: TextInputAction.next,
                               ),
