@@ -243,6 +243,13 @@ class _FakeSyncGateway implements SyncGateway {
       const [];
 
   @override
+  Future<List<Map<String, dynamic>>> fetchUserGameStatsDelta({
+    required String userId,
+    DateTime? since,
+  }) async =>
+      const [];
+
+  @override
   Future<void> upsertLessonProgress(List<Map<String, dynamic>> rows) async {}
 
   @override
@@ -250,4 +257,7 @@ class _FakeSyncGateway implements SyncGateway {
 
   @override
   Future<void> upsertItemMastery(List<Map<String, dynamic>> rows) async {}
+
+  @override
+  Future<void> upsertUserGameStats(List<Map<String, dynamic>> rows) async {}
 }

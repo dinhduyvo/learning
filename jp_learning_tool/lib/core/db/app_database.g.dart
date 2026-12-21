@@ -5902,6 +5902,634 @@ class ItemMasteryCompanion extends UpdateCompanion<ItemMasteryData> {
   }
 }
 
+class $UserGameStatsTable extends UserGameStats
+    with TableInfo<$UserGameStatsTable, UserGameStat> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserGameStatsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _xpMeta = const VerificationMeta('xp');
+  @override
+  late final GeneratedColumn<int> xp = GeneratedColumn<int>(
+    'xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _currentStreakMeta = const VerificationMeta(
+    'currentStreak',
+  );
+  @override
+  late final GeneratedColumn<int> currentStreak = GeneratedColumn<int>(
+    'current_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _longestStreakMeta = const VerificationMeta(
+    'longestStreak',
+  );
+  @override
+  late final GeneratedColumn<int> longestStreak = GeneratedColumn<int>(
+    'longest_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastPlayedDateMeta = const VerificationMeta(
+    'lastPlayedDate',
+  );
+  @override
+  late final GeneratedColumn<String> lastPlayedDate = GeneratedColumn<String>(
+    'last_played_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dailyQuestDateMeta = const VerificationMeta(
+    'dailyQuestDate',
+  );
+  @override
+  late final GeneratedColumn<String> dailyQuestDate = GeneratedColumn<String>(
+    'daily_quest_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _isDirtyMeta = const VerificationMeta(
+    'isDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> isDirty = GeneratedColumn<bool>(
+    'is_dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    userId,
+    xp,
+    currentStreak,
+    longestStreak,
+    lastPlayedDate,
+    dailyQuestDate,
+    updatedAt,
+    isDirty,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_game_stats';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserGameStat> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('xp')) {
+      context.handle(_xpMeta, xp.isAcceptableOrUnknown(data['xp']!, _xpMeta));
+    }
+    if (data.containsKey('current_streak')) {
+      context.handle(
+        _currentStreakMeta,
+        currentStreak.isAcceptableOrUnknown(
+          data['current_streak']!,
+          _currentStreakMeta,
+        ),
+      );
+    }
+    if (data.containsKey('longest_streak')) {
+      context.handle(
+        _longestStreakMeta,
+        longestStreak.isAcceptableOrUnknown(
+          data['longest_streak']!,
+          _longestStreakMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_played_date')) {
+      context.handle(
+        _lastPlayedDateMeta,
+        lastPlayedDate.isAcceptableOrUnknown(
+          data['last_played_date']!,
+          _lastPlayedDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('daily_quest_date')) {
+      context.handle(
+        _dailyQuestDateMeta,
+        dailyQuestDate.isAcceptableOrUnknown(
+          data['daily_quest_date']!,
+          _dailyQuestDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('is_dirty')) {
+      context.handle(
+        _isDirtyMeta,
+        isDirty.isAcceptableOrUnknown(data['is_dirty']!, _isDirtyMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {userId},
+  ];
+  @override
+  UserGameStat map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserGameStat(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      xp: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}xp'],
+      )!,
+      currentStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_streak'],
+      )!,
+      longestStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}longest_streak'],
+      )!,
+      lastPlayedDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_played_date'],
+      ),
+      dailyQuestDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}daily_quest_date'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_dirty'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $UserGameStatsTable createAlias(String alias) {
+    return $UserGameStatsTable(attachedDatabase, alias);
+  }
+}
+
+class UserGameStat extends DataClass implements Insertable<UserGameStat> {
+  final String id;
+  final String userId;
+  final int xp;
+  final int currentStreak;
+  final int longestStreak;
+  final String? lastPlayedDate;
+  final String? dailyQuestDate;
+  final DateTime updatedAt;
+  final bool isDirty;
+  final DateTime? deletedAt;
+  const UserGameStat({
+    required this.id,
+    required this.userId,
+    required this.xp,
+    required this.currentStreak,
+    required this.longestStreak,
+    this.lastPlayedDate,
+    this.dailyQuestDate,
+    required this.updatedAt,
+    required this.isDirty,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['xp'] = Variable<int>(xp);
+    map['current_streak'] = Variable<int>(currentStreak);
+    map['longest_streak'] = Variable<int>(longestStreak);
+    if (!nullToAbsent || lastPlayedDate != null) {
+      map['last_played_date'] = Variable<String>(lastPlayedDate);
+    }
+    if (!nullToAbsent || dailyQuestDate != null) {
+      map['daily_quest_date'] = Variable<String>(dailyQuestDate);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['is_dirty'] = Variable<bool>(isDirty);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  UserGameStatsCompanion toCompanion(bool nullToAbsent) {
+    return UserGameStatsCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      xp: Value(xp),
+      currentStreak: Value(currentStreak),
+      longestStreak: Value(longestStreak),
+      lastPlayedDate: lastPlayedDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastPlayedDate),
+      dailyQuestDate: dailyQuestDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dailyQuestDate),
+      updatedAt: Value(updatedAt),
+      isDirty: Value(isDirty),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory UserGameStat.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserGameStat(
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      xp: serializer.fromJson<int>(json['xp']),
+      currentStreak: serializer.fromJson<int>(json['currentStreak']),
+      longestStreak: serializer.fromJson<int>(json['longestStreak']),
+      lastPlayedDate: serializer.fromJson<String?>(json['lastPlayedDate']),
+      dailyQuestDate: serializer.fromJson<String?>(json['dailyQuestDate']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      isDirty: serializer.fromJson<bool>(json['isDirty']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'xp': serializer.toJson<int>(xp),
+      'currentStreak': serializer.toJson<int>(currentStreak),
+      'longestStreak': serializer.toJson<int>(longestStreak),
+      'lastPlayedDate': serializer.toJson<String?>(lastPlayedDate),
+      'dailyQuestDate': serializer.toJson<String?>(dailyQuestDate),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'isDirty': serializer.toJson<bool>(isDirty),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  UserGameStat copyWith({
+    String? id,
+    String? userId,
+    int? xp,
+    int? currentStreak,
+    int? longestStreak,
+    Value<String?> lastPlayedDate = const Value.absent(),
+    Value<String?> dailyQuestDate = const Value.absent(),
+    DateTime? updatedAt,
+    bool? isDirty,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => UserGameStat(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    xp: xp ?? this.xp,
+    currentStreak: currentStreak ?? this.currentStreak,
+    longestStreak: longestStreak ?? this.longestStreak,
+    lastPlayedDate: lastPlayedDate.present
+        ? lastPlayedDate.value
+        : this.lastPlayedDate,
+    dailyQuestDate: dailyQuestDate.present
+        ? dailyQuestDate.value
+        : this.dailyQuestDate,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDirty: isDirty ?? this.isDirty,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  UserGameStat copyWithCompanion(UserGameStatsCompanion data) {
+    return UserGameStat(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      xp: data.xp.present ? data.xp.value : this.xp,
+      currentStreak: data.currentStreak.present
+          ? data.currentStreak.value
+          : this.currentStreak,
+      longestStreak: data.longestStreak.present
+          ? data.longestStreak.value
+          : this.longestStreak,
+      lastPlayedDate: data.lastPlayedDate.present
+          ? data.lastPlayedDate.value
+          : this.lastPlayedDate,
+      dailyQuestDate: data.dailyQuestDate.present
+          ? data.dailyQuestDate.value
+          : this.dailyQuestDate,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDirty: data.isDirty.present ? data.isDirty.value : this.isDirty,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserGameStat(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('xp: $xp, ')
+          ..write('currentStreak: $currentStreak, ')
+          ..write('longestStreak: $longestStreak, ')
+          ..write('lastPlayedDate: $lastPlayedDate, ')
+          ..write('dailyQuestDate: $dailyQuestDate, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDirty: $isDirty, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    xp,
+    currentStreak,
+    longestStreak,
+    lastPlayedDate,
+    dailyQuestDate,
+    updatedAt,
+    isDirty,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserGameStat &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.xp == this.xp &&
+          other.currentStreak == this.currentStreak &&
+          other.longestStreak == this.longestStreak &&
+          other.lastPlayedDate == this.lastPlayedDate &&
+          other.dailyQuestDate == this.dailyQuestDate &&
+          other.updatedAt == this.updatedAt &&
+          other.isDirty == this.isDirty &&
+          other.deletedAt == this.deletedAt);
+}
+
+class UserGameStatsCompanion extends UpdateCompanion<UserGameStat> {
+  final Value<String> id;
+  final Value<String> userId;
+  final Value<int> xp;
+  final Value<int> currentStreak;
+  final Value<int> longestStreak;
+  final Value<String?> lastPlayedDate;
+  final Value<String?> dailyQuestDate;
+  final Value<DateTime> updatedAt;
+  final Value<bool> isDirty;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const UserGameStatsCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.xp = const Value.absent(),
+    this.currentStreak = const Value.absent(),
+    this.longestStreak = const Value.absent(),
+    this.lastPlayedDate = const Value.absent(),
+    this.dailyQuestDate = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserGameStatsCompanion.insert({
+    required String id,
+    required String userId,
+    this.xp = const Value.absent(),
+    this.currentStreak = const Value.absent(),
+    this.longestStreak = const Value.absent(),
+    this.lastPlayedDate = const Value.absent(),
+    this.dailyQuestDate = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId);
+  static Insertable<UserGameStat> custom({
+    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<int>? xp,
+    Expression<int>? currentStreak,
+    Expression<int>? longestStreak,
+    Expression<String>? lastPlayedDate,
+    Expression<String>? dailyQuestDate,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? isDirty,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (xp != null) 'xp': xp,
+      if (currentStreak != null) 'current_streak': currentStreak,
+      if (longestStreak != null) 'longest_streak': longestStreak,
+      if (lastPlayedDate != null) 'last_played_date': lastPlayedDate,
+      if (dailyQuestDate != null) 'daily_quest_date': dailyQuestDate,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDirty != null) 'is_dirty': isDirty,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserGameStatsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? userId,
+    Value<int>? xp,
+    Value<int>? currentStreak,
+    Value<int>? longestStreak,
+    Value<String?>? lastPlayedDate,
+    Value<String?>? dailyQuestDate,
+    Value<DateTime>? updatedAt,
+    Value<bool>? isDirty,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return UserGameStatsCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      xp: xp ?? this.xp,
+      currentStreak: currentStreak ?? this.currentStreak,
+      longestStreak: longestStreak ?? this.longestStreak,
+      lastPlayedDate: lastPlayedDate ?? this.lastPlayedDate,
+      dailyQuestDate: dailyQuestDate ?? this.dailyQuestDate,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDirty: isDirty ?? this.isDirty,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (xp.present) {
+      map['xp'] = Variable<int>(xp.value);
+    }
+    if (currentStreak.present) {
+      map['current_streak'] = Variable<int>(currentStreak.value);
+    }
+    if (longestStreak.present) {
+      map['longest_streak'] = Variable<int>(longestStreak.value);
+    }
+    if (lastPlayedDate.present) {
+      map['last_played_date'] = Variable<String>(lastPlayedDate.value);
+    }
+    if (dailyQuestDate.present) {
+      map['daily_quest_date'] = Variable<String>(dailyQuestDate.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (isDirty.present) {
+      map['is_dirty'] = Variable<bool>(isDirty.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserGameStatsCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('xp: $xp, ')
+          ..write('currentStreak: $currentStreak, ')
+          ..write('longestStreak: $longestStreak, ')
+          ..write('lastPlayedDate: $lastPlayedDate, ')
+          ..write('dailyQuestDate: $dailyQuestDate, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDirty: $isDirty, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5921,6 +6549,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SrsCardsTable srsCards = $SrsCardsTable(this);
   late final $AppMetadataTable appMetadata = $AppMetadataTable(this);
   late final $ItemMasteryTable itemMastery = $ItemMasteryTable(this);
+  late final $UserGameStatsTable userGameStats = $UserGameStatsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5938,6 +6567,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     srsCards,
     appMetadata,
     itemMastery,
+    userGameStats,
   ];
 }
 
@@ -6024,6 +6654,24 @@ final class $$UsersTableReferences
     ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_itemMasteryRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$UserGameStatsTable, List<UserGameStat>>
+  _userGameStatsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.userGameStats,
+    aliasName: 'users__id__user_game_stats__user_id',
+  );
+
+  $$UserGameStatsTableProcessedTableManager get userGameStatsRefs {
+    final manager = $$UserGameStatsTableTableManager(
+      $_db,
+      $_db.userGameStats,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_userGameStatsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -6159,6 +6807,31 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
           }) => $$ItemMasteryTableFilterComposer(
             $db: $db,
             $table: $db.itemMastery,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> userGameStatsRefs(
+    Expression<bool> Function($$UserGameStatsTableFilterComposer f) f,
+  ) {
+    final $$UserGameStatsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userGameStats,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserGameStatsTableFilterComposer(
+            $db: $db,
+            $table: $db.userGameStats,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6360,6 +7033,31 @@ class $$UsersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> userGameStatsRefs<T extends Object>(
+    Expression<T> Function($$UserGameStatsTableAnnotationComposer a) f,
+  ) {
+    final $$UserGameStatsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userGameStats,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserGameStatsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.userGameStats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsersTableTableManager
@@ -6379,6 +7077,7 @@ class $$UsersTableTableManager
             bool lessonProgressRefs,
             bool srsCardsRefs,
             bool itemMasteryRefs,
+            bool userGameStatsRefs,
           })
         > {
   $$UsersTableTableManager(_$AppDatabase db, $UsersTable table)
@@ -6461,6 +7160,7 @@ class $$UsersTableTableManager
                 lessonProgressRefs = false,
                 srsCardsRefs = false,
                 itemMasteryRefs = false,
+                userGameStatsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -6468,6 +7168,7 @@ class $$UsersTableTableManager
                     if (lessonProgressRefs) db.lessonProgress,
                     if (srsCardsRefs) db.srsCards,
                     if (itemMasteryRefs) db.itemMastery,
+                    if (userGameStatsRefs) db.userGameStats,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -6532,6 +7233,26 @@ class $$UsersTableTableManager
                           referencedColumn: 'user_id',
                           typedResults: items,
                         ),
+                      if (userGameStatsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          User,
+                          $UsersTable,
+                          UserGameStat,
+                          $UserGameStatsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._userGameStatsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).userGameStatsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'user_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -6556,6 +7277,7 @@ typedef $$UsersTableProcessedTableManager =
         bool lessonProgressRefs,
         bool srsCardsRefs,
         bool itemMasteryRefs,
+        bool userGameStatsRefs,
       })
     >;
 typedef $$LessonsTableCreateCompanionBuilder = LessonsCompanion Function({
@@ -11059,6 +11781,428 @@ typedef $$ItemMasteryTableProcessedTableManager =
       ItemMasteryData,
       PrefetchHooks Function({bool userId})
     >;
+typedef $$UserGameStatsTableCreateCompanionBuilder =
+    UserGameStatsCompanion Function({
+      required String id,
+      required String userId,
+      Value<int> xp,
+      Value<int> currentStreak,
+      Value<int> longestStreak,
+      Value<String?> lastPlayedDate,
+      Value<String?> dailyQuestDate,
+      Value<DateTime> updatedAt,
+      Value<bool> isDirty,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$UserGameStatsTableUpdateCompanionBuilder =
+    UserGameStatsCompanion Function({
+      Value<String> id,
+      Value<String> userId,
+      Value<int> xp,
+      Value<int> currentStreak,
+      Value<int> longestStreak,
+      Value<String?> lastPlayedDate,
+      Value<String?> dailyQuestDate,
+      Value<DateTime> updatedAt,
+      Value<bool> isDirty,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$UserGameStatsTableReferences
+    extends BaseReferences<_$AppDatabase, $UserGameStatsTable, UserGameStat> {
+  $$UserGameStatsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsersTable _userIdTable(_$AppDatabase db) =>
+      db.users.createAlias('user_game_stats__user_id__users__id');
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$UserGameStatsTableFilterComposer
+    extends Composer<_$AppDatabase, $UserGameStatsTable> {
+  $$UserGameStatsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get xp => $composableBuilder(
+    column: $table.xp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentStreak => $composableBuilder(
+    column: $table.currentStreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get longestStreak => $composableBuilder(
+    column: $table.longestStreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastPlayedDate => $composableBuilder(
+    column: $table.lastPlayedDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dailyQuestDate => $composableBuilder(
+    column: $table.dailyQuestDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserGameStatsTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserGameStatsTable> {
+  $$UserGameStatsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get xp => $composableBuilder(
+    column: $table.xp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentStreak => $composableBuilder(
+    column: $table.currentStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get longestStreak => $composableBuilder(
+    column: $table.longestStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastPlayedDate => $composableBuilder(
+    column: $table.lastPlayedDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dailyQuestDate => $composableBuilder(
+    column: $table.dailyQuestDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserGameStatsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserGameStatsTable> {
+  $$UserGameStatsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get xp =>
+      $composableBuilder(column: $table.xp, builder: (column) => column);
+
+  GeneratedColumn<int> get currentStreak => $composableBuilder(
+    column: $table.currentStreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get longestStreak => $composableBuilder(
+    column: $table.longestStreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastPlayedDate => $composableBuilder(
+    column: $table.lastPlayedDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dailyQuestDate => $composableBuilder(
+    column: $table.dailyQuestDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDirty =>
+      $composableBuilder(column: $table.isDirty, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserGameStatsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserGameStatsTable,
+          UserGameStat,
+          $$UserGameStatsTableFilterComposer,
+          $$UserGameStatsTableOrderingComposer,
+          $$UserGameStatsTableAnnotationComposer,
+          $$UserGameStatsTableCreateCompanionBuilder,
+          $$UserGameStatsTableUpdateCompanionBuilder,
+          (UserGameStat, $$UserGameStatsTableReferences),
+          UserGameStat,
+          PrefetchHooks Function({bool userId})
+        > {
+  $$UserGameStatsTableTableManager(_$AppDatabase db, $UserGameStatsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserGameStatsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserGameStatsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserGameStatsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<int> xp = const Value.absent(),
+                Value<int> currentStreak = const Value.absent(),
+                Value<int> longestStreak = const Value.absent(),
+                Value<String?> lastPlayedDate = const Value.absent(),
+                Value<String?> dailyQuestDate = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserGameStatsCompanion(
+                id: id,
+                userId: userId,
+                xp: xp,
+                currentStreak: currentStreak,
+                longestStreak: longestStreak,
+                lastPlayedDate: lastPlayedDate,
+                dailyQuestDate: dailyQuestDate,
+                updatedAt: updatedAt,
+                isDirty: isDirty,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String userId,
+                Value<int> xp = const Value.absent(),
+                Value<int> currentStreak = const Value.absent(),
+                Value<int> longestStreak = const Value.absent(),
+                Value<String?> lastPlayedDate = const Value.absent(),
+                Value<String?> dailyQuestDate = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserGameStatsCompanion.insert(
+                id: id,
+                userId: userId,
+                xp: xp,
+                currentStreak: currentStreak,
+                longestStreak: longestStreak,
+                lastPlayedDate: lastPlayedDate,
+                dailyQuestDate: dailyQuestDate,
+                updatedAt: updatedAt,
+                isDirty: isDirty,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserGameStatsTable, UserGameStat>(table),
+                  $$UserGameStatsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.userId,
+                        referencedTable: $$UserGameStatsTableReferences
+                            ._userIdTable(db),
+                        referencedColumn: $$UserGameStatsTableReferences
+                            ._userIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$UserGameStatsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserGameStatsTable,
+      UserGameStat,
+      $$UserGameStatsTableFilterComposer,
+      $$UserGameStatsTableOrderingComposer,
+      $$UserGameStatsTableAnnotationComposer,
+      $$UserGameStatsTableCreateCompanionBuilder,
+      $$UserGameStatsTableUpdateCompanionBuilder,
+      (UserGameStat, $$UserGameStatsTableReferences),
+      UserGameStat,
+      PrefetchHooks Function({bool userId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11087,4 +12231,6 @@ class $AppDatabaseManager {
       $$AppMetadataTableTableManager(_db, _db.appMetadata);
   $$ItemMasteryTableTableManager get itemMastery =>
       $$ItemMasteryTableTableManager(_db, _db.itemMastery);
+  $$UserGameStatsTableTableManager get userGameStats =>
+      $$UserGameStatsTableTableManager(_db, _db.userGameStats);
 }

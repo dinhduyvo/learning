@@ -21,6 +21,7 @@ class _ConfigurableSyncGateway implements SyncGateway {
   final Map<String, Map<String, dynamic>> lessonProgress = {};
   final Map<String, Map<String, dynamic>> srsCards = {};
   final Map<String, Map<String, dynamic>> itemMastery = {};
+  final Map<String, Map<String, dynamic>> userGameStats = {};
 
   Object? nextError;
   Duration? artificialDelay;
@@ -105,6 +106,27 @@ class _ConfigurableSyncGateway implements SyncGateway {
     }
   }
 
+  @override
+  Future<void> upsertUserGameStats(List<Map<String, dynamic>> rows) async {
+    await _maybeFailOrDelay();
+    upsertCalls++;
+    for (final row in rows) {
+      final key = '${row['user_id']}';
+      final existing = userGameStats[key];
+      final incomingClientAt =
+          DateTime.parse(row['client_updated_at'] as String).toUtc();
+      if (existing != null) {
+        final existingClientAt =
+            DateTime.parse(existing['client_updated_at'] as String).toUtc();
+        if (incomingClientAt.isBefore(existingClientAt)) continue;
+      }
+      userGameStats[key] = {
+        ...row,
+        'updated_at': _tickServerTime().toIso8601String(),
+      };
+    }
+  }
+
   List<Map<String, dynamic>> _filterDelta(
     Iterable<Map<String, dynamic>> rows,
     String userId,
@@ -146,6 +168,16 @@ class _ConfigurableSyncGateway implements SyncGateway {
     await _maybeFailOrDelay();
     fetchCalls++;
     return _filterDelta(itemMastery.values, userId, since);
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchUserGameStatsDelta({
+    required String userId,
+    DateTime? since,
+  }) async {
+    await _maybeFailOrDelay();
+    fetchCalls++;
+    return _filterDelta(userGameStats.values, userId, since);
   }
 }
 

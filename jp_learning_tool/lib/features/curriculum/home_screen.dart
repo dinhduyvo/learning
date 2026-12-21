@@ -6,7 +6,9 @@ import '../../core/sync/sync_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/curriculum_repository.dart';
+import '../../repositories/game_repository.dart';
 import '../../repositories/study_repository.dart';
+import '../games/game_hub_sheet.dart';
 import 'lesson_detail_screen.dart';
 import 'widgets/kanji_flashcard_sheet.dart';
 import 'widgets/kanji_writing_sheet.dart';
@@ -17,6 +19,7 @@ class HomeScreen extends StatefulWidget {
   final AuthRepository authRepository;
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
+  final GameRepository? gameRepository;
   final SyncService? syncService;
   final VoidCallback onLoggedOut;
   final ThemeMode themeMode;
@@ -28,6 +31,7 @@ class HomeScreen extends StatefulWidget {
     required this.authRepository,
     required this.curriculumRepository,
     required this.studyRepository,
+    this.gameRepository,
     this.syncService,
     required this.onLoggedOut,
     required this.themeMode,
@@ -54,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<KanjiItem> _dueKanji = const [];
   List<VocabItem> _favoriteVocab = const [];
   List<KanjiItem> _favoriteKanji = const [];
+  UserGameStat? _gameStats;
   bool _loading = true;
   String? _loadError;
   bool _syncingNow = false;
@@ -129,6 +134,9 @@ class _HomeScreenState extends State<HomeScreen> {
           await widget.studyRepository.getFavoriteVocabItems(widget.user.id);
       final favKanji =
           await widget.studyRepository.getFavoriteKanjiItems(widget.user.id);
+      final gameStats = widget.gameRepository != null
+          ? await widget.gameRepository!.getStats(widget.user.id)
+          : null;
       await widget.syncService?.refreshSyncStatus(widget.user.id);
 
       if (!mounted || loadGen != _loadGeneration) return;
@@ -141,6 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _dueKanji = dueKanji;
         _favoriteVocab = favVocab;
         _favoriteKanji = favKanji;
+        _gameStats = gameStats;
         _loading = false;
       });
     } catch (_) {
@@ -162,6 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
           initialStatus: status,
           curriculumRepository: widget.curriculumRepository,
           studyRepository: widget.studyRepository,
+          gameRepository: widget.gameRepository,
         ),
       ),
     );
@@ -215,6 +225,28 @@ class _HomeScreenState extends State<HomeScreen> {
   bool get _isEnglishCourse => _lessons.isNotEmpty
       ? _lessons.first.language == 'en'
       : _CourseSwitcherSheet._cefrOrder.containsKey(_selectedLevel);
+
+  Future<void> _openGameHub() async {
+    final gameRepo = widget.gameRepository;
+    if (gameRepo == null) return;
+    await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => GameHubSheet(
+        userId: widget.user.id,
+        language: _isEnglishCourse ? 'en' : 'ja',
+        level: _selectedLevel,
+        gameRepository: gameRepo,
+      ),
+    );
+    if (mounted) {
+      await _loadData();
+    }
+  }
 
   Lesson? get _nextActionLesson {
     for (final lesson in _lessons) {
@@ -710,6 +742,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTapNextLesson:
                       nextLesson != null ? () => _openLesson(nextLesson) : null,
                 ),
+                if (widget.gameRepository != null) ...[
+                  const SizedBox(height: 8),
+                  _DailyGameStatsCard(
+                    streak: _gameStats?.currentStreak ?? 0,
+                    xp: _gameStats?.xp ?? 0,
+                    dailyDone: widget.gameRepository!
+                        .isDailyQuestCompletedToday(_gameStats),
+                    onTap: _openGameHub,
+                  ),
+                ],
                 // Due Kanji Writing Review CTA (only shown on Japanese courses when due Kanji exist)
                 if (!_isEnglishCourse && _dueKanji.isNotEmpty) ...[
                   const SizedBox(height: 8),
@@ -2242,6 +2284,101 @@ class _ProfileSettingsSheet extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DailyGameStatsCard extends StatelessWidget {
+  final int streak;
+  final int xp;
+  final bool dailyDone;
+  final VoidCallback onTap;
+
+  const _DailyGameStatsCard({
+    required this.streak,
+    required this.xp,
+    required this.dailyDone,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final brightness = theme.brightness;
+    final accent = dailyDone
+        ? AppPalette.matchaFor(brightness)
+        : AppPalette.amberFor(brightness);
+
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: colors.outline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    dailyDone
+                        ? Icons.verified_rounded
+                        : Icons.local_fire_department_rounded,
+                    color: accent,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Chuỗi $streak ngày • $xp XP',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        dailyDone
+                            ? 'Daily Quest đã xong • Chơi thêm để nhận XP'
+                            : 'Daily Quest hôm nay • Ghép cặp & Speed Blitz',
+                        style: theme.textTheme.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Chơi',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.primary,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

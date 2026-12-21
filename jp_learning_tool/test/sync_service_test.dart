@@ -12,6 +12,7 @@ class FakeSyncGateway implements SyncGateway {
   final Map<String, Map<String, dynamic>> lessonProgress = {};
   final Map<String, Map<String, dynamic>> srsCards = {};
   final Map<String, Map<String, dynamic>> itemMastery = {};
+  final Map<String, Map<String, dynamic>> userGameStats = {};
 
   Object? nextError;
   bool ignoreUpsertWrites = false;
@@ -92,6 +93,29 @@ class FakeSyncGateway implements SyncGateway {
     }
   }
 
+  @override
+  Future<void> upsertUserGameStats(List<Map<String, dynamic>> rows) async {
+    if (nextError != null) throw nextError!;
+    upsertCalls++;
+    await onUpsertHook?.call();
+    if (ignoreUpsertWrites) return;
+    for (final row in rows) {
+      final key = '${row['user_id']}';
+      final existing = userGameStats[key];
+      final incomingClientAt =
+          DateTime.parse(row['client_updated_at'] as String).toUtc();
+      if (existing != null) {
+        final existingClientAt =
+            DateTime.parse(existing['client_updated_at'] as String).toUtc();
+        if (incomingClientAt.isBefore(existingClientAt)) continue;
+      }
+      userGameStats[key] = {
+        ...row,
+        'updated_at': _tickServerTime().toIso8601String(),
+      };
+    }
+  }
+
   List<Map<String, dynamic>> _filterDelta(
     Iterable<Map<String, dynamic>> rows,
     String userId,
@@ -133,6 +157,16 @@ class FakeSyncGateway implements SyncGateway {
     if (nextError != null) throw nextError!;
     fetchCalls++;
     return _filterDelta(itemMastery.values, userId, since);
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchUserGameStatsDelta({
+    required String userId,
+    DateTime? since,
+  }) async {
+    if (nextError != null) throw nextError!;
+    fetchCalls++;
+    return _filterDelta(userGameStats.values, userId, since);
   }
 }
 
@@ -500,8 +534,8 @@ void main() {
       sync.scheduleSync('user-1');
 
       await Future<void>.delayed(const Duration(milliseconds: 120));
-      // 3 tables fetched once = 3 fetch calls.
-      expect(gateway.fetchCalls, 3);
+      // 4 tables fetched once = 4 fetch calls.
+      expect(gateway.fetchCalls, 4);
 
       sync.dispose();
       await db.close();

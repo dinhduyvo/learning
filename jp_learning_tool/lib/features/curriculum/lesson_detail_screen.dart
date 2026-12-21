@@ -9,7 +9,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/furigana_text.dart';
 import '../../core/widgets/japanese_audio_button.dart';
 import '../../repositories/curriculum_repository.dart';
+import '../../repositories/game_repository.dart';
 import '../../repositories/study_repository.dart';
+import '../games/game_hub_sheet.dart';
 import 'widgets/grammar_detail_sheet.dart';
 import 'widgets/kaiwa_sheet.dart';
 import 'widgets/kanji_detail_sheet.dart';
@@ -24,6 +26,7 @@ class LessonDetailScreen extends StatefulWidget {
   final String initialStatus;
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
+  final GameRepository? gameRepository;
 
   const LessonDetailScreen({
     super.key,
@@ -32,6 +35,7 @@ class LessonDetailScreen extends StatefulWidget {
     required this.initialStatus,
     required this.curriculumRepository,
     required this.studyRepository,
+    this.gameRepository,
   });
 
   @override
@@ -400,6 +404,27 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     );
   }
 
+  void _openLessonGames(LessonDetailData detail, GameItemType itemType) {
+    final gameRepo = widget.gameRepository;
+    if (gameRepo == null) return;
+    showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => GameHubSheet(
+        userId: widget.userId,
+        language: detail.lesson.language,
+        level: detail.lesson.level,
+        lessonId: detail.lesson.id,
+        initialItemType: itemType,
+        gameRepository: gameRepo,
+      ),
+    );
+  }
+
   void _openKanjiFlashcards(LessonDetailData detail) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -728,6 +753,20 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                   count: detail.vocab.length,
                                   onTap: () => _openFlashcards(detail),
                                 ),
+                                if (widget.gameRepository != null) ...[
+                                  const SizedBox(height: 8),
+                                  OutlinedButton.icon(
+                                    onPressed: () => _openLessonGames(
+                                      detail,
+                                      GameItemType.vocab,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.sports_esports_rounded,
+                                      size: 18,
+                                    ),
+                                    label: const Text('Chơi game ôn tập'),
+                                  ),
+                                ],
                               ],
                               const SizedBox(height: 14),
                             ],
@@ -848,6 +887,24 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                 ),
                               ),
                             ),
+                            if (widget.gameRepository != null)
+                              SliverPadding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                                sliver: SliverToBoxAdapter(
+                                  child: OutlinedButton.icon(
+                                    onPressed: () => _openLessonGames(
+                                      detail,
+                                      GameItemType.kanji,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.sports_esports_rounded,
+                                      size: 18,
+                                    ),
+                                    label: const Text('Chơi game ôn tập'),
+                                  ),
+                                ),
+                              ),
                             SliverPadding(
                               padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
                               sliver: Builder(

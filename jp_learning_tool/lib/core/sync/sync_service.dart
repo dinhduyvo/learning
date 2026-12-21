@@ -34,6 +34,7 @@ abstract interface class SyncGateway {
   Future<void> upsertLessonProgress(List<Map<String, dynamic>> rows);
   Future<void> upsertSrsCards(List<Map<String, dynamic>> rows);
   Future<void> upsertItemMastery(List<Map<String, dynamic>> rows);
+  Future<void> upsertUserGameStats(List<Map<String, dynamic>> rows);
 
   Future<List<Map<String, dynamic>>> fetchLessonProgressDelta({
     required String userId,
@@ -46,6 +47,11 @@ abstract interface class SyncGateway {
   });
 
   Future<List<Map<String, dynamic>>> fetchItemMasteryDelta({
+    required String userId,
+    DateTime? since,
+  });
+
+  Future<List<Map<String, dynamic>>> fetchUserGameStatsDelta({
     required String userId,
     DateTime? since,
   });
@@ -94,6 +100,15 @@ class SupabaseSyncGateway implements SyncGateway {
   }
 
   @override
+  Future<void> upsertUserGameStats(List<Map<String, dynamic>> rows) async {
+    if (rows.isEmpty) return;
+    _requireSession();
+    await _client
+        .from('user_game_stats')
+        .upsert(rows, onConflict: 'user_id');
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> fetchLessonProgressDelta({
     required String userId,
     DateTime? since,
@@ -113,6 +128,13 @@ class SupabaseSyncGateway implements SyncGateway {
     DateTime? since,
   }) =>
       _fetchDelta(table: 'item_mastery', userId: userId, since: since);
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchUserGameStatsDelta({
+    required String userId,
+    DateTime? since,
+  }) =>
+      _fetchDelta(table: 'user_game_stats', userId: userId, since: since);
 
   Future<List<Map<String, dynamic>>> _fetchDelta({
     required String table,
@@ -212,7 +234,13 @@ class SyncService {
           ..where((t) => t.userId.equals(userId) & t.isDirty.equals(true))
           ..limit(1))
         .getSingleOrNull();
-    return dirtyMastery != null;
+    if (dirtyMastery != null) return true;
+
+    final dirtyGameStats = await (_db.select(_db.userGameStats)
+          ..where((t) => t.userId.equals(userId) & t.isDirty.equals(true))
+          ..limit(1))
+        .getSingleOrNull();
+    return dirtyGameStats != null;
   }
 
   /// Attempts a best-effort push of dirty rows for [userId] before logout,
@@ -363,7 +391,7 @@ class SyncService {
 
       await onSyncProfile?.call(userId);
 
-      // 1. Push local dirty rows for all 3 study tables.
+      // 1. Push local dirty rows for all user-owned sync tables.
       final dirtyProgress = await (_db.select(_db.lessonProgress)
             ..where((t) => t.userId.equals(userId) & t.isDirty.equals(true)))
           .get();
@@ -371,6 +399,9 @@ class SyncService {
             ..where((t) => t.userId.equals(userId) & t.isDirty.equals(true)))
           .get();
       final dirtyMastery = await (_db.select(_db.itemMastery)
+            ..where((t) => t.userId.equals(userId) & t.isDirty.equals(true)))
+          .get();
+      final dirtyGameStats = await (_db.select(_db.userGameStats)
             ..where((t) => t.userId.equals(userId) & t.isDirty.equals(true)))
           .get();
 
@@ -387,6 +418,11 @@ class SyncService {
       if (dirtyMastery.isNotEmpty) {
         await syncGateway.upsertItemMastery(
           dirtyMastery.map(_itemMasteryToJson).toList(),
+        );
+      }
+      if (dirtyGameStats.isNotEmpty) {
+        await syncGateway.upsertUserGameStats(
+          dirtyGameStats.map(_userGameStatToJson).toList(),
         );
       }
 
@@ -417,11 +453,19 @@ class SyncService {
                       t.id.equals(row.id) & t.updatedAt.equals(row.updatedAt)))
                 .write(const ItemMasteryCompanion(isDirty: Value(false)));
           }
+          for (final row in dirtyGameStats) {
+            await (_db.update(_db.userGameStats)
+                  ..where((t) =>
+                      t.id.equals(row.id) & t.updatedAt.equals(row.updatedAt)))
+                .write(const UserGameStatsCompanion(isDirty: Value(false)));
+          }
         });
       }
 
-      pushedCount =
-          dirtyProgress.length + dirtySrs.length + dirtyMastery.length;
+      pushedCount = dirtyProgress.length +
+          dirtySrs.length +
+          dirtyMastery.length +
+          dirtyGameStats.length;
 
       // 2. Read per-user delta cursor from AppMetadata.
       final metaRow = await (_db.select(_db.appMetadata)
@@ -443,9 +487,15 @@ class SyncService {
         userId: userId,
         since: cursor,
       );
+      final remoteGameStats = await syncGateway.fetchUserGameStatsDelta(
+        userId: userId,
+        since: cursor,
+      );
 
-      pulledCount =
-          remoteProgress.length + remoteSrs.length + remoteMastery.length;
+      pulledCount = remoteProgress.length +
+          remoteSrs.length +
+          remoteMastery.length +
+          remoteGameStats.length;
 
       // 4. Merge remote rows into Drift using LWW and advance cursor.
       if (!isStale()) {
@@ -471,6 +521,13 @@ class SyncService {
               _parseUtcNullable(row['updated_at']),
             );
             await _mergeItemMastery(userId, row);
+          }
+          for (final row in remoteGameStats) {
+            maxServerUpdatedAt = _maxTimestamp(
+              maxServerUpdatedAt,
+              _parseUtcNullable(row['updated_at']),
+            );
+            await _mergeUserGameStat(userId, row);
           }
 
           if (maxServerUpdatedAt != null) {
@@ -698,6 +755,57 @@ class SyncService {
         );
   }
 
+  Future<void> _mergeUserGameStat(
+    String userId,
+    Map<String, dynamic> row,
+  ) async {
+    final clientUpdatedAt =
+        _parseUtcNullable(row['client_updated_at']) ??
+            _parseUtcNullable(row['updated_at']) ??
+            DateTime.now().toUtc();
+    final deletedAt = _parseUtcNullable(row['deleted_at']);
+
+    final local = await (_db.select(_db.userGameStats)
+          ..where((t) => t.userId.equals(userId)))
+        .getSingleOrNull();
+
+    if (local != null) {
+      if (local.isDirty && !local.updatedAt.toUtc().isBefore(clientUpdatedAt)) {
+        return;
+      }
+      await (_db.update(_db.userGameStats)
+            ..where((t) => t.id.equals(local.id)))
+          .write(
+        UserGameStatsCompanion(
+          xp: Value((row['xp'] as num?)?.toInt() ?? 0),
+          currentStreak: Value((row['current_streak'] as num?)?.toInt() ?? 0),
+          longestStreak: Value((row['longest_streak'] as num?)?.toInt() ?? 0),
+          lastPlayedDate: Value(row['last_played_date'] as String?),
+          dailyQuestDate: Value(row['daily_quest_date'] as String?),
+          updatedAt: Value(clientUpdatedAt),
+          isDirty: const Value(false),
+          deletedAt: Value(deletedAt),
+        ),
+      );
+      return;
+    }
+
+    await _db.into(_db.userGameStats).insert(
+          UserGameStatsCompanion.insert(
+            id: row['id'] as String,
+            userId: userId,
+            xp: Value((row['xp'] as num?)?.toInt() ?? 0),
+            currentStreak: Value((row['current_streak'] as num?)?.toInt() ?? 0),
+            longestStreak: Value((row['longest_streak'] as num?)?.toInt() ?? 0),
+            lastPlayedDate: Value(row['last_played_date'] as String?),
+            dailyQuestDate: Value(row['daily_quest_date'] as String?),
+            updatedAt: Value(clientUpdatedAt),
+            isDirty: const Value(false),
+            deletedAt: Value(deletedAt),
+          ),
+        );
+  }
+
   Map<String, dynamic> _lessonProgressToJson(LessonProgressData row) => {
         'id': row.id,
         'user_id': row.userId,
@@ -730,6 +838,18 @@ class SyncService {
         'item_id': row.itemId,
         'is_done': row.isDone,
         'is_favorite': row.isFavorite,
+        'client_updated_at': row.updatedAt.toUtc().toIso8601String(),
+        'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
+      };
+
+  Map<String, dynamic> _userGameStatToJson(UserGameStat row) => {
+        'id': row.id,
+        'user_id': row.userId,
+        'xp': row.xp,
+        'current_streak': row.currentStreak,
+        'longest_streak': row.longestStreak,
+        'last_played_date': row.lastPlayedDate,
+        'daily_quest_date': row.dailyQuestDate,
         'client_updated_at': row.updatedAt.toUtc().toIso8601String(),
         'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
       };

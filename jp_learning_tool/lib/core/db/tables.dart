@@ -189,3 +189,25 @@ class ReadingQuestions extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Per-user game stats (XP, daily streak, daily quest tracking).
+class UserGameStats extends Table {
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(Users, #id)();
+  IntColumn get xp => integer().withDefault(const Constant(0))();
+  IntColumn get currentStreak => integer().withDefault(const Constant(0))();
+  IntColumn get longestStreak => integer().withDefault(const Constant(0))();
+  TextColumn get lastPlayedDate => text().nullable()();
+  TextColumn get dailyQuestDate => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  BoolColumn get isDirty => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {userId},
+      ];
+}

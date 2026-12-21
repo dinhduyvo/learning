@@ -15,6 +15,7 @@ import 'features/curriculum/course_onboarding_screen.dart';
 import 'features/curriculum/home_screen.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/curriculum_repository.dart';
+import 'repositories/game_repository.dart';
 import 'repositories/study_repository.dart';
 
 const _themeModePrefsKey = 'theme_mode';
@@ -71,6 +72,7 @@ Future<void> main() async {
   );
   final curriculumRepo = CurriculumRepository(db);
   final studyRepo = StudyRepository(db);
+  final gameRepo = GameRepository(db);
   final syncService = SyncService(
     db,
     gateway: supabaseEnabled
@@ -100,6 +102,7 @@ Future<void> main() async {
       authRepository: authRepo,
       curriculumRepository: curriculumRepo,
       studyRepository: studyRepo,
+      gameRepository: gameRepo,
       syncService: syncService,
       displaySettings: displaySettings,
       initialThemeMode: initialThemeMode,
@@ -113,6 +116,7 @@ class JpLearningApp extends StatefulWidget {
   final AuthRepository authRepository;
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
+  final GameRepository? gameRepository;
   final SyncService? syncService;
   final DisplaySettingsController displaySettings;
   final ThemeMode initialThemeMode;
@@ -124,6 +128,7 @@ class JpLearningApp extends StatefulWidget {
     required this.authRepository,
     required this.curriculumRepository,
     required this.studyRepository,
+    this.gameRepository,
     this.syncService,
     required this.displaySettings,
     this.initialThemeMode = ThemeMode.system,
@@ -149,6 +154,7 @@ class _JpLearningAppState extends State<JpLearningApp>
     _themeMode = widget.initialThemeMode;
     widget.displaySettings.onSettingsChanged = _handleDisplaySettingsChanged;
     widget.studyRepository.onDataMutated = _handleStudyDataMutated;
+    widget.gameRepository?.onDataMutated = _handleStudyDataMutated;
     if (_currentUser != null) {
       unawaited(_refreshUserProfileInBackground(_currentUser!.id));
       unawaited(_syncUserDataInBackground(_currentUser!.id));
@@ -164,6 +170,9 @@ class _JpLearningAppState extends State<JpLearningApp>
     }
     if (widget.studyRepository.onDataMutated == _handleStudyDataMutated) {
       widget.studyRepository.onDataMutated = null;
+    }
+    if (widget.gameRepository?.onDataMutated == _handleStudyDataMutated) {
+      widget.gameRepository?.onDataMutated = null;
     }
     widget.syncService?.dispose();
     super.dispose();
@@ -308,6 +317,7 @@ class _JpLearningAppState extends State<JpLearningApp>
                     authRepository: widget.authRepository,
                     curriculumRepository: widget.curriculumRepository,
                     studyRepository: widget.studyRepository,
+                    gameRepository: widget.gameRepository,
                     syncService: widget.syncService,
                     onLoggedOut: () {
                       widget.syncService?.cancelPendingSync();

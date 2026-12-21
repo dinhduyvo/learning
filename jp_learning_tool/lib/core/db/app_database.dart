@@ -23,6 +23,7 @@ part 'app_database.g.dart';
     SrsCards,
     AppMetadata,
     ItemMastery,
+    UserGameStats,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -32,7 +33,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,6 +67,9 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(lessonProgress);
             await m.createTable(srsCards);
             await m.createTable(itemMastery);
+          }
+          if (from < 7) {
+            await m.createTable(userGameStats);
           }
         },
         beforeOpen: (details) async {
