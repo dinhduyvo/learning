@@ -83,6 +83,16 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
     }
   }
 
+  @override
+  void didUpdateWidget(covariant KanjiWritingSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.kanji != oldWidget.kanji ||
+        widget.masteredIds != oldWidget.masteredIds) {
+      _masteredIds = Set<String>.from(widget.masteredIds);
+      _rebuildActiveList();
+    }
+  }
+
   void _rebuildActiveList({bool resetProgress = true}) {
     _activeKanji = _includeMastered || widget.masteredIds.isEmpty
         ? List<KanjiItem>.from(widget.kanji)
@@ -318,471 +328,544 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
               isFullScreen: true,
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-            if (widget.kanji.isNotEmpty && masteredInSource > 0) ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilterChip(
-                  selected: _includeMastered,
-                  onSelected: _isSubmitting
-                      ? null
-                      : (selected) {
-                          setState(() {
-                            _includeMastered = selected;
-                            _rebuildActiveList();
-                          });
-                        },
-                  label: Text('Bao gồm từ đã thuộc ($masteredInSource)'),
-                  avatar: Icon(
-                    _includeMastered
-                        ? Icons.visibility_rounded
-                        : Icons.filter_list_rounded,
-                    size: 18,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-            if (widget.kanji.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 32),
-                child: Text(
-                  'Không có chữ Kanji nào để luyện tập.',
-                  style: theme.textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-              )
-            else if (_activeKanji.isEmpty)
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colors.outline),
-                ),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.check_circle_outline_rounded,
-                      size: 44,
-                      color: AppPalette.matchaFor(theme.brightness),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Bạn đã thuộc tất cả chữ Kanji trong bài này!',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Bật tùy chọn bên dưới nếu bạn muốn luyện viết lại cả các chữ đã thuộc.',
-                      style: theme.textTheme.bodySmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: () {
-                        setState(() {
-                          _includeMastered = true;
-                          _rebuildActiveList();
-                        });
-                      },
-                      icon: const Icon(Icons.visibility_rounded, size: 18),
-                      label: const Text('Bao gồm từ đã thuộc'),
-                    ),
-                  ],
-                ),
-              )
-            else if (_isFinished)
-              StudyCompletionCard(
-                title: 'Hoàn thành phiên ôn viết!',
-                subtitle:
-                    'Bạn đã ghi nhận $_reviewedCount chữ Kanji vào lịch ôn tập SRS.',
-                onRestart: _restart,
-                onDone: () => Navigator.of(context).pop(),
-              )
-            else ...[
-              // Progress indicator + quick navigation
-              Row(
-                children: [
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: (_currentIndex + 1) / _activeKanji.length,
-                        minHeight: 6,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (_activeKanji.length > 1)
-                    IconButton(
-                      onPressed: _currentIndex > 0 && !_isSubmitting
-                          ? () => _goToKanji(_currentIndex - 1)
-                          : null,
-                      tooltip: 'Chữ trước',
-                      icon: const Icon(Icons.chevron_left_rounded),
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                    ),
-                  Text(
-                    '${_currentIndex + 1} / ${_activeKanji.length}',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (_activeKanji.length > 1)
-                    IconButton(
-                      onPressed: _currentIndex + 1 < _activeKanji.length &&
-                              !_isSubmitting
-                          ? () => _goToKanji(_currentIndex + 1)
-                          : null,
-                      tooltip: 'Chữ tiếp theo',
-                      icon: const Icon(Icons.chevron_right_rounded),
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Prompt Card
-              _KanjiPromptCard(kanji: _activeKanji[_currentIndex]),
-              const SizedBox(height: 12),
-
-              if (_currentReferenceStrokes != null && !_isRevealed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Text(
-                    'Đang viết: nét ${_strokes.length + 1} / ${_currentReferenceStrokes!.length}',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-
-              // Drawing Canvas (+ Reference Kanji side-by-side when revealed)
-              if (_isLoadingStrokes)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerHighest
-                          .withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.downloading_rounded,
-                          size: 18,
-                          color: colors.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            'Đang tải dữ liệu nét viết...',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              else if (_strokeLoadError != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: colors.errorContainer.withValues(alpha: 0.35),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+              child: LayoutBuilder(
+                builder: (context, viewportConstraints) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          _strokeLoadError!,
-                          style: theme.textTheme.bodyMedium,
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 10),
-                        FilledButton.icon(
-                          onPressed: _loadStrokes,
-                          icon: const Icon(Icons.refresh_rounded, size: 18),
-                          label: const Text('Thử lại'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final screenHeight = MediaQuery.sizeOf(context).height;
-                  final targetSize = (screenHeight * 0.40).clamp(260.0, 300.0);
-                  final canvasSize =
-                      math.min(constraints.maxWidth, targetSize).toDouble();
+                        if (widget.kanji.isNotEmpty &&
+                            masteredInSource > 0) ...[
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: FilterChip(
+                              selected: _includeMastered,
+                              onSelected: _isSubmitting
+                                  ? null
+                                  : (selected) {
+                                      setState(() {
+                                        _includeMastered = selected;
+                                        _rebuildActiveList();
+                                      });
+                                    },
+                              label: Text(
+                                'Bao gồm từ đã thuộc ($masteredInSource)',
+                              ),
+                              avatar: Icon(
+                                _includeMastered
+                                    ? Icons.visibility_rounded
+                                    : Icons.filter_list_rounded,
+                                size: 18,
+                              ),
+                              visualDensity: VisualDensity.compact,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                        ],
+                        if (widget.kanji.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 32),
+                            child: Text(
+                              'Không có chữ Kanji nào để luyện tập.',
+                              style: theme.textTheme.bodyMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        else if (_activeKanji.isEmpty)
+                          Container(
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: colors.surfaceContainerLow,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: colors.outline),
+                            ),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.check_circle_outline_rounded,
+                                  size: 44,
+                                  color: AppPalette.matchaFor(theme.brightness),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Bạn đã thuộc tất cả chữ Kanji trong bài này!',
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Bật tùy chọn bên dưới nếu bạn muốn luyện viết lại cả các chữ đã thuộc.',
+                                  style: theme.textTheme.bodySmall,
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                FilledButton.icon(
+                                  onPressed: () {
+                                    setState(() {
+                                      _includeMastered = true;
+                                      _rebuildActiveList();
+                                    });
+                                  },
+                                  icon: const Icon(
+                                    Icons.visibility_rounded,
+                                    size: 18,
+                                  ),
+                                  label: const Text('Bao gồm từ đã thuộc'),
+                                ),
+                              ],
+                            ),
+                          )
+                        else if (_isFinished)
+                          StudyCompletionCard(
+                            title: 'Hoàn thành phiên ôn viết!',
+                            subtitle:
+                                'Bạn đã ghi nhận $_reviewedCount chữ Kanji vào lịch ôn tập SRS.',
+                            onRestart: _restart,
+                            onDone: () => Navigator.of(context).pop(),
+                          )
+                        else ...[
+                          // Progress indicator + quick navigation
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: LinearProgressIndicator(
+                                    value: (_currentIndex + 1) /
+                                        _activeKanji.length,
+                                    minHeight: 6,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              if (_activeKanji.length > 1)
+                                IconButton(
+                                  onPressed: _currentIndex > 0 && !_isSubmitting
+                                      ? () => _goToKanji(_currentIndex - 1)
+                                      : null,
+                                  tooltip: 'Chữ trước',
+                                  icon: const Icon(Icons.chevron_left_rounded),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
+                                ),
+                              Text(
+                                '${_currentIndex + 1} / ${_activeKanji.length}',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              if (_activeKanji.length > 1)
+                                IconButton(
+                                  onPressed: _currentIndex + 1 <
+                                              _activeKanji.length &&
+                                          !_isSubmitting
+                                      ? () => _goToKanji(_currentIndex + 1)
+                                      : null,
+                                  tooltip: 'Chữ tiếp theo',
+                                  icon: const Icon(Icons.chevron_right_rounded),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
 
-                  return Center(
-                    child: _GenkouyoushiCanvas(
-                      size: canvasSize,
-                      character: _activeKanji[_currentIndex].character,
-                      strokes: _strokes,
-                      referenceStrokes: _currentReferenceStrokes,
-                      showHint: _showHint,
-                      showAnswerOverlay: _isRevealed && _showAnswerOverlay,
-                      enabled: !_isRevealed,
-                      onStrokeStart: _startStroke,
-                      onStrokeUpdate: _appendStrokePoint,
-                      onStrokeEnd: _endStroke,
-                      onStrokeCancel: _cancelCurrentStroke,
+                          // Prompt Card (includes inline stroke progress to avoid layout jump)
+                          _KanjiPromptCard(
+                            kanji: _activeKanji[_currentIndex],
+                            activeStrokeIndex: !_isRevealed &&
+                                    _currentReferenceStrokes != null
+                                ? _strokes.length + 1
+                                : null,
+                            totalReferenceStrokes:
+                                _currentReferenceStrokes?.length,
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Loading / error state for stroke data
+                          if (_isLoadingStrokes)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colors.surfaceContainerHighest
+                                      .withValues(alpha: 0.45),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.downloading_rounded,
+                                      size: 18,
+                                      color: colors.primary,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        'Đang tải dữ liệu nét viết...',
+                                        style: theme.textTheme.bodySmall,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else if (_strokeLoadError != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: Container(
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: colors.errorContainer
+                                      .withValues(alpha: 0.35),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      _strokeLoadError!,
+                                      style: theme.textTheme.bodyMedium,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    FilledButton.icon(
+                                      onPressed: _loadStrokes,
+                                      icon: const Icon(
+                                        Icons.refresh_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Thử lại'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                          // Drawing Canvas
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final screenHeight =
+                                  MediaQuery.sizeOf(context).height;
+                              final targetSize =
+                                  (screenHeight * 0.40).clamp(260.0, 300.0);
+                              final canvasSize =
+                                  math.min(constraints.maxWidth, targetSize)
+                                      .toDouble();
+
+                              return Center(
+                                child: _GenkouyoushiCanvas(
+                                  size: canvasSize,
+                                  character:
+                                      _activeKanji[_currentIndex].character,
+                                  strokes: _strokes,
+                                  referenceStrokes: _currentReferenceStrokes,
+                                  showHint: _showHint,
+                                  showAnswerOverlay:
+                                      _isRevealed && _showAnswerOverlay,
+                                  enabled: !_isRevealed,
+                                  onStrokeStart: _startStroke,
+                                  onStrokeUpdate: _appendStrokePoint,
+                                  onStrokeEnd: _endStroke,
+                                  onStrokeCancel: _cancelCurrentStroke,
+                                ),
+                              );
+                            },
+                          ),
+
+                          if (_strokeFeedback != null && !_isRevealed) ...[
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: (isDark
+                                        ? AppPalette.amberSoft
+                                        : AppPalette.amber)
+                                    .withValues(alpha: isDark ? 0.14 : 0.08),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: (isDark
+                                          ? AppPalette.amberSoft
+                                          : AppPalette.amber)
+                                      .withValues(alpha: 0.45),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.info_outline_rounded,
+                                    size: 18,
+                                    color: isDark
+                                        ? AppPalette.amberSoft
+                                        : AppPalette.amber,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      _strokeFeedback!,
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        color: isDark
+                                            ? AppPalette.amberSoft
+                                            : AppPalette.amber,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+
+                          if (_isRevealed) ...[
+                            const SizedBox(height: 10),
+                            Center(
+                              child: OutlinedButton.icon(
+                                onPressed: () => setState(
+                                  () =>
+                                      _showAnswerOverlay = !_showAnswerOverlay,
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(48, 44),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                icon: Icon(
+                                  _showAnswerOverlay
+                                      ? Icons.layers_clear_outlined
+                                      : Icons.layers_outlined,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  _showAnswerOverlay
+                                      ? 'Ẩn đáp án đối chiếu'
+                                      : 'Hiện đáp án đối chiếu',
+                                ),
+                              ),
+                            ),
+                            if (_isAccurateComplete) ...[
+                              const SizedBox(height: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: (isDark
+                                          ? AppPalette.matchaSoft
+                                          : AppPalette.matcha)
+                                      .withValues(alpha: isDark ? 0.14 : 0.08),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: (isDark
+                                            ? AppPalette.matchaSoft
+                                            : AppPalette.matcha)
+                                        .withValues(alpha: 0.45),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      size: 18,
+                                      color: isDark
+                                          ? AppPalette.matchaSoft
+                                          : AppPalette.matcha,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        'Chính xác! Đã viết đúng nét và thứ tự.',
+                                        style:
+                                            theme.textTheme.bodySmall?.copyWith(
+                                          color: isDark
+                                              ? AppPalette.matchaSoft
+                                              : AppPalette.matcha,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                    if (_lastScore != null) ...[
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: (isDark
+                                                  ? AppPalette.matchaSoft
+                                                  : AppPalette.matcha)
+                                              .withValues(alpha: 0.18),
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          'Điểm: $_lastScore/10',
+                                          style: theme.textTheme.labelMedium
+                                              ?.copyWith(
+                                            color: isDark
+                                                ? AppPalette.matchaSoft
+                                                : AppPalette.matcha,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                            if (_errorMessage != null) ...[
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: colors.error.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: colors.error.withValues(alpha: 0.4),
+                                  ),
+                                ),
+                                child: Text(
+                                  _errorMessage!,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.error,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ],
+                      ],
                     ),
                   );
                 },
               ),
-              const SizedBox(height: 10),
-
-              if (_strokeFeedback != null && !_isRevealed) ...[
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: (isDark ? AppPalette.amberSoft : AppPalette.amber)
-                        .withValues(alpha: isDark ? 0.14 : 0.08),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: (isDark ? AppPalette.amberSoft : AppPalette.amber)
-                          .withValues(alpha: 0.45),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline_rounded,
-                        size: 18,
-                        color: isDark ? AppPalette.amberSoft : AppPalette.amber,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _strokeFeedback!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: isDark
-                                ? AppPalette.amberSoft
-                                : AppPalette.amber,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
-
-              // Canvas toolbar
-              if (!_isRevealed) ...[
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      onPressed: _strokes.isNotEmpty ? _undoStroke : null,
-                      icon: const Icon(Icons.undo_rounded, size: 18),
-                      label: const Text('Hoàn tác'),
-                    ),
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      onPressed: _strokes.isNotEmpty ? _clearCanvas : null,
-                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                      label: const Text('Xóa'),
-                    ),
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      onPressed: () => setState(() {
-                        _showHint = !_showHint;
-                        if (_showHint) {
-                          _usedHint = true;
-                        }
-                      }),
-                      icon: Icon(
-                        _showHint
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                        size: 18,
-                      ),
-                      label: Text(_showHint ? 'Ẩn gợi ý' : 'Gợi ý'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: _revealAnswer,
-                  icon: const Icon(Icons.visibility_rounded),
-                  label: const Text('Xem đáp án'),
-                ),
-              ] else ...[
-                Center(
-                  child: OutlinedButton.icon(
-                    onPressed: () => setState(
-                      () => _showAnswerOverlay = !_showAnswerOverlay,
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                    ),
-                    icon: Icon(
-                      _showAnswerOverlay
-                          ? Icons.layers_clear_outlined
-                          : Icons.layers_outlined,
-                      size: 18,
-                    ),
-                    label: Text(
-                      _showAnswerOverlay
-                          ? 'Ẩn đáp án đối chiếu'
-                          : 'Hiện đáp án đối chiếu',
+            ),
+            if (widget.kanji.isNotEmpty &&
+                _activeKanji.isNotEmpty &&
+                !_isFinished)
+              Container(
+                decoration: BoxDecoration(
+                  color: theme.scaffoldBackgroundColor,
+                  border: Border(
+                    top: BorderSide(
+                      color: colors.outline.withValues(alpha: 0.35),
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                if (_isAccurateComplete) ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color:
-                          (isDark ? AppPalette.matchaSoft : AppPalette.matcha)
-                              .withValues(alpha: isDark ? 0.14 : 0.08),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color:
-                            (isDark ? AppPalette.matchaSoft : AppPalette.matcha)
-                                .withValues(alpha: 0.45),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          size: 18,
-                          color: isDark
-                              ? AppPalette.matchaSoft
-                              : AppPalette.matcha,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            'Chính xác! Đã viết đúng nét và thứ tự.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: isDark
-                                  ? AppPalette.matchaSoft
-                                  : AppPalette.matcha,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        if (_lastScore != null) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: (isDark
-                                      ? AppPalette.matchaSoft
-                                      : AppPalette.matcha)
-                                  .withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              'Điểm: $_lastScore/10',
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: isDark
-                                    ? AppPalette.matchaSoft
-                                    : AppPalette.matcha,
-                                fontWeight: FontWeight.w800,
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+                child: !_isRevealed
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(48, 46),
+                                ),
+                                onPressed:
+                                    _strokes.isNotEmpty ? _undoStroke : null,
+                                icon: const Icon(Icons.undo_rounded, size: 18),
+                                label: const Text('Hoàn tác'),
                               ),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(48, 46),
+                                ),
+                                onPressed:
+                                    _strokes.isNotEmpty ? _clearCanvas : null,
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('Xóa'),
+                              ),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(48, 46),
+                                  backgroundColor: _showHint
+                                      ? colors.primaryContainer
+                                          .withValues(alpha: 0.55)
+                                      : null,
+                                  side: _showHint
+                                      ? BorderSide(color: colors.primary)
+                                      : null,
+                                ),
+                                onPressed: () => setState(() {
+                                  _showHint = !_showHint;
+                                  if (_showHint) {
+                                    _usedHint = true;
+                                  }
+                                }),
+                                icon: Icon(
+                                  _showHint
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  size: 18,
+                                ),
+                                label: Text(_showHint ? 'Ẩn gợi ý' : 'Gợi ý'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
                             ),
+                            onPressed: _revealAnswer,
+                            icon: const Icon(Icons.visibility_rounded),
+                            label: const Text('Xem đáp án'),
                           ),
                         ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                if (_errorMessage != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: colors.error.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: colors.error.withValues(alpha: 0.4),
+                      )
+                    : SrsActionBar(
+                        actions: [
+                          SrsActionOption(
+                            label: 'Chưa thuộc',
+                            color: colors.error,
+                            onTap: _isSubmitting ? null : () => _rateCard(1),
+                          ),
+                          SrsActionOption(
+                            label: 'Viết lại',
+                            color: colors.primary,
+                            onTap: _isSubmitting ? null : _retryCurrentKanji,
+                          ),
+                          SrsActionOption(
+                            label: 'Đã thuộc',
+                            color: AppPalette.matchaFor(theme.brightness),
+                            onTap: _isSubmitting ? null : () => _rateCard(5),
+                          ),
+                        ],
                       ),
-                    ),
-                    child: Text(
-                      _errorMessage!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.error,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                SrsActionBar(
-                  actions: [
-                    SrsActionOption(
-                      label: 'Chưa thuộc',
-                      color: colors.error,
-                      onTap: _isSubmitting ? null : () => _rateCard(1),
-                    ),
-                    SrsActionOption(
-                      label: 'Viết lại',
-                      color: colors.primary,
-                      onTap: _isSubmitting ? null : _retryCurrentKanji,
-                    ),
-                    SrsActionOption(
-                      label: 'Đã thuộc',
-                      color: AppPalette.matchaFor(theme.brightness),
-                      onTap: _isSubmitting ? null : () => _rateCard(5),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-                    ],
-                  ),
-                ),
               ),
             ],
           ),
@@ -793,8 +876,14 @@ class _KanjiWritingSheetState extends State<KanjiWritingSheet> {
 
 class _KanjiPromptCard extends StatelessWidget {
   final KanjiItem kanji;
+  final int? activeStrokeIndex;
+  final int? totalReferenceStrokes;
 
-  const _KanjiPromptCard({required this.kanji});
+  const _KanjiPromptCard({
+    required this.kanji,
+    this.activeStrokeIndex,
+    this.totalReferenceStrokes,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -808,7 +897,7 @@ class _KanjiPromptCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -832,6 +921,27 @@ class _KanjiPromptCard extends StatelessWidget {
                             )
                           : const SizedBox.shrink(),
                 ),
+                if (activeStrokeIndex != null &&
+                    totalReferenceStrokes != null) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'Nét $activeStrokeIndex/$totalReferenceStrokes',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -849,7 +959,7 @@ class _KanjiPromptCard extends StatelessWidget {
               ],
             ),
             if (hasReadings) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Wrap(
                 spacing: 12,
                 runSpacing: 4,
