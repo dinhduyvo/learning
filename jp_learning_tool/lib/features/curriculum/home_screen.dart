@@ -122,6 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     try {
       final allLessons = await widget.curriculumRepository.getAllLessons();
+      await widget.studyRepository.reconcileCompletedLessons(widget.user.id);
       final progress =
           await widget.studyRepository.getProgressMap(widget.user.id);
       final dueCount =

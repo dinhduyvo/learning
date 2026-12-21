@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../db/app_database.dart';
+import '../../repositories/study_repository.dart';
 
 /// Observable cloud-sync state for UI indicators.
 enum SyncStatus { upToDate, pending, syncing, error }
@@ -380,6 +381,7 @@ class SyncService {
     final stopwatch = Stopwatch()..start();
     var pushedCount = 0;
     var pulledCount = 0;
+    var reconciledCount = 0;
     String? errorCode;
     String? errorMessage;
 
@@ -539,6 +541,18 @@ class SyncService {
                 );
           }
         });
+
+        if (!isStale()) {
+          reconciledCount =
+              await StudyRepository(_db).reconcileCompletedLessons(
+            userId,
+            notify: false,
+          );
+          if (reconciledCount > 0 && !isStale()) {
+            _pendingResync = true;
+            _pendingUserId = userId;
+          }
+        }
       }
     } on SocketException catch (e) {
       errorCode = 'network_offline';
@@ -585,10 +599,10 @@ class SyncService {
     debugPrint(
       '[SyncService] userId=$userId durationMs=${result.durationMs} '
       'pushed=${result.pushedCount} pulled=${result.pulledCount} '
-      'errorCode=${result.errorCode ?? 'none'}',
+      'reconciled=$reconciledCount errorCode=${result.errorCode ?? 'none'}',
     );
     if (!isStale()) {
-      if (errorCode == null && pulledCount > 0) {
+      if (errorCode == null && (pulledCount > 0 || reconciledCount > 0)) {
         pulledDataVersion.value++;
       }
       onSyncComplete?.call(result);

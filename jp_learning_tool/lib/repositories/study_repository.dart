@@ -294,8 +294,6 @@ class StudyRepository {
         ),
       );
     }
-    onDataMutated?.call();
-
     return _syncLessonCompletion(userId: userId, lessonId: lessonId);
   }
 
@@ -439,6 +437,147 @@ class StudyRepository {
       status: nextStatus,
     );
     return sectionStatus.copyWith(lessonStatus: nextStatus);
+  }
+
+  /// Promotes any lesson whose sections are all completed (e.g. after a
+  /// multi-device sync) to `'completed'` if its [LessonProgress.status] is not
+  /// yet `'completed'`. Returns the number of reconciled lessons.
+  Future<int> reconcileCompletedLessons(
+    String userId, {
+    bool notify = true,
+  }) async {
+    final lessons = await _db.select(_db.lessons).get();
+    if (lessons.isEmpty) return 0;
+
+    final progressRows = await (_db.select(_db.lessonProgress)
+          ..where((p) => p.userId.equals(userId) & p.deletedAt.isNull()))
+        .get();
+    final progressByLesson = {for (final p in progressRows) p.lessonId: p};
+
+    final masteryRows = await (_db.select(_db.itemMastery)
+          ..where((m) =>
+              m.userId.equals(userId) &
+              m.deletedAt.isNull() &
+              m.isDone.equals(true)))
+        .get();
+    final masteredVocab = <String>{};
+    final masteredGrammar = <String>{};
+    final masteredKanji = <String>{};
+    for (final row in masteryRows) {
+      switch (row.itemType) {
+        case 'vocab':
+          masteredVocab.add(row.itemId);
+        case 'grammar':
+          masteredGrammar.add(row.itemId);
+        case 'kanji':
+          masteredKanji.add(row.itemId);
+      }
+    }
+
+    final vocabRows = await _db.select(_db.vocabItems).get();
+    final grammarRows = await _db.select(_db.grammarPoints).get();
+    final kanjiRows = await _db.select(_db.kanjiItems).get();
+    final kaiwaRows = await _db.select(_db.kaiwaLines).get();
+    final readingRows = await _db.select(_db.readingPassages).get();
+
+    final vocabTotal = <String, int>{};
+    final vocabDone = <String, int>{};
+    for (final v in vocabRows) {
+      vocabTotal[v.lessonId] = (vocabTotal[v.lessonId] ?? 0) + 1;
+      if (masteredVocab.contains(v.id)) {
+        vocabDone[v.lessonId] = (vocabDone[v.lessonId] ?? 0) + 1;
+      }
+    }
+
+    final grammarTotal = <String, int>{};
+    final grammarDone = <String, int>{};
+    for (final g in grammarRows) {
+      grammarTotal[g.lessonId] = (grammarTotal[g.lessonId] ?? 0) + 1;
+      if (masteredGrammar.contains(g.id)) {
+        grammarDone[g.lessonId] = (grammarDone[g.lessonId] ?? 0) + 1;
+      }
+    }
+
+    final kanjiTotal = <String, int>{};
+    final kanjiDone = <String, int>{};
+    for (final k in kanjiRows) {
+      kanjiTotal[k.lessonId] = (kanjiTotal[k.lessonId] ?? 0) + 1;
+      if (masteredKanji.contains(k.id)) {
+        kanjiDone[k.lessonId] = (kanjiDone[k.lessonId] ?? 0) + 1;
+      }
+    }
+
+    final kaiwaTotal = <String, int>{};
+    for (final k in kaiwaRows) {
+      kaiwaTotal[k.lessonId] = (kaiwaTotal[k.lessonId] ?? 0) + 1;
+    }
+
+    final readingLessonIds = {for (final r in readingRows) r.lessonId};
+
+    var reconciledCount = 0;
+    final now = DateTime.now().toUtc();
+
+    await _db.transaction(() async {
+      for (final lesson in lessons) {
+        final existing = progressByLesson[lesson.id];
+        if (existing?.status == 'completed') continue;
+
+        final vTotal = vocabTotal[lesson.id] ?? 0;
+        final gTotal = grammarTotal[lesson.id] ?? 0;
+        final kTotal = kanjiTotal[lesson.id] ?? 0;
+        final kwTotal = kaiwaTotal[lesson.id] ?? 0;
+        final hasReading = readingLessonIds.contains(lesson.id);
+        final isEn = lesson.language == 'en';
+
+        final hasAnyContent = isEn
+            ? (vTotal + gTotal + kwTotal > 0 || hasReading)
+            : (vTotal + gTotal + kTotal + kwTotal > 0);
+        if (!hasAnyContent) continue;
+
+        final isVocabDone = vTotal == 0 || (vocabDone[lesson.id] ?? 0) >= vTotal;
+        final isGrammarDone =
+            gTotal == 0 || (grammarDone[lesson.id] ?? 0) >= gTotal;
+        final isKanjiDone = kTotal == 0 || (kanjiDone[lesson.id] ?? 0) >= kTotal;
+        final isKaiwaDone = kwTotal == 0 || (existing?.kaiwaDone ?? false);
+        final isReadingDone = !hasReading || (existing?.readingDone ?? false);
+
+        final allDone = isEn
+            ? (isVocabDone && isGrammarDone && isKaiwaDone && isReadingDone)
+            : (isVocabDone && isGrammarDone && isKanjiDone && isKaiwaDone);
+        if (!allDone) continue;
+
+        if (existing == null) {
+          await _db.into(_db.lessonProgress).insert(
+                LessonProgressCompanion.insert(
+                  id: _uuid.v4(),
+                  userId: userId,
+                  lessonId: lesson.id,
+                  status: const Value('completed'),
+                  updatedAt: Value(now),
+                  isDirty: const Value(true),
+                  deletedAt: const Value(null),
+                ),
+              );
+        } else {
+          await (_db.update(_db.lessonProgress)
+                ..where((p) => p.id.equals(existing.id)))
+              .write(
+            LessonProgressCompanion(
+              status: const Value('completed'),
+              updatedAt: Value(now),
+              isDirty: const Value(true),
+              deletedAt: const Value(null),
+            ),
+          );
+        }
+        reconciledCount++;
+      }
+    });
+
+    if (reconciledCount > 0 && notify) {
+      onDataMutated?.call();
+    }
+    return reconciledCount;
   }
 
   /// Returns the current [SrsCard] snapshot for an item, or `null` if none.

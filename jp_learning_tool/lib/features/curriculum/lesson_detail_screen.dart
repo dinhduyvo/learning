@@ -88,13 +88,35 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       final vocabReadings =
           await widget.curriculumRepository.getVocabReadingMap();
       if (!mounted) return;
+      var effectiveStatus = sectionStatus.lessonStatus;
+      if (detail != null &&
+          sectionStatus.allSectionsDone &&
+          effectiveStatus != 'completed') {
+        final hasAnyContent = (sectionStatus.vocabTotalCount +
+                sectionStatus.grammarTotalCount +
+                sectionStatus.kaiwaTotalCount +
+                (sectionStatus.language == 'en'
+                    ? (sectionStatus.hasReading ? 1 : 0)
+                    : sectionStatus.kanjiTotalCount)) >
+            0;
+        if (hasAnyContent) {
+          await widget.studyRepository.upsertLessonProgress(
+            userId: widget.userId,
+            lessonId: widget.lessonId,
+            status: 'completed',
+          );
+          effectiveStatus = 'completed';
+        }
+      }
+      if (!mounted) return;
       setState(() {
         _detail = detail;
-        _sectionStatus = sectionStatus;
+        _sectionStatus = sectionStatus.copyWith(lessonStatus: effectiveStatus);
+        _status = effectiveStatus;
         _vocabReadings = vocabReadings;
         _loading = false;
       });
-      if (detail != null && _status == 'not_started') {
+      if (detail != null && effectiveStatus == 'not_started') {
         await _updateStatus('in_progress');
       }
     } catch (_) {

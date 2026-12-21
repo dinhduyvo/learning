@@ -540,5 +540,65 @@ void main() {
       sync.dispose();
       await db.close();
     });
+
+    test(
+        'reconciles lesson status to completed when all tabs are done across devices and pushes completed status',
+        () async {
+      // Device A completes vocab-1 and kanji-1 (all items in n5-lesson-1),
+      // while Device B had a newer 'in_progress' lesson_progress write.
+      final dbA = await _createSeededDb();
+      final studyA = StudyRepository(dbA);
+      final syncA = SyncService(dbA, gateway: gateway);
+
+      await studyA.setItemMastery(
+        userId: 'user-1',
+        lessonId: 'n5-lesson-1',
+        itemType: 'vocab',
+        itemId: 'vocab-1',
+        isDone: true,
+      );
+      await studyA.setItemMastery(
+        userId: 'user-1',
+        lessonId: 'n5-lesson-1',
+        itemType: 'vocab',
+        itemId: 'vocab-2',
+        isDone: true,
+      );
+      await studyA.setItemMastery(
+        userId: 'user-1',
+        lessonId: 'n5-lesson-1',
+        itemType: 'kanji',
+        itemId: 'kanji-1',
+        isDone: true,
+      );
+      await syncA.syncAll('user-1');
+      await dbA.close();
+
+      // Simulate Device B having a newer 'in_progress' row (e.g. opened lesson
+      // offline after Device A completed it).
+      final dbB = await _createSeededDb();
+      final studyB = StudyRepository(dbB);
+      final syncB = SyncService(dbB, gateway: gateway);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await studyB.upsertLessonProgress(
+        userId: 'user-1',
+        lessonId: 'n5-lesson-1',
+        status: 'in_progress',
+      );
+
+      final resultB = await syncB.syncAll('user-1');
+      expect(resultB.isSuccess, isTrue);
+
+      // Device B's local lesson_progress should be reconciled to 'completed'
+      // and pushed back to the gateway.
+      final localProgress = await studyB.getProgressMap('user-1');
+      expect(localProgress['n5-lesson-1']?.status, 'completed');
+      expect(
+        gateway.lessonProgress['user-1|n5-lesson-1']?['status'],
+        'completed',
+      );
+
+      await dbB.close();
+    });
   });
 }

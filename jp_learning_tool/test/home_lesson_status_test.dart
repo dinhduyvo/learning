@@ -110,6 +110,42 @@ void main() {
     expect(progress['n5_01']?.status, 'completed');
   });
 
+  testWidgets(
+      'Opening LessonDetailScreen with stale initialStatus preserves DB completed status',
+      (tester) async {
+    final user = await authRepo.register(
+      email: 'stale_status_tester@example.com',
+      password: 'password',
+      displayName: 'Stale Status Tester',
+    );
+    await studyRepo.upsertLessonProgress(
+      userId: user.id,
+      lessonId: 'n5_01',
+      status: 'completed',
+    );
+    final controller = DisplaySettingsController();
+
+    await tester.pumpWidget(
+      DisplaySettingsScope(
+        controller: controller,
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: LessonDetailScreen(
+            userId: user.id,
+            lessonId: 'n5_01',
+            initialStatus: 'not_started',
+            curriculumRepository: curriculumRepo,
+            studyRepository: studyRepo,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final progress = await studyRepo.getProgressMap(user.id);
+    expect(progress['n5_01']?.status, 'completed');
+  });
+
   testWidgets('HomeScreen shows icon filters without horizontal scroll',
       (tester) async {
     final user = await authRepo.register(
