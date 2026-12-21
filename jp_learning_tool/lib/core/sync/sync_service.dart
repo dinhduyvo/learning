@@ -154,6 +154,9 @@ class SyncService {
   final ValueNotifier<SyncStatus> syncStatus =
       ValueNotifier<SyncStatus>(SyncStatus.upToDate);
 
+  /// Incremented whenever a sync cycle pulls and merges remote rows into local DB.
+  final ValueNotifier<int> pulledDataVersion = ValueNotifier<int>(0);
+
   SyncService(
     this._db, {
     this.gateway,
@@ -271,6 +274,7 @@ class SyncService {
     cancelPendingSync();
     sessionExpired.dispose();
     syncStatus.dispose();
+    pulledDataVersion.dispose();
   }
 
   /// Runs a full push-dirty + delta-pull sync cycle for [userId].
@@ -527,6 +531,9 @@ class SyncService {
       'errorCode=${result.errorCode ?? 'none'}',
     );
     if (!isStale()) {
+      if (errorCode == null && pulledCount > 0) {
+        pulledDataVersion.value++;
+      }
       onSyncComplete?.call(result);
     }
     return result;

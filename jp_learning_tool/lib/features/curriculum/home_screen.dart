@@ -59,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _syncingNow = false;
   bool _isLoggingOut = false;
   bool _isSessionExpired = false;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -66,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _selectedLevel = widget.user.targetLevel;
     _isSessionExpired = widget.syncService?.sessionExpired.value ?? false;
     widget.syncService?.sessionExpired.addListener(_onSessionExpiredChanged);
+    widget.syncService?.pulledDataVersion.addListener(_onPulledDataChanged);
     _loadData();
   }
 
@@ -75,17 +77,26 @@ class _HomeScreenState extends State<HomeScreen> {
     if (oldWidget.syncService != widget.syncService) {
       oldWidget.syncService?.sessionExpired
           .removeListener(_onSessionExpiredChanged);
+      oldWidget.syncService?.pulledDataVersion
+          .removeListener(_onPulledDataChanged);
       _isSessionExpired = widget.syncService?.sessionExpired.value ?? false;
       widget.syncService?.sessionExpired.addListener(_onSessionExpiredChanged);
+      widget.syncService?.pulledDataVersion.addListener(_onPulledDataChanged);
     }
   }
 
   @override
   void dispose() {
     widget.syncService?.sessionExpired.removeListener(_onSessionExpiredChanged);
+    widget.syncService?.pulledDataVersion.removeListener(_onPulledDataChanged);
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onPulledDataChanged() {
+    if (!mounted) return;
+    _loadData();
   }
 
   void _onSessionExpiredChanged() {
@@ -99,6 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadData() async {
+    final loadGen = ++_loadGeneration;
     setState(() {
       _loading = true;
       _loadError = null;
@@ -119,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
           await widget.studyRepository.getFavoriteKanjiItems(widget.user.id);
       await widget.syncService?.refreshSyncStatus(widget.user.id);
 
-      if (!mounted) return;
+      if (!mounted || loadGen != _loadGeneration) return;
       setState(() {
         _allLessons = allLessons;
         _lessons = allLessons.where((l) => l.level == _selectedLevel).toList();
@@ -132,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || loadGen != _loadGeneration) return;
       setState(() {
         _loading = false;
         _loadError = 'Không thể tải dữ liệu bài học. Vui lòng thử lại.';

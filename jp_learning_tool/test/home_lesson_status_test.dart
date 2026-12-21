@@ -9,6 +9,7 @@ import 'package:jp_learning_tool/core/db/app_database.dart';
 import 'package:jp_learning_tool/core/db/seed_loader.dart';
 import 'package:jp_learning_tool/core/session/session_service.dart';
 import 'package:jp_learning_tool/core/settings/display_settings.dart';
+import 'package:jp_learning_tool/core/sync/sync_service.dart';
 import 'package:jp_learning_tool/core/theme/app_theme.dart';
 import 'package:jp_learning_tool/features/curriculum/home_screen.dart';
 import 'package:jp_learning_tool/features/curriculum/lesson_detail_screen.dart';
@@ -153,4 +154,100 @@ void main() {
 
     expect(find.text(detail!.lesson.title), findsOneWidget);
   });
+
+  testWidgets(
+      'HomeScreen refreshes lesson statuses when background sync pulls remote progress',
+      (tester) async {
+    final user = await authRepo.register(
+      email: 'sync_refresh_tester@example.com',
+      password: 'password',
+      displayName: 'Sync Refresh Tester',
+    );
+    final now = DateTime.now().toUtc().toIso8601String();
+    final syncService = SyncService(
+      db,
+      gateway: _FakeSyncGateway(
+        lessonProgressRows: [
+          {
+            'id': 'remote-lp-1',
+            'user_id': user.id,
+            'lesson_id': 'n5_01',
+            'status': 'completed',
+            'quiz_score': 90,
+            'kaiwa_done': true,
+            'client_updated_at': now,
+            'updated_at': now,
+            'deleted_at': null,
+          },
+        ],
+      ),
+    );
+    addTearDown(syncService.dispose);
+    final controller = DisplaySettingsController();
+
+    await tester.pumpWidget(
+      DisplaySettingsScope(
+        controller: controller,
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: HomeScreen(
+            user: user,
+            authRepository: authRepo,
+            curriculumRepository: curriculumRepo,
+            studyRepository: studyRepo,
+            syncService: syncService,
+            onLoggedOut: () {},
+            themeMode: ThemeMode.light,
+            onToggleTheme: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Hoàn thành (0)'), findsOneWidget);
+    expect(find.text('Hoàn thành'), findsNothing);
+
+    await syncService.syncAll(user.id);
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Hoàn thành (1)'), findsOneWidget);
+    expect(find.text('Hoàn thành'), findsOneWidget);
+  });
+}
+
+class _FakeSyncGateway implements SyncGateway {
+  final List<Map<String, dynamic>> lessonProgressRows;
+
+  _FakeSyncGateway({this.lessonProgressRows = const []});
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchLessonProgressDelta({
+    required String userId,
+    DateTime? since,
+  }) async =>
+      lessonProgressRows;
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchSrsCardsDelta({
+    required String userId,
+    DateTime? since,
+  }) async =>
+      const [];
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchItemMasteryDelta({
+    required String userId,
+    DateTime? since,
+  }) async =>
+      const [];
+
+  @override
+  Future<void> upsertLessonProgress(List<Map<String, dynamic>> rows) async {}
+
+  @override
+  Future<void> upsertSrsCards(List<Map<String, dynamic>> rows) async {}
+
+  @override
+  Future<void> upsertItemMastery(List<Map<String, dynamic>> rows) async {}
 }
