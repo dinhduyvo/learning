@@ -8,6 +8,7 @@ import 'core/db/app_database.dart';
 import 'core/db/seed_loader.dart';
 import 'core/session/session_service.dart';
 import 'core/settings/display_settings.dart';
+import 'core/stt/stt_model_manager.dart';
 import 'core/sync/sync_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_screen.dart';
@@ -17,6 +18,8 @@ import 'repositories/auth_repository.dart';
 import 'repositories/curriculum_repository.dart';
 import 'repositories/game_repository.dart';
 import 'repositories/study_repository.dart';
+import 'repositories/tutor_repository.dart';
+import 'features/tutor/data/tutor_gateway.dart';
 
 const _themeModePrefsKey = 'theme_mode';
 const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
@@ -73,6 +76,12 @@ Future<void> main() async {
   final curriculumRepo = CurriculumRepository(db);
   final studyRepo = StudyRepository(db);
   final gameRepo = GameRepository(db);
+  final tutorRepo = TutorRepository(db);
+  final tutorGateway = supabaseEnabled
+      ? SupabaseTutorGateway(client: Supabase.instance.client)
+      : null;
+  final sttModelManager = SttModelManager(db: db);
+  unawaited(sttModelManager.initialize());
   final syncService = SyncService(
     db,
     gateway: supabaseEnabled
@@ -103,6 +112,9 @@ Future<void> main() async {
       curriculumRepository: curriculumRepo,
       studyRepository: studyRepo,
       gameRepository: gameRepo,
+      tutorRepository: tutorRepo,
+      tutorGateway: tutorGateway,
+      sttModelManager: sttModelManager,
       syncService: syncService,
       displaySettings: displaySettings,
       initialThemeMode: initialThemeMode,
@@ -117,6 +129,9 @@ class JpLearningApp extends StatefulWidget {
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
   final GameRepository? gameRepository;
+  final TutorRepository? tutorRepository;
+  final TutorGateway? tutorGateway;
+  final SttModelManager? sttModelManager;
   final SyncService? syncService;
   final DisplaySettingsController displaySettings;
   final ThemeMode initialThemeMode;
@@ -129,6 +144,9 @@ class JpLearningApp extends StatefulWidget {
     required this.curriculumRepository,
     required this.studyRepository,
     this.gameRepository,
+    this.tutorRepository,
+    this.tutorGateway,
+    this.sttModelManager,
     this.syncService,
     required this.displaySettings,
     this.initialThemeMode = ThemeMode.system,
@@ -318,6 +336,9 @@ class _JpLearningAppState extends State<JpLearningApp>
                     curriculumRepository: widget.curriculumRepository,
                     studyRepository: widget.studyRepository,
                     gameRepository: widget.gameRepository,
+                    tutorRepository: widget.tutorRepository,
+                    tutorGateway: widget.tutorGateway,
+                    sttModelManager: widget.sttModelManager,
                     syncService: widget.syncService,
                     onLoggedOut: () {
                       widget.syncService?.cancelPendingSync();

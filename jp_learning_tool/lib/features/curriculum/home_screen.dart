@@ -2,13 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/settings/display_settings.dart';
+import '../../core/stt/stt_model_manager.dart';
 import '../../core/sync/sync_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/game_repository.dart';
 import '../../repositories/study_repository.dart';
+import '../../repositories/tutor_repository.dart';
 import '../games/game_hub_sheet.dart';
+import '../tutor/data/tutor_gateway.dart';
 import 'lesson_detail_screen.dart';
 import 'widgets/kanji_flashcard_sheet.dart';
 import 'widgets/kanji_writing_sheet.dart';
@@ -20,6 +23,9 @@ class HomeScreen extends StatefulWidget {
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
   final GameRepository? gameRepository;
+  final TutorRepository? tutorRepository;
+  final TutorGateway? tutorGateway;
+  final SttModelManager? sttModelManager;
   final SyncService? syncService;
   final VoidCallback onLoggedOut;
   final ThemeMode themeMode;
@@ -32,6 +38,9 @@ class HomeScreen extends StatefulWidget {
     required this.curriculumRepository,
     required this.studyRepository,
     this.gameRepository,
+    this.tutorRepository,
+    this.tutorGateway,
+    this.sttModelManager,
     this.syncService,
     required this.onLoggedOut,
     required this.themeMode,
@@ -173,6 +182,9 @@ class _HomeScreenState extends State<HomeScreen> {
           curriculumRepository: widget.curriculumRepository,
           studyRepository: widget.studyRepository,
           gameRepository: widget.gameRepository,
+          tutorRepository: widget.tutorRepository,
+          tutorGateway: widget.tutorGateway,
+          sttModelManager: widget.sttModelManager,
         ),
       ),
     );
@@ -218,6 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onToggleTheme: widget.onToggleTheme,
         onSyncNow: widget.syncService != null ? _manualSync : null,
         syncStatus: widget.syncService?.syncStatus.value,
+        sttModelManager: widget.sttModelManager,
         onLogout: _logout,
       ),
     );
@@ -2136,6 +2149,7 @@ class _ProfileSettingsSheet extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final Future<void> Function()? onSyncNow;
   final SyncStatus? syncStatus;
+  final SttModelManager? sttModelManager;
   final Future<void> Function() onLogout;
 
   const _ProfileSettingsSheet({
@@ -2145,6 +2159,7 @@ class _ProfileSettingsSheet extends StatelessWidget {
     required this.onToggleTheme,
     this.onSyncNow,
     this.syncStatus,
+    this.sttModelManager,
     required this.onLogout,
   });
 
@@ -2265,6 +2280,49 @@ class _ProfileSettingsSheet extends StatelessWidget {
                 onTap: () {
                   Navigator.of(context).pop();
                   onSyncNow!();
+                },
+              ),
+            if (sttModelManager != null)
+              ListenableBuilder(
+                listenable: sttModelManager!,
+                builder: (context, _) {
+                  final manager = sttModelManager!;
+                  final isReady = manager.isReady;
+                  final isDownloading =
+                      manager.status == SttModelStatus.downloading;
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.record_voice_over_outlined),
+                    title: const Text('Xóa model nhận giọng nói'),
+                    subtitle: Text(
+                      isReady
+                          ? 'Đã tải (${manager.spec.version})'
+                          : isDownloading
+                              ? 'Đang tải model...'
+                              : 'Chưa tải model',
+                    ),
+                    trailing: isReady
+                        ? Icon(
+                            Icons.delete_outline_rounded,
+                            color: colors.error,
+                          )
+                        : null,
+                    enabled: isReady,
+                    onTap: isReady
+                        ? () async {
+                            final messenger = ScaffoldMessenger.maybeOf(context);
+                            await manager.deleteModel();
+                            messenger
+                              ?..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                const SnackBar(
+                                  content:
+                                      Text('Đã xóa model nhận giọng nói.'),
+                                ),
+                              );
+                          }
+                        : null,
+                  );
                 },
               ),
             const SizedBox(height: 8),

@@ -574,7 +574,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open VocabFlashcardSheet, favourite the card, and mark "Đã thuộc" directly
-    await tester.tap(find.text('Luyện Flashcard SRS (1 từ)'));
+    await tester.tap(find.text('Flashcard'));
     await tester.pumpAndSettle();
     expect(find.text('Flashcard Từ vựng (SRS)'), findsOneWidget);
     expect(find.text('Lật thẻ xem nghĩa'), findsNothing);

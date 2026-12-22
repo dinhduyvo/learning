@@ -1,13 +1,16 @@
 {
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "jp_learning_tool (Supabase)",
-      "request": "launch",
-      "type": "dart",
-      "args": [
-        "--dart-define-from-file=.env.json"
-      ]
-    }
-  ]
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "jp_learning_tool (Supabase + Tutor)",
+            "request": "launch",
+            "type": "dart",
+            "cwd": "${workspaceFolder}/jp_learning_tool",
+            "program": "lib/main.dart",
+            "args": [
+                "--dart-define-from-file=.env.json",
+                "--dart-define=TUTOR_ENABLED=true"
+            ]
+        }
+    ]
 }

@@ -5,13 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/audio/japanese_tts_service.dart';
 import '../../core/db/app_database.dart';
 import '../../core/settings/display_settings.dart';
+import '../../core/stt/stt_model_manager.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/furigana_text.dart';
 import '../../core/widgets/japanese_audio_button.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/game_repository.dart';
 import '../../repositories/study_repository.dart';
+import '../../repositories/tutor_repository.dart';
 import '../games/game_hub_sheet.dart';
+import '../tutor/data/tutor_gateway.dart';
+import '../tutor/tutor_screen.dart';
 import 'widgets/grammar_detail_sheet.dart';
 import 'widgets/kaiwa_sheet.dart';
 import 'widgets/kanji_detail_sheet.dart';
@@ -20,6 +24,8 @@ import 'widgets/kanji_writing_sheet.dart';
 import 'widgets/vocab_detail_sheet.dart';
 import 'widgets/vocab_flashcard_sheet.dart';
 
+const bool _defaultTutorEnabled = bool.fromEnvironment('TUTOR_ENABLED');
+
 class LessonDetailScreen extends StatefulWidget {
   final String userId;
   final String lessonId;
@@ -27,6 +33,10 @@ class LessonDetailScreen extends StatefulWidget {
   final CurriculumRepository curriculumRepository;
   final StudyRepository studyRepository;
   final GameRepository? gameRepository;
+  final bool? tutorEnabled;
+  final TutorRepository? tutorRepository;
+  final TutorGateway? tutorGateway;
+  final SttModelManager? sttModelManager;
 
   const LessonDetailScreen({
     super.key,
@@ -36,6 +46,10 @@ class LessonDetailScreen extends StatefulWidget {
     required this.curriculumRepository,
     required this.studyRepository,
     this.gameRepository,
+    this.tutorEnabled,
+    this.tutorRepository,
+    this.tutorGateway,
+    this.sttModelManager,
   });
 
   @override
@@ -769,26 +783,22 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                   setState(() => _vocabFilter = filter);
                                 },
                               ),
-                              if (detail.vocab.isNotEmpty) ...[
+                              if (detail.vocab.isNotEmpty ||
+                                  widget.gameRepository != null ||
+                                  _isTutorVisible(detail)) ...[
                                 const SizedBox(height: 12),
-                                _FlashcardLaunchCard(
-                                  count: detail.vocab.length,
-                                  onTap: () => _openFlashcards(detail),
-                                ),
-                                if (widget.gameRepository != null) ...[
-                                  const SizedBox(height: 8),
-                                  OutlinedButton.icon(
-                                    onPressed: () => _openLessonGames(
-                                      detail,
-                                      GameItemType.vocab,
-                                    ),
-                                    icon: const Icon(
-                                      Icons.sports_esports_rounded,
-                                      size: 18,
-                                    ),
-                                    label: const Text('Chơi game ôn tập'),
+                                _LessonQuickActionsRow(
+                                  showFlashcard: detail.vocab.isNotEmpty,
+                                  onFlashcard: () => _openFlashcards(detail),
+                                  showGames: detail.vocab.isNotEmpty &&
+                                      widget.gameRepository != null,
+                                  onGames: () => _openLessonGames(
+                                    detail,
+                                    GameItemType.vocab,
                                   ),
-                                ],
+                                  showTutor: _isTutorVisible(detail),
+                                  onTutor: () => _openTutor(detail),
+                                ),
                               ],
                               const SizedBox(height: 14),
                             ],
@@ -1004,6 +1014,33 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  bool _isTutorVisible(LessonDetailData detail) {
+    return (widget.tutorEnabled ?? _defaultTutorEnabled) &&
+        detail.lesson.language == 'ja' &&
+        (detail.lesson.level == 'N5' || detail.lesson.level == 'N4');
+  }
+
+  void _openTutor(LessonDetailData detail) {
+    final repo = widget.tutorRepository;
+    if (repo == null) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('Tính năng Tutor chưa sẵn sàng.')),
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TutorScreen(
+          userId: widget.userId,
+          lessonData: detail,
+          tutorRepository: repo,
+          tutorGateway: widget.tutorGateway,
+          sttModelManager: widget.sttModelManager,
         ),
       ),
     );
@@ -1438,73 +1475,105 @@ class _LessonSummaryBanner extends StatelessWidget {
   }
 }
 
-class _FlashcardLaunchCard extends StatelessWidget {
-  final int count;
+class _LessonQuickActionsRow extends StatelessWidget {
+  final bool showFlashcard;
+  final VoidCallback onFlashcard;
+  final bool showGames;
+  final VoidCallback onGames;
+  final bool showTutor;
+  final VoidCallback onTutor;
+
+  const _LessonQuickActionsRow({
+    required this.showFlashcard,
+    required this.onFlashcard,
+    required this.showGames,
+    required this.onGames,
+    required this.showTutor,
+    required this.onTutor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final actions = <Widget>[
+      if (showFlashcard)
+        _QuickActionButton(
+          icon: Icons.style_rounded,
+          label: 'Flashcard',
+          onTap: onFlashcard,
+        ),
+      if (showGames)
+        _QuickActionButton(
+          icon: Icons.sports_esports_rounded,
+          label: 'Games',
+          onTap: onGames,
+        ),
+      if (showTutor)
+        _QuickActionButton(
+          icon: Icons.smart_toy_outlined,
+          label: 'AI Tutor',
+          onTap: onTutor,
+        ),
+    ];
+    if (actions.isEmpty) return const SizedBox.shrink();
+
+    return Row(
+      children: [
+        for (var i = 0; i < actions.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: actions[i]),
+        ],
+      ],
+    );
+  }
+}
+
+class _QuickActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
   final VoidCallback onTap;
 
-  const _FlashcardLaunchCard({required this.count, required this.onTap});
+  const _QuickActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-
-    return Semantics(
-      button: true,
-      label: 'Luyện Flashcard SRS ($count từ)',
+    return Material(
+      color: colors.surfaceContainerHighest.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              colors.primary.withValues(alpha: 0.12),
-              colors.secondary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.6),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: colors.primary),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
             ],
           ),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: colors.primary.withValues(alpha: 0.30)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: colors.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.style_rounded,
-                color: colors.onPrimary,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Luyện Flashcard SRS ($count từ)',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                  Text(
-                    'Lật thẻ ghi nhớ & lên lịch ôn tập thông minh',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.play_arrow_rounded, color: colors.primary),
-          ],
         ),
       ),
-    ),
     );
   }
 }
