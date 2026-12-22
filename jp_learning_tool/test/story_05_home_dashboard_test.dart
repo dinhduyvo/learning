@@ -177,7 +177,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ôn viết Kanji (1 chữ đến hạn)'), findsOneWidget);
+    expect(find.text('Ôn Kanji'), findsOneWidget);
     expect(find.text('Từ vựng (1)'), findsOneWidget);
 
     final lesson01Finder = find.text('Chào hỏi & Giới thiệu bản thân');
@@ -204,7 +204,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final dueBadge = find.text('Cần ôn: 1 thẻ');
+    final dueBadge = find.text('Ôn Từ vựng');
     expect(dueBadge, findsOneWidget);
 
     final inkWell = tester.getSize(
@@ -228,7 +228,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(VocabFlashcardSheet), findsNothing);
-    expect(find.text('Cần ôn: 1 thẻ'), findsNothing);
+    expect(find.text('Ôn Từ vựng'), findsNothing);
   });
 
   testWidgets(
@@ -248,7 +248,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Cần ôn: 1 thẻ'));
+    await tester.tap(find.text('Ôn Từ vựng'));
     await tester.pumpAndSettle();
 
     expect(find.byType(KanjiWritingSheet), findsOneWidget);

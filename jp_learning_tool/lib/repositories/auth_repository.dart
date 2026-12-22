@@ -441,6 +441,8 @@ class AuthRepository {
       // Allow local logout even if offline.
     }
     await _db.transaction(() async {
+      await _db.delete(_db.tutorTurns).go();
+      await _db.delete(_db.tutorSessions).go();
       await _db.delete(_db.userGameStats).go();
       await _db.delete(_db.itemMastery).go();
       await _db.delete(_db.srsCards).go();

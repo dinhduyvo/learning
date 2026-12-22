@@ -430,7 +430,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Cần ôn: 1 thẻ'), findsOneWidget);
+        expect(find.text('Ôn Từ vựng'), findsOneWidget);
 
         await tester.tap(find.byIcon(Icons.draw_rounded));
         await tester.pumpAndSettle();
@@ -445,7 +445,7 @@ void main() {
         await tester.tap(find.text('Xong'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Cần ôn: 1 thẻ'), findsNothing);
+        expect(find.text('Ôn Từ vựng'), findsNothing);
       },
     );
 
