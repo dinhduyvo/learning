@@ -403,7 +403,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ôn viết Kanji'), findsNothing);
+    expect(find.text('Ôn Kanji'), findsNothing);
     expect(find.text('Đã ôn hết Kanji đến hạn'), findsNothing);
 
     // 2. Make 1 Kanji due -> HomeScreen shows due count, launches sheet, and refreshes.
@@ -443,8 +443,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ôn viết Kanji (1 chữ đến hạn)'), findsOneWidget);
-    await tester.tap(find.text('Ôn viết Kanji (1 chữ đến hạn)'));
+    expect(find.text('Ôn Kanji'), findsOneWidget);
+    await tester.tap(find.text('Ôn Kanji'));
     await tester.pumpAndSettle();
 
     expect(find.byType(KanjiWritingSheet), findsOneWidget);

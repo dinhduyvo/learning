@@ -750,28 +750,30 @@ class _HomeScreenState extends State<HomeScreen> {
                   totalCount: totalCount,
                   dueSrsCount: _dueSrsCount,
                   completionRatio: completionRatio,
-                  onTapDueSrs: _dueSrsCount > 0 ? _openDueSrsReview : null,
                   nextLesson: nextLesson,
                   nextLessonIsResume: nextLessonIsResume,
                   onTapNextLesson:
                       nextLesson != null ? () => _openLesson(nextLesson) : null,
                 ),
-                if (widget.gameRepository != null) ...[
+                if (widget.gameRepository != null ||
+                    _dueSrsCount > 0 ||
+                    (!_isEnglishCourse && _dueKanji.isNotEmpty)) ...[
                   const SizedBox(height: 8),
-                  _DailyGameStatsCard(
+                  _HomeQuickActionsRow(
+                    showStreak: widget.gameRepository != null,
                     streak: _gameStats?.currentStreak ?? 0,
                     xp: _gameStats?.xp ?? 0,
-                    dailyDone: widget.gameRepository!
-                        .isDailyQuestCompletedToday(_gameStats),
-                    onTap: _openGameHub,
-                  ),
-                ],
-                // Due Kanji Writing Review CTA (only shown on Japanese courses when due Kanji exist)
-                if (!_isEnglishCourse && _dueKanji.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  _DueKanjiReviewCard(
-                    dueCount: _dueKanji.length,
-                    onTap: _openDueKanjiReview,
+                    dailyDone: widget.gameRepository != null &&
+                        widget.gameRepository!
+                            .isDailyQuestCompletedToday(_gameStats),
+                    onTapStreak: _openGameHub,
+                    dueVocabCount: _dueSrsCount,
+                    onTapDueVocab: _dueSrsCount > 0 ? _openDueSrsReview : null,
+                    dueKanjiCount:
+                        !_isEnglishCourse ? _dueKanji.length : 0,
+                    onTapDueKanji: !_isEnglishCourse && _dueKanji.isNotEmpty
+                        ? _openDueKanjiReview
+                        : null,
                   ),
                 ],
                 if (courseFavVocab.isNotEmpty ||
@@ -1029,7 +1031,6 @@ class _ProgressHeroCard extends StatelessWidget {
   final int totalCount;
   final int dueSrsCount;
   final double completionRatio;
-  final VoidCallback? onTapDueSrs;
   final Lesson? nextLesson;
   final bool nextLessonIsResume;
   final VoidCallback? onTapNextLesson;
@@ -1040,7 +1041,6 @@ class _ProgressHeroCard extends StatelessWidget {
     required this.totalCount,
     required this.dueSrsCount,
     required this.completionRatio,
-    this.onTapDueSrs,
     required this.nextLesson,
     required this.nextLessonIsResume,
     required this.onTapNextLesson,
@@ -1061,11 +1061,6 @@ class _ProgressHeroCard extends StatelessWidget {
             AppPalette.lightSurface,
             Color(0xFFF6F5FA),
           ];
-
-    final badgeBg = isDark
-        ? AppPalette.sakura.withValues(alpha: 0.18)
-        : AppPalette.sakura.withValues(alpha: 0.10);
-    final badgeFg = isDark ? AppPalette.sakuraSoft : AppPalette.sakura;
 
     final primaryText = isDark ? AppPalette.darkText : AppPalette.lightText;
     final secondaryText =
@@ -1107,65 +1102,6 @@ class _ProgressHeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (dueSrsCount > 0) ...[
-            Align(
-              alignment: Alignment.centerRight,
-              child: Semantics(
-                button: true,
-                label: 'Ôn tập $dueSrsCount thẻ đến hạn',
-                child: Material(
-                  color: badgeBg,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    side: BorderSide(
-                    color: isDark
-                        ? AppPalette.sakuraSoft.withValues(alpha: 0.35)
-                        : AppPalette.sakura.withValues(alpha: 0.25),
-                  ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: onTapDueSrs,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.auto_awesome,
-                              size: 13,
-                              color: badgeFg,
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                'Cần ôn: $dueSrsCount thẻ',
-                                style: TextStyle(
-                                  color: badgeFg,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -1390,127 +1326,6 @@ class _FavoriteReviewCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _DueKanjiReviewCard extends StatelessWidget {
-  final int dueCount;
-  final VoidCallback? onTap;
-
-  const _DueKanjiReviewCard({
-    required this.dueCount,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final hasDue = dueCount > 0;
-    final doneColor = isDark ? AppPalette.matchaSoft : AppPalette.matcha;
-
-    if (!hasDue) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: doneColor.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: doneColor.withValues(alpha: 0.22)),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.check_circle_rounded, color: doneColor, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Đã ôn hết Kanji đến hạn',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            Text(
-              'SRS cập nhật',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: doneColor,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Semantics(
-      button: true,
-      label: 'Ôn viết Kanji ($dueCount chữ đến hạn)',
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(
-            color: colors.secondary.withValues(alpha: 0.35),
-            width: 1.2,
-          ),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: colors.secondary.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      Icons.draw_rounded,
-                      color: colors.secondary,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Ôn viết Kanji ($dueCount chữ đến hạn)',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.secondary,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      'Ôn ngay',
-                      style: TextStyle(
-                        color: colors.onSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-    ),
     );
   }
 }
@@ -2349,16 +2164,93 @@ class _ProfileSettingsSheet extends StatelessWidget {
   }
 }
 
-class _DailyGameStatsCard extends StatelessWidget {
+class _HomeQuickActionsRow extends StatelessWidget {
+  final bool showStreak;
   final int streak;
   final int xp;
   final bool dailyDone;
-  final VoidCallback onTap;
+  final VoidCallback onTapStreak;
+  final int dueVocabCount;
+  final VoidCallback? onTapDueVocab;
+  final int dueKanjiCount;
+  final VoidCallback? onTapDueKanji;
 
-  const _DailyGameStatsCard({
+  const _HomeQuickActionsRow({
+    required this.showStreak,
     required this.streak,
     required this.xp,
     required this.dailyDone,
+    required this.onTapStreak,
+    required this.dueVocabCount,
+    this.onTapDueVocab,
+    required this.dueKanjiCount,
+    this.onTapDueKanji,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final colors = Theme.of(context).colorScheme;
+    final items = <Widget>[
+      if (showStreak)
+        _HomeQuickActionTile(
+          icon: dailyDone
+              ? Icons.verified_rounded
+              : Icons.local_fire_department_rounded,
+          accent: dailyDone
+              ? AppPalette.matchaFor(brightness)
+              : AppPalette.amberFor(brightness),
+          label: 'Chuỗi',
+          sublabel: '$streak ngày • $xp XP',
+          semanticsLabel: 'Chuỗi $streak ngày • $xp XP',
+          onTap: onTapStreak,
+        ),
+      if (dueVocabCount > 0 && onTapDueVocab != null)
+        _HomeQuickActionTile(
+          icon: Icons.auto_awesome,
+          accent: AppPalette.sakuraFor(brightness),
+          label: 'Ôn Từ vựng',
+          sublabel: '$dueVocabCount thẻ',
+          semanticsLabel: 'Ôn Từ vựng ($dueVocabCount thẻ đến hạn)',
+          onTap: onTapDueVocab!,
+        ),
+      if (dueKanjiCount > 0 && onTapDueKanji != null)
+        _HomeQuickActionTile(
+          icon: Icons.draw_rounded,
+          accent: colors.secondary,
+          label: 'Ôn Kanji',
+          sublabel: '$dueKanjiCount chữ',
+          semanticsLabel: 'Ôn Kanji ($dueKanjiCount chữ đến hạn)',
+          onTap: onTapDueKanji!,
+        ),
+    ];
+    if (items.isEmpty) return const SizedBox.shrink();
+
+    return Row(
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: items[i]),
+        ],
+      ],
+    );
+  }
+}
+
+class _HomeQuickActionTile extends StatelessWidget {
+  final IconData icon;
+  final Color accent;
+  final String label;
+  final String sublabel;
+  final String semanticsLabel;
+  final VoidCallback onTap;
+
+  const _HomeQuickActionTile({
+    required this.icon,
+    required this.accent,
+    required this.label,
+    required this.sublabel,
+    required this.semanticsLabel,
     required this.onTap,
   });
 
@@ -2366,76 +2258,55 @@ class _DailyGameStatsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final brightness = theme.brightness;
-    final accent = dailyDone
-        ? AppPalette.matchaFor(brightness)
-        : AppPalette.amberFor(brightness);
-
-    return Material(
-      color: colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: colors.outline),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    dailyDone
-                        ? Icons.verified_rounded
-                        : Icons.local_fire_department_rounded,
-                    color: accent,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colors.outline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 58),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        'Chuỗi $streak ngày • $xp XP',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
+                      Icon(icon, size: 17, color: accent),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      Text(
-                        dailyDone
-                            ? 'Daily Quest đã xong • Chơi thêm để nhận XP'
-                            : 'Daily Quest hôm nay • Ghép cặp & Speed Blitz',
-                        style: theme.textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Chơi',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w700,
+                  const SizedBox(height: 2),
+                  Text(
+                    sublabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 11,
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: colors.primary,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

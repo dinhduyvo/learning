@@ -79,7 +79,36 @@ class SttService {
       );
     }
 
-    return await engine.stop();
+    final result = await engine.stop();
+    final formatted = ensureJapaneseTrailingPunctuation(result.text);
+    if (formatted == result.text) return result;
+    return SttResult(text: formatted, engine: result.engine);
+  }
+
+  /// Appends `？` or `。` locally when a Japanese STT transcript has no
+  /// trailing punctuation (zero AI tokens).
+  static String ensureJapaneseTrailingPunctuation(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+
+    const endingMarks = {'。', '？', '！', '.', '?', '!', '…'};
+    final lastChar = trimmed[trimmed.length - 1];
+    if (endingMarks.contains(lastChar)) {
+      return trimmed;
+    }
+
+    // Only apply to utterances containing Japanese characters.
+    final hasJapanese = RegExp(
+      r'[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]',
+    ).hasMatch(trimmed);
+    if (!hasJapanese) {
+      return trimmed;
+    }
+
+    final isQuestion = RegExp(
+      r'(?:ですか|ますか|ましたか|ませんか|でしょうか|でしょう|かな|かしら)$',
+    ).hasMatch(trimmed);
+    return isQuestion ? '$trimmed？' : '$trimmed。';
   }
 
   Future<void> cancelListening() async {

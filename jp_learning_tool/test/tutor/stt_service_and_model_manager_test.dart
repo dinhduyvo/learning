@@ -315,7 +315,11 @@ void main() {
 
       final result = await service.stopListening();
       expect(result.engine, 'stt_sensevoice');
-      expect(result.text, 'わたしは がくせいです');
+      expect(result.text, 'わたしは がくせいです。');
+      expect(
+        SttService.ensureJapaneseTrailingPunctuation('これは ほんですか'),
+        'これは ほんですか？',
+      );
       expect(service.isListening, isFalse);
 
       // Verify no audio files were written to tempDir (INV-2).
@@ -355,7 +359,7 @@ void main() {
 
       final result = await service.stopListening();
       expect(result.engine, 'stt_os');
-      expect(result.text, 'おはよう');
+      expect(result.text, 'おはよう。');
 
       await service.dispose();
       manager.dispose();
@@ -508,8 +512,8 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pump();
 
-      // Transcript is placed in editable TextField.
-      expect(find.text('がくせいって何ですか'), findsOneWidget);
+      // Transcript is placed in editable TextField with automatic question mark.
+      expect(find.text('がくせいって何ですか？'), findsOneWidget);
 
       // User edits transcript slightly before sending.
       await tester.enterText(find.byType(TextField), '学生って何ですか');

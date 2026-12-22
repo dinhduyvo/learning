@@ -300,7 +300,7 @@ void main() {
 
     expect(find.text('Đang học: JLPT N5'), findsOneWidget);
     expect(find.text('JLPT N5'), findsNothing);
-    expect(find.textContaining('Ôn viết Kanji'), findsOneWidget);
+    expect(find.textContaining('Ôn Kanji'), findsOneWidget);
     expect(find.text('Kanji (1)'), findsOneWidget);
 
     await tester.tap(find.text('Đang học: JLPT N5'));
@@ -316,7 +316,7 @@ void main() {
 
     expect(find.text('CEFR B1'), findsNothing);
     expect(find.text('Unit 1: Fun and Games'), findsOneWidget);
-    expect(find.textContaining('Ôn viết Kanji'), findsNothing);
+    expect(find.textContaining('Ôn Kanji'), findsNothing);
     expect(find.text('Kanji (1)'), findsNothing);
     expect(find.textContaining('Mục tiêu'), findsNothing);
     expect(find.text('Đang học: CEFR B1'), findsOneWidget);
