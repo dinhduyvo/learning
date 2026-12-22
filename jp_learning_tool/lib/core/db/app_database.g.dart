@@ -6530,6 +6530,1247 @@ class UserGameStatsCompanion extends UpdateCompanion<UserGameStat> {
   }
 }
 
+class $TutorSessionsTable extends TutorSessions
+    with TableInfo<$TutorSessionsTable, TutorSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TutorSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _lessonIdMeta = const VerificationMeta(
+    'lessonId',
+  );
+  @override
+  late final GeneratedColumn<String> lessonId = GeneratedColumn<String>(
+    'lesson_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES lessons (id)',
+    ),
+  );
+  static const VerificationMeta _learnerSpeakerMeta = const VerificationMeta(
+    'learnerSpeaker',
+  );
+  @override
+  late final GeneratedColumn<String> learnerSpeaker = GeneratedColumn<String>(
+    'learner_speaker',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scenarioCursorMeta = const VerificationMeta(
+    'scenarioCursor',
+  );
+  @override
+  late final GeneratedColumn<int> scenarioCursor = GeneratedColumn<int>(
+    'scenario_cursor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _summaryMeta = const VerificationMeta(
+    'summary',
+  );
+  @override
+  late final GeneratedColumn<String> summary = GeneratedColumn<String>(
+    'summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    userId,
+    lessonId,
+    learnerSpeaker,
+    scenarioCursor,
+    summary,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tutor_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TutorSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('lesson_id')) {
+      context.handle(
+        _lessonIdMeta,
+        lessonId.isAcceptableOrUnknown(data['lesson_id']!, _lessonIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lessonIdMeta);
+    }
+    if (data.containsKey('learner_speaker')) {
+      context.handle(
+        _learnerSpeakerMeta,
+        learnerSpeaker.isAcceptableOrUnknown(
+          data['learner_speaker']!,
+          _learnerSpeakerMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_learnerSpeakerMeta);
+    }
+    if (data.containsKey('scenario_cursor')) {
+      context.handle(
+        _scenarioCursorMeta,
+        scenarioCursor.isAcceptableOrUnknown(
+          data['scenario_cursor']!,
+          _scenarioCursorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('summary')) {
+      context.handle(
+        _summaryMeta,
+        summary.isAcceptableOrUnknown(data['summary']!, _summaryMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {userId, lessonId},
+  ];
+  @override
+  TutorSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TutorSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      lessonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lesson_id'],
+      )!,
+      learnerSpeaker: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}learner_speaker'],
+      )!,
+      scenarioCursor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scenario_cursor'],
+      )!,
+      summary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}summary'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TutorSessionsTable createAlias(String alias) {
+    return $TutorSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class TutorSession extends DataClass implements Insertable<TutorSession> {
+  final String id;
+  final String userId;
+  final String lessonId;
+  final String learnerSpeaker;
+  final int scenarioCursor;
+  final String summary;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const TutorSession({
+    required this.id,
+    required this.userId,
+    required this.lessonId,
+    required this.learnerSpeaker,
+    required this.scenarioCursor,
+    required this.summary,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['lesson_id'] = Variable<String>(lessonId);
+    map['learner_speaker'] = Variable<String>(learnerSpeaker);
+    map['scenario_cursor'] = Variable<int>(scenarioCursor);
+    map['summary'] = Variable<String>(summary);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  TutorSessionsCompanion toCompanion(bool nullToAbsent) {
+    return TutorSessionsCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      lessonId: Value(lessonId),
+      learnerSpeaker: Value(learnerSpeaker),
+      scenarioCursor: Value(scenarioCursor),
+      summary: Value(summary),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TutorSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TutorSession(
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      lessonId: serializer.fromJson<String>(json['lessonId']),
+      learnerSpeaker: serializer.fromJson<String>(json['learnerSpeaker']),
+      scenarioCursor: serializer.fromJson<int>(json['scenarioCursor']),
+      summary: serializer.fromJson<String>(json['summary']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'lessonId': serializer.toJson<String>(lessonId),
+      'learnerSpeaker': serializer.toJson<String>(learnerSpeaker),
+      'scenarioCursor': serializer.toJson<int>(scenarioCursor),
+      'summary': serializer.toJson<String>(summary),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  TutorSession copyWith({
+    String? id,
+    String? userId,
+    String? lessonId,
+    String? learnerSpeaker,
+    int? scenarioCursor,
+    String? summary,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => TutorSession(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    lessonId: lessonId ?? this.lessonId,
+    learnerSpeaker: learnerSpeaker ?? this.learnerSpeaker,
+    scenarioCursor: scenarioCursor ?? this.scenarioCursor,
+    summary: summary ?? this.summary,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TutorSession copyWithCompanion(TutorSessionsCompanion data) {
+    return TutorSession(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      lessonId: data.lessonId.present ? data.lessonId.value : this.lessonId,
+      learnerSpeaker: data.learnerSpeaker.present
+          ? data.learnerSpeaker.value
+          : this.learnerSpeaker,
+      scenarioCursor: data.scenarioCursor.present
+          ? data.scenarioCursor.value
+          : this.scenarioCursor,
+      summary: data.summary.present ? data.summary.value : this.summary,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TutorSession(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('lessonId: $lessonId, ')
+          ..write('learnerSpeaker: $learnerSpeaker, ')
+          ..write('scenarioCursor: $scenarioCursor, ')
+          ..write('summary: $summary, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    lessonId,
+    learnerSpeaker,
+    scenarioCursor,
+    summary,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TutorSession &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.lessonId == this.lessonId &&
+          other.learnerSpeaker == this.learnerSpeaker &&
+          other.scenarioCursor == this.scenarioCursor &&
+          other.summary == this.summary &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class TutorSessionsCompanion extends UpdateCompanion<TutorSession> {
+  final Value<String> id;
+  final Value<String> userId;
+  final Value<String> lessonId;
+  final Value<String> learnerSpeaker;
+  final Value<int> scenarioCursor;
+  final Value<String> summary;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const TutorSessionsCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.lessonId = const Value.absent(),
+    this.learnerSpeaker = const Value.absent(),
+    this.scenarioCursor = const Value.absent(),
+    this.summary = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TutorSessionsCompanion.insert({
+    required String id,
+    required String userId,
+    required String lessonId,
+    required String learnerSpeaker,
+    this.scenarioCursor = const Value.absent(),
+    this.summary = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId),
+       lessonId = Value(lessonId),
+       learnerSpeaker = Value(learnerSpeaker);
+  static Insertable<TutorSession> custom({
+    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<String>? lessonId,
+    Expression<String>? learnerSpeaker,
+    Expression<int>? scenarioCursor,
+    Expression<String>? summary,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (lessonId != null) 'lesson_id': lessonId,
+      if (learnerSpeaker != null) 'learner_speaker': learnerSpeaker,
+      if (scenarioCursor != null) 'scenario_cursor': scenarioCursor,
+      if (summary != null) 'summary': summary,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TutorSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? userId,
+    Value<String>? lessonId,
+    Value<String>? learnerSpeaker,
+    Value<int>? scenarioCursor,
+    Value<String>? summary,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return TutorSessionsCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      lessonId: lessonId ?? this.lessonId,
+      learnerSpeaker: learnerSpeaker ?? this.learnerSpeaker,
+      scenarioCursor: scenarioCursor ?? this.scenarioCursor,
+      summary: summary ?? this.summary,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (lessonId.present) {
+      map['lesson_id'] = Variable<String>(lessonId.value);
+    }
+    if (learnerSpeaker.present) {
+      map['learner_speaker'] = Variable<String>(learnerSpeaker.value);
+    }
+    if (scenarioCursor.present) {
+      map['scenario_cursor'] = Variable<int>(scenarioCursor.value);
+    }
+    if (summary.present) {
+      map['summary'] = Variable<String>(summary.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TutorSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('lessonId: $lessonId, ')
+          ..write('learnerSpeaker: $learnerSpeaker, ')
+          ..write('scenarioCursor: $scenarioCursor, ')
+          ..write('summary: $summary, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TutorTurnsTable extends TutorTurns
+    with TableInfo<$TutorTurnsTable, TutorTurn> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TutorTurnsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tutor_sessions (id)',
+    ),
+  );
+  static const VerificationMeta _turnIndexMeta = const VerificationMeta(
+    'turnIndex',
+  );
+  @override
+  late final GeneratedColumn<int> turnIndex = GeneratedColumn<int>(
+    'turn_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _textJpMeta = const VerificationMeta('textJp');
+  @override
+  late final GeneratedColumn<String> textJp = GeneratedColumn<String>(
+    'text_jp',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _readingMeta = const VerificationMeta(
+    'reading',
+  );
+  @override
+  late final GeneratedColumn<String> reading = GeneratedColumn<String>(
+    'reading',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _translationViMeta = const VerificationMeta(
+    'translationVi',
+  );
+  @override
+  late final GeneratedColumn<String> translationVi = GeneratedColumn<String>(
+    'translation_vi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _correctionsJsonMeta = const VerificationMeta(
+    'correctionsJson',
+  );
+  @override
+  late final GeneratedColumn<String> correctionsJson = GeneratedColumn<String>(
+    'corrections_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _inputTokensMeta = const VerificationMeta(
+    'inputTokens',
+  );
+  @override
+  late final GeneratedColumn<int> inputTokens = GeneratedColumn<int>(
+    'input_tokens',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _outputTokensMeta = const VerificationMeta(
+    'outputTokens',
+  );
+  @override
+  late final GeneratedColumn<int> outputTokens = GeneratedColumn<int>(
+    'output_tokens',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    turnIndex,
+    role,
+    source,
+    textJp,
+    reading,
+    translationVi,
+    correctionsJson,
+    inputTokens,
+    outputTokens,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tutor_turns';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TutorTurn> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('turn_index')) {
+      context.handle(
+        _turnIndexMeta,
+        turnIndex.isAcceptableOrUnknown(data['turn_index']!, _turnIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_turnIndexMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('text_jp')) {
+      context.handle(
+        _textJpMeta,
+        textJp.isAcceptableOrUnknown(data['text_jp']!, _textJpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_textJpMeta);
+    }
+    if (data.containsKey('reading')) {
+      context.handle(
+        _readingMeta,
+        reading.isAcceptableOrUnknown(data['reading']!, _readingMeta),
+      );
+    }
+    if (data.containsKey('translation_vi')) {
+      context.handle(
+        _translationViMeta,
+        translationVi.isAcceptableOrUnknown(
+          data['translation_vi']!,
+          _translationViMeta,
+        ),
+      );
+    }
+    if (data.containsKey('corrections_json')) {
+      context.handle(
+        _correctionsJsonMeta,
+        correctionsJson.isAcceptableOrUnknown(
+          data['corrections_json']!,
+          _correctionsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('input_tokens')) {
+      context.handle(
+        _inputTokensMeta,
+        inputTokens.isAcceptableOrUnknown(
+          data['input_tokens']!,
+          _inputTokensMeta,
+        ),
+      );
+    }
+    if (data.containsKey('output_tokens')) {
+      context.handle(
+        _outputTokensMeta,
+        outputTokens.isAcceptableOrUnknown(
+          data['output_tokens']!,
+          _outputTokensMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {sessionId, turnIndex},
+  ];
+  @override
+  TutorTurn map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TutorTurn(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      turnIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}turn_index'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      textJp: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text_jp'],
+      )!,
+      reading: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reading'],
+      )!,
+      translationVi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translation_vi'],
+      )!,
+      correctionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}corrections_json'],
+      )!,
+      inputTokens: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}input_tokens'],
+      ),
+      outputTokens: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}output_tokens'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TutorTurnsTable createAlias(String alias) {
+    return $TutorTurnsTable(attachedDatabase, alias);
+  }
+}
+
+class TutorTurn extends DataClass implements Insertable<TutorTurn> {
+  final String id;
+  final String sessionId;
+  final int turnIndex;
+  final String role;
+  final String source;
+  final String textJp;
+  final String reading;
+  final String translationVi;
+  final String correctionsJson;
+  final int? inputTokens;
+  final int? outputTokens;
+  final DateTime createdAt;
+  const TutorTurn({
+    required this.id,
+    required this.sessionId,
+    required this.turnIndex,
+    required this.role,
+    required this.source,
+    required this.textJp,
+    required this.reading,
+    required this.translationVi,
+    required this.correctionsJson,
+    this.inputTokens,
+    this.outputTokens,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['session_id'] = Variable<String>(sessionId);
+    map['turn_index'] = Variable<int>(turnIndex);
+    map['role'] = Variable<String>(role);
+    map['source'] = Variable<String>(source);
+    map['text_jp'] = Variable<String>(textJp);
+    map['reading'] = Variable<String>(reading);
+    map['translation_vi'] = Variable<String>(translationVi);
+    map['corrections_json'] = Variable<String>(correctionsJson);
+    if (!nullToAbsent || inputTokens != null) {
+      map['input_tokens'] = Variable<int>(inputTokens);
+    }
+    if (!nullToAbsent || outputTokens != null) {
+      map['output_tokens'] = Variable<int>(outputTokens);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  TutorTurnsCompanion toCompanion(bool nullToAbsent) {
+    return TutorTurnsCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      turnIndex: Value(turnIndex),
+      role: Value(role),
+      source: Value(source),
+      textJp: Value(textJp),
+      reading: Value(reading),
+      translationVi: Value(translationVi),
+      correctionsJson: Value(correctionsJson),
+      inputTokens: inputTokens == null && nullToAbsent
+          ? const Value.absent()
+          : Value(inputTokens),
+      outputTokens: outputTokens == null && nullToAbsent
+          ? const Value.absent()
+          : Value(outputTokens),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory TutorTurn.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TutorTurn(
+      id: serializer.fromJson<String>(json['id']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      turnIndex: serializer.fromJson<int>(json['turnIndex']),
+      role: serializer.fromJson<String>(json['role']),
+      source: serializer.fromJson<String>(json['source']),
+      textJp: serializer.fromJson<String>(json['textJp']),
+      reading: serializer.fromJson<String>(json['reading']),
+      translationVi: serializer.fromJson<String>(json['translationVi']),
+      correctionsJson: serializer.fromJson<String>(json['correctionsJson']),
+      inputTokens: serializer.fromJson<int?>(json['inputTokens']),
+      outputTokens: serializer.fromJson<int?>(json['outputTokens']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'turnIndex': serializer.toJson<int>(turnIndex),
+      'role': serializer.toJson<String>(role),
+      'source': serializer.toJson<String>(source),
+      'textJp': serializer.toJson<String>(textJp),
+      'reading': serializer.toJson<String>(reading),
+      'translationVi': serializer.toJson<String>(translationVi),
+      'correctionsJson': serializer.toJson<String>(correctionsJson),
+      'inputTokens': serializer.toJson<int?>(inputTokens),
+      'outputTokens': serializer.toJson<int?>(outputTokens),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  TutorTurn copyWith({
+    String? id,
+    String? sessionId,
+    int? turnIndex,
+    String? role,
+    String? source,
+    String? textJp,
+    String? reading,
+    String? translationVi,
+    String? correctionsJson,
+    Value<int?> inputTokens = const Value.absent(),
+    Value<int?> outputTokens = const Value.absent(),
+    DateTime? createdAt,
+  }) => TutorTurn(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    turnIndex: turnIndex ?? this.turnIndex,
+    role: role ?? this.role,
+    source: source ?? this.source,
+    textJp: textJp ?? this.textJp,
+    reading: reading ?? this.reading,
+    translationVi: translationVi ?? this.translationVi,
+    correctionsJson: correctionsJson ?? this.correctionsJson,
+    inputTokens: inputTokens.present ? inputTokens.value : this.inputTokens,
+    outputTokens: outputTokens.present ? outputTokens.value : this.outputTokens,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  TutorTurn copyWithCompanion(TutorTurnsCompanion data) {
+    return TutorTurn(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      turnIndex: data.turnIndex.present ? data.turnIndex.value : this.turnIndex,
+      role: data.role.present ? data.role.value : this.role,
+      source: data.source.present ? data.source.value : this.source,
+      textJp: data.textJp.present ? data.textJp.value : this.textJp,
+      reading: data.reading.present ? data.reading.value : this.reading,
+      translationVi: data.translationVi.present
+          ? data.translationVi.value
+          : this.translationVi,
+      correctionsJson: data.correctionsJson.present
+          ? data.correctionsJson.value
+          : this.correctionsJson,
+      inputTokens: data.inputTokens.present
+          ? data.inputTokens.value
+          : this.inputTokens,
+      outputTokens: data.outputTokens.present
+          ? data.outputTokens.value
+          : this.outputTokens,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TutorTurn(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('turnIndex: $turnIndex, ')
+          ..write('role: $role, ')
+          ..write('source: $source, ')
+          ..write('textJp: $textJp, ')
+          ..write('reading: $reading, ')
+          ..write('translationVi: $translationVi, ')
+          ..write('correctionsJson: $correctionsJson, ')
+          ..write('inputTokens: $inputTokens, ')
+          ..write('outputTokens: $outputTokens, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    turnIndex,
+    role,
+    source,
+    textJp,
+    reading,
+    translationVi,
+    correctionsJson,
+    inputTokens,
+    outputTokens,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TutorTurn &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.turnIndex == this.turnIndex &&
+          other.role == this.role &&
+          other.source == this.source &&
+          other.textJp == this.textJp &&
+          other.reading == this.reading &&
+          other.translationVi == this.translationVi &&
+          other.correctionsJson == this.correctionsJson &&
+          other.inputTokens == this.inputTokens &&
+          other.outputTokens == this.outputTokens &&
+          other.createdAt == this.createdAt);
+}
+
+class TutorTurnsCompanion extends UpdateCompanion<TutorTurn> {
+  final Value<String> id;
+  final Value<String> sessionId;
+  final Value<int> turnIndex;
+  final Value<String> role;
+  final Value<String> source;
+  final Value<String> textJp;
+  final Value<String> reading;
+  final Value<String> translationVi;
+  final Value<String> correctionsJson;
+  final Value<int?> inputTokens;
+  final Value<int?> outputTokens;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const TutorTurnsCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.turnIndex = const Value.absent(),
+    this.role = const Value.absent(),
+    this.source = const Value.absent(),
+    this.textJp = const Value.absent(),
+    this.reading = const Value.absent(),
+    this.translationVi = const Value.absent(),
+    this.correctionsJson = const Value.absent(),
+    this.inputTokens = const Value.absent(),
+    this.outputTokens = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TutorTurnsCompanion.insert({
+    required String id,
+    required String sessionId,
+    required int turnIndex,
+    required String role,
+    required String source,
+    required String textJp,
+    this.reading = const Value.absent(),
+    this.translationVi = const Value.absent(),
+    this.correctionsJson = const Value.absent(),
+    this.inputTokens = const Value.absent(),
+    this.outputTokens = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       sessionId = Value(sessionId),
+       turnIndex = Value(turnIndex),
+       role = Value(role),
+       source = Value(source),
+       textJp = Value(textJp);
+  static Insertable<TutorTurn> custom({
+    Expression<String>? id,
+    Expression<String>? sessionId,
+    Expression<int>? turnIndex,
+    Expression<String>? role,
+    Expression<String>? source,
+    Expression<String>? textJp,
+    Expression<String>? reading,
+    Expression<String>? translationVi,
+    Expression<String>? correctionsJson,
+    Expression<int>? inputTokens,
+    Expression<int>? outputTokens,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (turnIndex != null) 'turn_index': turnIndex,
+      if (role != null) 'role': role,
+      if (source != null) 'source': source,
+      if (textJp != null) 'text_jp': textJp,
+      if (reading != null) 'reading': reading,
+      if (translationVi != null) 'translation_vi': translationVi,
+      if (correctionsJson != null) 'corrections_json': correctionsJson,
+      if (inputTokens != null) 'input_tokens': inputTokens,
+      if (outputTokens != null) 'output_tokens': outputTokens,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TutorTurnsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? sessionId,
+    Value<int>? turnIndex,
+    Value<String>? role,
+    Value<String>? source,
+    Value<String>? textJp,
+    Value<String>? reading,
+    Value<String>? translationVi,
+    Value<String>? correctionsJson,
+    Value<int?>? inputTokens,
+    Value<int?>? outputTokens,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return TutorTurnsCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      turnIndex: turnIndex ?? this.turnIndex,
+      role: role ?? this.role,
+      source: source ?? this.source,
+      textJp: textJp ?? this.textJp,
+      reading: reading ?? this.reading,
+      translationVi: translationVi ?? this.translationVi,
+      correctionsJson: correctionsJson ?? this.correctionsJson,
+      inputTokens: inputTokens ?? this.inputTokens,
+      outputTokens: outputTokens ?? this.outputTokens,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (turnIndex.present) {
+      map['turn_index'] = Variable<int>(turnIndex.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (textJp.present) {
+      map['text_jp'] = Variable<String>(textJp.value);
+    }
+    if (reading.present) {
+      map['reading'] = Variable<String>(reading.value);
+    }
+    if (translationVi.present) {
+      map['translation_vi'] = Variable<String>(translationVi.value);
+    }
+    if (correctionsJson.present) {
+      map['corrections_json'] = Variable<String>(correctionsJson.value);
+    }
+    if (inputTokens.present) {
+      map['input_tokens'] = Variable<int>(inputTokens.value);
+    }
+    if (outputTokens.present) {
+      map['output_tokens'] = Variable<int>(outputTokens.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TutorTurnsCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('turnIndex: $turnIndex, ')
+          ..write('role: $role, ')
+          ..write('source: $source, ')
+          ..write('textJp: $textJp, ')
+          ..write('reading: $reading, ')
+          ..write('translationVi: $translationVi, ')
+          ..write('correctionsJson: $correctionsJson, ')
+          ..write('inputTokens: $inputTokens, ')
+          ..write('outputTokens: $outputTokens, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6550,6 +7791,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AppMetadataTable appMetadata = $AppMetadataTable(this);
   late final $ItemMasteryTable itemMastery = $ItemMasteryTable(this);
   late final $UserGameStatsTable userGameStats = $UserGameStatsTable(this);
+  late final $TutorSessionsTable tutorSessions = $TutorSessionsTable(this);
+  late final $TutorTurnsTable tutorTurns = $TutorTurnsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6568,6 +7811,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appMetadata,
     itemMastery,
     userGameStats,
+    tutorSessions,
+    tutorTurns,
   ];
 }
 
@@ -6672,6 +7917,24 @@ final class $$UsersTableReferences
     ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_userGameStatsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TutorSessionsTable, List<TutorSession>>
+  _tutorSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.tutorSessions,
+    aliasName: 'users__id__tutor_sessions__user_id',
+  );
+
+  $$TutorSessionsTableProcessedTableManager get tutorSessionsRefs {
+    final manager = $$TutorSessionsTableTableManager(
+      $_db,
+      $_db.tutorSessions,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tutorSessionsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -6832,6 +8095,31 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
           }) => $$UserGameStatsTableFilterComposer(
             $db: $db,
             $table: $db.userGameStats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> tutorSessionsRefs(
+    Expression<bool> Function($$TutorSessionsTableFilterComposer f) f,
+  ) {
+    final $$TutorSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tutorSessions,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TutorSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.tutorSessions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7058,6 +8346,31 @@ class $$UsersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> tutorSessionsRefs<T extends Object>(
+    Expression<T> Function($$TutorSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$TutorSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tutorSessions,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TutorSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tutorSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsersTableTableManager
@@ -7078,6 +8391,7 @@ class $$UsersTableTableManager
             bool srsCardsRefs,
             bool itemMasteryRefs,
             bool userGameStatsRefs,
+            bool tutorSessionsRefs,
           })
         > {
   $$UsersTableTableManager(_$AppDatabase db, $UsersTable table)
@@ -7161,6 +8475,7 @@ class $$UsersTableTableManager
                 srsCardsRefs = false,
                 itemMasteryRefs = false,
                 userGameStatsRefs = false,
+                tutorSessionsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7169,6 +8484,7 @@ class $$UsersTableTableManager
                     if (srsCardsRefs) db.srsCards,
                     if (itemMasteryRefs) db.itemMastery,
                     if (userGameStatsRefs) db.userGameStats,
+                    if (tutorSessionsRefs) db.tutorSessions,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -7253,6 +8569,26 @@ class $$UsersTableTableManager
                           referencedColumn: 'user_id',
                           typedResults: items,
                         ),
+                      if (tutorSessionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          User,
+                          $UsersTable,
+                          TutorSession,
+                          $TutorSessionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._tutorSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).tutorSessionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'user_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7278,6 +8614,7 @@ typedef $$UsersTableProcessedTableManager =
         bool srsCardsRefs,
         bool itemMasteryRefs,
         bool userGameStatsRefs,
+        bool tutorSessionsRefs,
       })
     >;
 typedef $$LessonsTableCreateCompanionBuilder = LessonsCompanion Function({
@@ -7408,6 +8745,24 @@ final class $$LessonsTableReferences
     ).filter((f) => f.lessonId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_lessonProgressRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TutorSessionsTable, List<TutorSession>>
+  _tutorSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.tutorSessions,
+    aliasName: 'lessons__id__tutor_sessions__lesson_id',
+  );
+
+  $$TutorSessionsTableProcessedTableManager get tutorSessionsRefs {
+    final manager = $$TutorSessionsTableTableManager(
+      $_db,
+      $_db.tutorSessions,
+    ).filter((f) => f.lessonId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tutorSessionsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -7594,6 +8949,31 @@ class $$LessonsTableFilterComposer
           }) => $$LessonProgressTableFilterComposer(
             $db: $db,
             $table: $db.lessonProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> tutorSessionsRefs(
+    Expression<bool> Function($$TutorSessionsTableFilterComposer f) f,
+  ) {
+    final $$TutorSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tutorSessions,
+      getReferencedColumn: (t) => t.lessonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TutorSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.tutorSessions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7824,6 +9204,31 @@ class $$LessonsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> tutorSessionsRefs<T extends Object>(
+    Expression<T> Function($$TutorSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$TutorSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tutorSessions,
+      getReferencedColumn: (t) => t.lessonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TutorSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tutorSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$LessonsTableTableManager
@@ -7846,6 +9251,7 @@ class $$LessonsTableTableManager
             bool kaiwaLinesRefs,
             bool readingPassagesRefs,
             bool lessonProgressRefs,
+            bool tutorSessionsRefs,
           })
         > {
   $$LessonsTableTableManager(_$AppDatabase db, $LessonsTable table)
@@ -7911,6 +9317,7 @@ class $$LessonsTableTableManager
                 kaiwaLinesRefs = false,
                 readingPassagesRefs = false,
                 lessonProgressRefs = false,
+                tutorSessionsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7921,6 +9328,7 @@ class $$LessonsTableTableManager
                     if (kaiwaLinesRefs) db.kaiwaLines,
                     if (readingPassagesRefs) db.readingPassages,
                     if (lessonProgressRefs) db.lessonProgress,
+                    if (tutorSessionsRefs) db.tutorSessions,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -8045,6 +9453,26 @@ class $$LessonsTableTableManager
                           referencedColumn: 'lesson_id',
                           typedResults: items,
                         ),
+                      if (tutorSessionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Lesson,
+                          $LessonsTable,
+                          TutorSession,
+                          $TutorSessionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LessonsTableReferences
+                              ._tutorSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LessonsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).tutorSessionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'lesson_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -8072,6 +9500,7 @@ typedef $$LessonsTableProcessedTableManager =
         bool kaiwaLinesRefs,
         bool readingPassagesRefs,
         bool lessonProgressRefs,
+        bool tutorSessionsRefs,
       })
     >;
 typedef $$VocabItemsTableCreateCompanionBuilder = VocabItemsCompanion Function({
@@ -12203,6 +13632,1019 @@ typedef $$UserGameStatsTableProcessedTableManager =
       UserGameStat,
       PrefetchHooks Function({bool userId})
     >;
+typedef $$TutorSessionsTableCreateCompanionBuilder =
+    TutorSessionsCompanion Function({
+      required String id,
+      required String userId,
+      required String lessonId,
+      required String learnerSpeaker,
+      Value<int> scenarioCursor,
+      Value<String> summary,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$TutorSessionsTableUpdateCompanionBuilder =
+    TutorSessionsCompanion Function({
+      Value<String> id,
+      Value<String> userId,
+      Value<String> lessonId,
+      Value<String> learnerSpeaker,
+      Value<int> scenarioCursor,
+      Value<String> summary,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$TutorSessionsTableReferences
+    extends BaseReferences<_$AppDatabase, $TutorSessionsTable, TutorSession> {
+  $$TutorSessionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsersTable _userIdTable(_$AppDatabase db) =>
+      db.users.createAlias('tutor_sessions__user_id__users__id');
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $LessonsTable _lessonIdTable(_$AppDatabase db) =>
+      db.lessons.createAlias('tutor_sessions__lesson_id__lessons__id');
+
+  $$LessonsTableProcessedTableManager get lessonId {
+    final $_column = $_itemColumn<String>('lesson_id')!;
+
+    final manager = $$LessonsTableTableManager(
+      $_db,
+      $_db.lessons,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_lessonIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$TutorTurnsTable, List<TutorTurn>>
+  _tutorTurnsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.tutorTurns,
+    aliasName: 'tutor_sessions__id__tutor_turns__session_id',
+  );
+
+  $$TutorTurnsTableProcessedTableManager get tutorTurnsRefs {
+    final manager = $$TutorTurnsTableTableManager(
+      $_db,
+      $_db.tutorTurns,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tutorTurnsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$TutorSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $TutorSessionsTable> {
+  $$TutorSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get learnerSpeaker => $composableBuilder(
+    column: $table.learnerSpeaker,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scenarioCursor => $composableBuilder(
+    column: $table.scenarioCursor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LessonsTableFilterComposer get lessonId {
+    final $$LessonsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lessonId,
+      referencedTable: $db.lessons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LessonsTableFilterComposer(
+            $db: $db,
+            $table: $db.lessons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> tutorTurnsRefs(
+    Expression<bool> Function($$TutorTurnsTableFilterComposer f) f,
+  ) {
+    final $$TutorTurnsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tutorTurns,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TutorTurnsTableFilterComposer(
+            $db: $db,
+            $table: $db.tutorTurns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TutorSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TutorSessionsTable> {
+  $$TutorSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get learnerSpeaker => $composableBuilder(
+    column: $table.learnerSpeaker,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scenarioCursor => $composableBuilder(
+    column: $table.scenarioCursor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LessonsTableOrderingComposer get lessonId {
+    final $$LessonsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lessonId,
+      referencedTable: $db.lessons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LessonsTableOrderingComposer(
+            $db: $db,
+            $table: $db.lessons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TutorSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TutorSessionsTable> {
+  $$TutorSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get learnerSpeaker => $composableBuilder(
+    column: $table.learnerSpeaker,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get scenarioCursor => $composableBuilder(
+    column: $table.scenarioCursor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get summary =>
+      $composableBuilder(column: $table.summary, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LessonsTableAnnotationComposer get lessonId {
+    final $$LessonsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lessonId,
+      referencedTable: $db.lessons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LessonsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.lessons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> tutorTurnsRefs<T extends Object>(
+    Expression<T> Function($$TutorTurnsTableAnnotationComposer a) f,
+  ) {
+    final $$TutorTurnsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tutorTurns,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TutorTurnsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tutorTurns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TutorSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TutorSessionsTable,
+          TutorSession,
+          $$TutorSessionsTableFilterComposer,
+          $$TutorSessionsTableOrderingComposer,
+          $$TutorSessionsTableAnnotationComposer,
+          $$TutorSessionsTableCreateCompanionBuilder,
+          $$TutorSessionsTableUpdateCompanionBuilder,
+          (TutorSession, $$TutorSessionsTableReferences),
+          TutorSession,
+          PrefetchHooks Function({
+            bool userId,
+            bool lessonId,
+            bool tutorTurnsRefs,
+          })
+        > {
+  $$TutorSessionsTableTableManager(_$AppDatabase db, $TutorSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TutorSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TutorSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TutorSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> lessonId = const Value.absent(),
+                Value<String> learnerSpeaker = const Value.absent(),
+                Value<int> scenarioCursor = const Value.absent(),
+                Value<String> summary = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TutorSessionsCompanion(
+                id: id,
+                userId: userId,
+                lessonId: lessonId,
+                learnerSpeaker: learnerSpeaker,
+                scenarioCursor: scenarioCursor,
+                summary: summary,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String userId,
+                required String lessonId,
+                required String learnerSpeaker,
+                Value<int> scenarioCursor = const Value.absent(),
+                Value<String> summary = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TutorSessionsCompanion.insert(
+                id: id,
+                userId: userId,
+                lessonId: lessonId,
+                learnerSpeaker: learnerSpeaker,
+                scenarioCursor: scenarioCursor,
+                summary: summary,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TutorSessionsTable, TutorSession>(table),
+                  $$TutorSessionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({userId = false, lessonId = false, tutorTurnsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [if (tutorTurnsRefs) db.tutorTurns],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (userId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.userId,
+                            referencedTable: $$TutorSessionsTableReferences
+                                ._userIdTable(db),
+                            referencedColumn: $$TutorSessionsTableReferences
+                                ._userIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (lessonId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.lessonId,
+                            referencedTable: $$TutorSessionsTableReferences
+                                ._lessonIdTable(db),
+                            referencedColumn: $$TutorSessionsTableReferences
+                                ._lessonIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (tutorTurnsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          TutorSession,
+                          $TutorSessionsTable,
+                          TutorTurn,
+                          $TutorTurnsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TutorSessionsTableReferences
+                              ._tutorTurnsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TutorSessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).tutorTurnsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'session_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$TutorSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TutorSessionsTable,
+      TutorSession,
+      $$TutorSessionsTableFilterComposer,
+      $$TutorSessionsTableOrderingComposer,
+      $$TutorSessionsTableAnnotationComposer,
+      $$TutorSessionsTableCreateCompanionBuilder,
+      $$TutorSessionsTableUpdateCompanionBuilder,
+      (TutorSession, $$TutorSessionsTableReferences),
+      TutorSession,
+      PrefetchHooks Function({bool userId, bool lessonId, bool tutorTurnsRefs})
+    >;
+typedef $$TutorTurnsTableCreateCompanionBuilder = TutorTurnsCompanion Function({
+  required String id,
+  required String sessionId,
+  required int turnIndex,
+  required String role,
+  required String source,
+  required String textJp,
+  Value<String> reading,
+  Value<String> translationVi,
+  Value<String> correctionsJson,
+  Value<int?> inputTokens,
+  Value<int?> outputTokens,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+typedef $$TutorTurnsTableUpdateCompanionBuilder = TutorTurnsCompanion Function({
+  Value<String> id,
+  Value<String> sessionId,
+  Value<int> turnIndex,
+  Value<String> role,
+  Value<String> source,
+  Value<String> textJp,
+  Value<String> reading,
+  Value<String> translationVi,
+  Value<String> correctionsJson,
+  Value<int?> inputTokens,
+  Value<int?> outputTokens,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+final class $$TutorTurnsTableReferences
+    extends BaseReferences<_$AppDatabase, $TutorTurnsTable, TutorTurn> {
+  $$TutorTurnsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TutorSessionsTable _sessionIdTable(_$AppDatabase db) => db
+      .tutorSessions
+      .createAlias('tutor_turns__session_id__tutor_sessions__id');
+
+  $$TutorSessionsTableProcessedTableManager get sessionId {
+    final $_column = $_itemColumn<String>('session_id')!;
+
+    final manager = $$TutorSessionsTableTableManager(
+      $_db,
+      $_db.tutorSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$TutorTurnsTableFilterComposer
+    extends Composer<_$AppDatabase, $TutorTurnsTable> {
+  $$TutorTurnsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get turnIndex => $composableBuilder(
+    column: $table.turnIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get textJp => $composableBuilder(
+    column: $table.textJp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reading => $composableBuilder(
+    column: $table.reading,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translationVi => $composableBuilder(
+    column: $table.translationVi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correctionsJson => $composableBuilder(
+    column: $table.correctionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get inputTokens => $composableBuilder(
+    column: $table.inputTokens,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get outputTokens => $composableBuilder(
+    column: $table.outputTokens,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TutorSessionsTableFilterComposer get sessionId {
+    final $$TutorSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.tutorSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TutorSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.tutorSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TutorTurnsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TutorTurnsTable> {
+  $$TutorTurnsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get turnIndex => $composableBuilder(
+    column: $table.turnIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get textJp => $composableBuilder(
+    column: $table.textJp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reading => $composableBuilder(
+    column: $table.reading,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translationVi => $composableBuilder(
+    column: $table.translationVi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get correctionsJson => $composableBuilder(
+    column: $table.correctionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get inputTokens => $composableBuilder(
+    column: $table.inputTokens,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get outputTokens => $composableBuilder(
+    column: $table.outputTokens,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TutorSessionsTableOrderingComposer get sessionId {
+    final $$TutorSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.tutorSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TutorSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.tutorSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TutorTurnsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TutorTurnsTable> {
+  $$TutorTurnsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get turnIndex =>
+      $composableBuilder(column: $table.turnIndex, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get textJp =>
+      $composableBuilder(column: $table.textJp, builder: (column) => column);
+
+  GeneratedColumn<String> get reading =>
+      $composableBuilder(column: $table.reading, builder: (column) => column);
+
+  GeneratedColumn<String> get translationVi => $composableBuilder(
+    column: $table.translationVi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get correctionsJson => $composableBuilder(
+    column: $table.correctionsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get inputTokens => $composableBuilder(
+    column: $table.inputTokens,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get outputTokens => $composableBuilder(
+    column: $table.outputTokens,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$TutorSessionsTableAnnotationComposer get sessionId {
+    final $$TutorSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.tutorSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TutorSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tutorSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TutorTurnsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TutorTurnsTable,
+          TutorTurn,
+          $$TutorTurnsTableFilterComposer,
+          $$TutorTurnsTableOrderingComposer,
+          $$TutorTurnsTableAnnotationComposer,
+          $$TutorTurnsTableCreateCompanionBuilder,
+          $$TutorTurnsTableUpdateCompanionBuilder,
+          (TutorTurn, $$TutorTurnsTableReferences),
+          TutorTurn,
+          PrefetchHooks Function({bool sessionId})
+        > {
+  $$TutorTurnsTableTableManager(_$AppDatabase db, $TutorTurnsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TutorTurnsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TutorTurnsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TutorTurnsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<int> turnIndex = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String> textJp = const Value.absent(),
+                Value<String> reading = const Value.absent(),
+                Value<String> translationVi = const Value.absent(),
+                Value<String> correctionsJson = const Value.absent(),
+                Value<int?> inputTokens = const Value.absent(),
+                Value<int?> outputTokens = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TutorTurnsCompanion(
+                id: id,
+                sessionId: sessionId,
+                turnIndex: turnIndex,
+                role: role,
+                source: source,
+                textJp: textJp,
+                reading: reading,
+                translationVi: translationVi,
+                correctionsJson: correctionsJson,
+                inputTokens: inputTokens,
+                outputTokens: outputTokens,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String sessionId,
+                required int turnIndex,
+                required String role,
+                required String source,
+                required String textJp,
+                Value<String> reading = const Value.absent(),
+                Value<String> translationVi = const Value.absent(),
+                Value<String> correctionsJson = const Value.absent(),
+                Value<int?> inputTokens = const Value.absent(),
+                Value<int?> outputTokens = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TutorTurnsCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                turnIndex: turnIndex,
+                role: role,
+                source: source,
+                textJp: textJp,
+                reading: reading,
+                translationVi: translationVi,
+                correctionsJson: correctionsJson,
+                inputTokens: inputTokens,
+                outputTokens: outputTokens,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TutorTurnsTable, TutorTurn>(table),
+                  $$TutorTurnsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sessionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (sessionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.sessionId,
+                        referencedTable: $$TutorTurnsTableReferences
+                            ._sessionIdTable(db),
+                        referencedColumn: $$TutorTurnsTableReferences
+                            ._sessionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TutorTurnsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TutorTurnsTable,
+      TutorTurn,
+      $$TutorTurnsTableFilterComposer,
+      $$TutorTurnsTableOrderingComposer,
+      $$TutorTurnsTableAnnotationComposer,
+      $$TutorTurnsTableCreateCompanionBuilder,
+      $$TutorTurnsTableUpdateCompanionBuilder,
+      (TutorTurn, $$TutorTurnsTableReferences),
+      TutorTurn,
+      PrefetchHooks Function({bool sessionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12233,4 +14675,8 @@ class $AppDatabaseManager {
       $$ItemMasteryTableTableManager(_db, _db.itemMastery);
   $$UserGameStatsTableTableManager get userGameStats =>
       $$UserGameStatsTableTableManager(_db, _db.userGameStats);
+  $$TutorSessionsTableTableManager get tutorSessions =>
+      $$TutorSessionsTableTableManager(_db, _db.tutorSessions);
+  $$TutorTurnsTableTableManager get tutorTurns =>
+      $$TutorTurnsTableTableManager(_db, _db.tutorTurns);
 }

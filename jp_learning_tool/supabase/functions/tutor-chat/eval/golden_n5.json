@@ -1,0 +1,223 @@
+{
+  "version": "1.0",
+  "description": "Golden eval set for N5 Japanese tutor-chat: 10 intentionally wrong + 10 correct sentences",
+  "lessons": {
+    "n5_01": {
+      "id": "n5_01",
+      "level": "N5",
+      "title": "Bài 1: Tự giới thiệu (はじめまして)",
+      "vocab": [
+        { "w": "私", "r": "わたし", "m": "Tôi" },
+        { "w": "学生", "r": "がくせい", "m": "Học sinh, sinh viên" },
+        { "w": "会社員", "r": "かいしゃいん", "m": "Nhân viên công ty" },
+        { "w": "先生", "r": "せんせい", "m": "Giáo viên" },
+        { "w": "あなた", "r": "あなた", "m": "Bạn, anh, chị" }
+      ],
+      "grammar": [
+        { "p": "N1 は N2 です", "m": "Trợ từ は đánh dấu chủ đề. です đứng cuối câu thể hiện sự lịch sự." },
+        { "p": "N1 は N2 じゃありません", "m": "Dạng phủ định của です (không phải là...)." },
+        { "p": "N1 は N2 ですか", "m": "Câu nghi vấn dùng để hỏi xác nhận thông tin." }
+      ]
+    },
+    "n5_02": {
+      "id": "n5_02",
+      "level": "N5",
+      "title": "Bài 2: Chỉ thị đại từ (これ・それ・あれ)",
+      "vocab": [
+        { "w": "本", "r": "ほん", "m": "Sách" },
+        { "w": "辞書", "r": "じしょ", "m": "Từ điển" },
+        { "w": "時計", "r": "とけい", "m": "Đồng hồ" },
+        { "w": "これ", "r": "これ", "m": "Cái này (gần người nói)" },
+        { "w": "それ", "r": "それ", "m": "Cái đó (gần người nghe)" }
+      ],
+      "grammar": [
+        { "p": "これ / それ / あれ は N です", "m": "これ (cái này), それ (cái đó), あれ (cái kia)." },
+        { "p": "N1 の N2", "m": "Trợ từ の nối hai danh từ, chỉ sở hữu hoặc nội dung." },
+        { "p": "この / その / あの + N", "m": "Các liên thể từ chỉ định luôn phải đi kèm trực tiếp với một danh từ phía sau." }
+      ]
+    },
+    "n5_03": {
+      "id": "n5_03",
+      "level": "N5",
+      "title": "Bài 3: Địa điểm & Nơi chốn (ここ・そこ・あそこ)",
+      "vocab": [
+        { "w": "教室", "r": "きょうしつ", "m": "Phòng học" },
+        { "w": "会社", "r": "かいしゃ", "m": "Công ty" },
+        { "w": "デパート", "r": "デパート", "m": "Trung tâm thương mại" },
+        { "w": "ここ", "r": "ここ", "m": "Đây, chỗ này" },
+        { "w": "そこ", "r": "そこ", "m": "Đó, chỗ đó" }
+      ],
+      "grammar": [
+        { "p": "ここ / そこ / あそこ は [Địa điểm] です", "m": "Chỉ vị trí gần người nói, gần người nghe hoặc xa cả hai." },
+        { "p": "N は いくらですか", "m": "Hỏi giá tiền của một đồ vật." },
+        { "p": "N1 は [Địa điểm] です", "m": "Dùng để chỉ vị trí của người, vật hoặc cơ sở nằm ở đâu." }
+      ]
+    },
+    "n5_04": {
+      "id": "n5_04",
+      "level": "N5",
+      "title": "Bài 4: Thời gian & Động từ cơ bản (今何時ですか)",
+      "vocab": [
+        { "w": "起きます", "r": "おきます", "m": "Thức dậy" },
+        { "w": "寝ます", "r": "ねます", "m": "Ngủ" },
+        { "w": "働きます", "r": "はたらきます", "m": "Làm việc" },
+        { "w": "休みます", "r": "やすみます", "m": "Nghỉ ngơi" },
+        { "w": "勉強します", "r": "べんきょうします", "m": "Học tập" }
+      ],
+      "grammar": [
+        { "p": "Vます / Vません / Vました / Vませんでした", "m": "4 dạng cơ bản của động từ lịch sự ở hiện tại và quá khứ." },
+        { "p": "[Thời gian] に V", "m": "Trợ từ に chỉ thời điểm cụ thể diễn ra hành động." },
+        { "p": "[Thời gian 1] から [Thời gian 2] まで", "m": "Diễn tả khoảng thời gian từ ... đến ..." }
+      ]
+    },
+    "n5_05": {
+      "id": "n5_05",
+      "level": "N5",
+      "title": "Bài 5: Di chuyển & Phương tiện (行きます・来ます・帰ります)",
+      "vocab": [
+        { "w": "行きます", "r": "いきます", "m": "Đi" },
+        { "w": "電車", "r": "でんしゃ", "m": "Tàu điện" },
+        { "w": "友達", "r": "ともだち", "m": "Bạn bè" },
+        { "w": "来ます", "r": "きます", "m": "Đến" },
+        { "w": "帰ります", "r": "かえります", "m": "Về, trở về" }
+      ],
+      "grammar": [
+        { "p": "[Địa điểm] へ 行きます / 来ます / 帰ります", "m": "Trợ từ へ (đọc là e) chỉ hướng di chuyển." },
+        { "p": "[Phương tiện] で V", "m": "Trợ từ で chỉ phương tiện di chuyển." },
+        { "p": "[Người/Động vật] と V", "m": "Trợ từ と chỉ đối tượng cùng thực hiện hành động." }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "err_01",
+      "lesson_id": "n5_01",
+      "utterance": "わたしが がくせいです。",
+      "expected_has_error": true,
+      "error_note": "Dùng が thay cho は khi tự giới thiệu"
+    },
+    {
+      "id": "err_02",
+      "lesson_id": "n5_01",
+      "utterance": "わたしは かいしゃいん じゃありませんか。",
+      "expected_has_error": true,
+      "error_note": "Tự nói về mình lại dùng じゃありませんか (sai ngữ cảnh tự giới thiệu / chia câu hỏi)"
+    },
+    {
+      "id": "err_03",
+      "lesson_id": "n5_02",
+      "utterance": "これ ほんは わたしのです。",
+      "expected_has_error": true,
+      "error_note": "Dùng これ + danh từ thay vì この + danh từ"
+    },
+    {
+      "id": "err_04",
+      "lesson_id": "n5_02",
+      "utterance": "それは わたし じしょです。",
+      "expected_has_error": true,
+      "error_note": "Thiếu trợ từ sở hữu の giữa わたし và じしょ"
+    },
+    {
+      "id": "err_05",
+      "lesson_id": "n5_03",
+      "utterance": "きょうしつに そこです。",
+      "expected_has_error": true,
+      "error_note": "Sai trợ từ に và trật tự chủ ngữ: phải là きょうしつは そこです"
+    },
+    {
+      "id": "err_06",
+      "lesson_id": "n5_04",
+      "utterance": "まいにち ろくじを おきます。",
+      "expected_has_error": true,
+      "error_note": "Dùng trợ từ を thay cho に với thời điểm cụ thể"
+    },
+    {
+      "id": "err_07",
+      "lesson_id": "n5_04",
+      "utterance": "きのう べんきょうします。",
+      "expected_has_error": true,
+      "error_note": "きのう (hôm qua) nhưng động từ không chia quá khứ べんきょうしました"
+    },
+    {
+      "id": "err_08",
+      "lesson_id": "n5_05",
+      "utterance": "あした でんしゃに かいしゃへ いきます。",
+      "expected_has_error": true,
+      "error_note": "Dùng に thay cho で với phương tiện đi lại でんしゃ"
+    },
+    {
+      "id": "err_09",
+      "lesson_id": "n5_05",
+      "utterance": "あした ともだちを デパートへ いきます。",
+      "expected_has_error": true,
+      "error_note": "Dùng trợ từ を thay cho と khi đi cùng ai đó (ともだちと)"
+    },
+    {
+      "id": "err_10",
+      "lesson_id": "n5_05",
+      "utterance": "きのう うちへ かえりません。",
+      "expected_has_error": true,
+      "error_note": "きのう (hôm qua) nhưng phủ định hiện tại かえりません thay vì かえりませんでした"
+    },
+    {
+      "id": "ok_01",
+      "lesson_id": "n5_01",
+      "utterance": "わたしは がくせいです。",
+      "expected_has_error": false
+    },
+    {
+      "id": "ok_02",
+      "lesson_id": "n5_01",
+      "utterance": "わたしは かいしゃいんじゃありません。",
+      "expected_has_error": false
+    },
+    {
+      "id": "ok_03",
+      "lesson_id": "n5_02",
+      "utterance": "これは わたしの ほんです。",
+      "expected_has_error": false
+    },
+    {
+      "id": "ok_04",
+      "lesson_id": "n5_02",
+      "utterance": "その とけいは わたしのです。",
+      "expected_has_error": false
+    },
+    {
+      "id": "ok_05",
+      "lesson_id": "n5_03",
+      "utterance": "ここは きょうしつです。",
+      "expected_has_error": false
+    },
+    {
+      "id": "ok_06",
+      "lesson_id": "n5_03",
+      "utterance": "この とけいは いくらですか。",
+      "expected_has_error": false
+    },
+    {
+      "id": "ok_07",
+      "lesson_id": "n5_04",
+      "utterance": "まいあさ ろくじに おきます。",
+      "expected_has_error": false
+    },
+    {
+      "id": "ok_08",
+      "lesson_id": "n5_04",
+      "utterance": "きのう べんきょうしました。",
+      "expected_has_error": false
+    },
+    {
+      "id": "ok_09",
+      "lesson_id": "n5_05",
+      "utterance": "でんしゃで かいしゃへ いきます。",
+      "expected_has_error": false
+    },
+    {
+      "id": "ok_10",
+      "lesson_id": "n5_05",
+      "utterance": "ともだちと デパートへ いきます。",
+      "expected_has_error": false
+    }
+  ]
+}

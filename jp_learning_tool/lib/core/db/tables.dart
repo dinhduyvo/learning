@@ -211,3 +211,48 @@ class UserGameStats extends Table {
         {userId},
       ];
 }
+
+/// Local-only AI tutor conversation session per (user, lesson). Never synced (INV-5).
+class TutorSessions extends Table {
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(Users, #id)();
+  TextColumn get lessonId => text().references(Lessons, #id)();
+  TextColumn get learnerSpeaker => text()();
+  IntColumn get scenarioCursor => integer().withDefault(const Constant(0))();
+  TextColumn get summary => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {userId, lessonId},
+      ];
+}
+
+/// Local-only AI tutor conversation turn belonging to a [TutorSessions] row.
+class TutorTurns extends Table {
+  TextColumn get id => text()();
+  TextColumn get sessionId => text().references(TutorSessions, #id)();
+  IntColumn get turnIndex => integer()();
+  TextColumn get role => text()(); // 'learner' | 'tutor'
+  TextColumn get source =>
+      text()(); // 'stt_sensevoice' | 'stt_os' | 'typed' | 'lookup' | 'script' | 'ai' | 'error'
+  TextColumn get textJp => text()();
+  TextColumn get reading => text().withDefault(const Constant(''))();
+  TextColumn get translationVi => text().withDefault(const Constant(''))();
+  TextColumn get correctionsJson => text().withDefault(const Constant('[]'))();
+  IntColumn get inputTokens => integer().nullable()();
+  IntColumn get outputTokens => integer().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {sessionId, turnIndex},
+      ];
+}
