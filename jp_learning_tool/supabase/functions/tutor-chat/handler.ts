@@ -37,8 +37,6 @@ export interface CorrectionItem {
 
 export interface GeminiTutorPayload {
   reply_ja: string;
-  reading: string;
-  translation_vi: string;
   corrections: CorrectionItem[];
 }
 
@@ -215,8 +213,6 @@ function validateGeminiPayload(raw: unknown): GeminiTutorPayload | null {
   if (!isPlainObject(raw)) return null;
   if (
     !isNonEmptyString(raw.reply_ja) ||
-    typeof raw.reading !== "string" ||
-    typeof raw.translation_vi !== "string" ||
     !Array.isArray(raw.corrections)
   ) {
     return null;
@@ -235,8 +231,6 @@ function validateGeminiPayload(raw: unknown): GeminiTutorPayload | null {
 
   return {
     reply_ja: raw.reply_ja,
-    reading: raw.reading,
-    translation_vi: raw.translation_vi,
     corrections: raw.corrections as CorrectionItem[],
   };
 }

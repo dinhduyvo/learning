@@ -9,6 +9,7 @@ import 'package:jp_learning_tool/core/audio/japanese_tts_service.dart';
 import 'package:jp_learning_tool/core/db/app_database.dart';
 import 'package:jp_learning_tool/core/settings/display_settings.dart';
 import 'package:jp_learning_tool/features/curriculum/lesson_detail_screen.dart';
+import 'package:jp_learning_tool/core/widgets/furigana_text.dart';
 import 'package:jp_learning_tool/features/tutor/data/tutor_gateway.dart';
 import 'package:jp_learning_tool/features/tutor/tutor_controller.dart';
 import 'package:jp_learning_tool/features/tutor/tutor_screen.dart';
@@ -464,7 +465,12 @@ void main() {
       expect(capturedTurnIds, hasLength(2));
       expect(capturedTurnIds[0], capturedTurnIds[1]);
       expect(find.text('Tutor (AI)'), findsOneWidget);
-      expect(find.text('元気ですか。'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is FuriganaText && w.text == '元気ですか。',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('げんきですか。'), findsOneWidget);
       expect(find.text('Bạn có khỏe không?'), findsOneWidget);
       expect(find.byType(CorrectionCard), findsOneWidget);

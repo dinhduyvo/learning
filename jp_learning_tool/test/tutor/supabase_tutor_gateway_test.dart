@@ -74,6 +74,26 @@ void main() {
       expect(res.model, 'gemini-4-hydrogen');
     });
 
+    test('parses 200 response when optional reading and translation_vi are omitted',
+        () async {
+      when(() => mockInvoke.call('tutor-chat', body: any(named: 'body')))
+          .thenAnswer(
+        (_) async => FunctionResponse(
+          status: 200,
+          data: {
+            'reply_ja': 'そうですか。がくせいですね。',
+            'corrections': [],
+          },
+        ),
+      );
+
+      final res = await gateway.sendTurn(_sampleRequest());
+      expect(res.replyJa, 'そうですか。がくせいですね。');
+      expect(res.reading, '');
+      expect(res.translationVi, '');
+      expect(res.corrections, isEmpty);
+    });
+
     test('throws invalid_response when JSON violates INV-4 schema', () async {
       when(() => mockInvoke.call('tutor-chat', body: any(named: 'body')))
           .thenAnswer(

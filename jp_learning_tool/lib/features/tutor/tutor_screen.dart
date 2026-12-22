@@ -7,6 +7,7 @@ import '../../core/stt/stt_engine.dart';
 import '../../core/stt/stt_model_manager.dart';
 import '../../core/stt/stt_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/furigana_text.dart';
 import '../../repositories/curriculum_repository.dart';
 import '../../repositories/tutor_repository.dart';
 import 'data/tutor_gateway.dart';
@@ -314,6 +315,13 @@ class _TutorScreenState extends State<TutorScreen> {
                             }
                             return _TutorBubble(
                               turn: turn,
+                              vocabReadings: {
+                                for (final v in widget.lessonData.vocab)
+                                  if (v.word.isNotEmpty &&
+                                      v.reading.isNotEmpty &&
+                                      v.word != v.reading)
+                                    v.word: v.reading,
+                              },
                               canRetry: _controller.canRetry(turn.id),
                               isSending: _controller.isSending,
                               onRetry: () => _controller.retryTurn(turn.id),
@@ -479,6 +487,7 @@ class _LearnerBubble extends StatelessWidget {
 
 class _TutorBubble extends StatelessWidget {
   final TutorTurn turn;
+  final Map<String, String> vocabReadings;
   final bool canRetry;
   final bool isSending;
   final VoidCallback onRetry;
@@ -486,6 +495,7 @@ class _TutorBubble extends StatelessWidget {
 
   const _TutorBubble({
     required this.turn,
+    this.vocabReadings = const {},
     required this.canRetry,
     required this.isSending,
     required this.onRetry,
@@ -604,8 +614,10 @@ class _TutorBubble extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text(
-              turn.textJp,
+            FuriganaText(
+              text: turn.textJp,
+              readings: vocabReadings,
+              fullReading: turn.reading.trim().isNotEmpty ? turn.reading : null,
               style: theme.textTheme.bodyLarge?.copyWith(
                 fontWeight: FontWeight.w600,
               ),

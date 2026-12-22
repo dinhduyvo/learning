@@ -224,8 +224,6 @@ test("REQ-03 & REQ-04: valid request calls Gemini with schema/maxOutputTokens an
 
   const geminiPayload = {
     reply_ja: "そうですか。がくせいですね。どこの がっこうですか。",
-    reading: "そうですか。がくせいですね。どこの がっこうですか。",
-    translation_vi: "Vậy à. Bạn là học sinh nhỉ. Bạn học trường nào vậy?",
     corrections: [
       {
         wrong: "わたしが がくせいです",
@@ -249,8 +247,6 @@ test("REQ-03 & REQ-04: valid request calls Gemini with schema/maxOutputTokens an
   assert.equal(res.status, 200);
   const data = await res.json();
   assert.equal(data.reply_ja, geminiPayload.reply_ja);
-  assert.equal(data.reading, geminiPayload.reading);
-  assert.equal(data.translation_vi, geminiPayload.translation_vi);
   assert.equal(data.corrections.length, 1);
   assert.deepEqual(data.usage, { input_tokens: 1180, output_tokens: 140 });
   assert.equal(data.model, "gemini-4-hydrogen");
@@ -259,7 +255,7 @@ test("REQ-03 & REQ-04: valid request calls Gemini with schema/maxOutputTokens an
   assert.equal(capturedInit.headers["x-goog-api-key"], BASE_ENV.GEMINI_API_KEY);
   const sentBody = JSON.parse(capturedInit.body);
   assert.equal(sentBody.generationConfig.responseMimeType, "application/json");
-  assert.equal(sentBody.generationConfig.maxOutputTokens, 1024);
+  assert.equal(sentBody.generationConfig.maxOutputTokens, 400);
   assert.equal(sentBody.generationConfig.temperature, 0.6);
   assert.ok(sentBody.generationConfig.responseSchema);
   assert.match(sentBody.systemInstruction.parts[0].text, /N5/);
@@ -279,8 +275,6 @@ test("REQ-03a: retries once when Gemini returns broken JSON then succeeds", asyn
   let attempts = 0;
   const validPayload = {
     reply_ja: "いいですね。なんじに おきますか。",
-    reading: "いいですね。なんじに おきますか。",
-    translation_vi: "Hay quá. Bạn dậy lúc mấy giờ?",
     corrections: [],
   };
 

@@ -206,7 +206,8 @@ class TutorChatResponseDto {
     this.model,
   });
 
-  /// Validates INV-4 required fields (`reply_ja`, `reading`, `translation_vi`, `corrections[]`).
+  /// Validates INV-4 required fields (`reply_ja`, `corrections[]`).
+  /// `reading` and `translation_vi` are optional to save AI output tokens.
   factory TutorChatResponseDto.fromJson(dynamic raw) {
     if (raw is! Map<String, dynamic>) {
       throw const TutorGatewayException(
@@ -222,8 +223,8 @@ class TutorChatResponseDto {
 
     if (replyJa is! String ||
         replyJa.trim().isEmpty ||
-        reading is! String ||
-        translationVi is! String ||
+        (reading != null && reading is! String) ||
+        (translationVi != null && translationVi is! String) ||
         correctionsRaw is! List) {
       throw const TutorGatewayException(
         code: 'invalid_response',
@@ -247,8 +248,8 @@ class TutorChatResponseDto {
 
     return TutorChatResponseDto(
       replyJa: replyJa,
-      reading: reading,
-      translationVi: translationVi,
+      reading: reading is String ? reading : '',
+      translationVi: translationVi is String ? translationVi : '',
       corrections: corrections,
       usage: usageRaw is Map<String, dynamic>
           ? TutorUsageDto.fromJson(usageRaw)
